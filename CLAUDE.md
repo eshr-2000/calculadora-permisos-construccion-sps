@@ -6,7 +6,10 @@ App web (PWA) que estima el valor de un permiso de construcción en **San Pedro 
 
 | Archivo | Contenido |
 |---|---|
-| `index.html` | Toda la app en un solo archivo: estilos, datos y código. Se mantiene así a propósito hasta el lanzamiento público con servidor. |
+| `index.html` | Estructura de la página (HTML). Carga los tres archivos de abajo. |
+| `css/estilos.css` | Todos los estilos. |
+| `js/datos.js` | Tablas sin lógica: compatibilidad de usos (`COLS`, `CMP`), índices urbanísticos (`IDX`), actividades (`ACT`), zonas (`ZD`, `ZG`), cuadro 8 (`C8`), reducciones (`FAC`), multas (`MU`) y requisitos (`REQ`, `REQ_REG`). Se carga antes de `app.js`. |
+| `js/app.js` | Lógica: cálculo, requisitos, guardado y visor de planos. Todo dentro de un bloque `{ }` para no crear variables globales. |
 | `sw.js` | Service worker para uso sin conexión. |
 | `manifest.webmanifest`, `icons/` | Instalación como app en teléfonos. |
 | `netlify.toml` | Publicación en Netlify (directorio `.`, sin build). |
@@ -15,7 +18,7 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
 
 ## Reglas de trabajo
 
-- **Versión:** en cada cambio que se vaya a publicar, sube el número en el pie (`Versión X.Y`) y en la constante `CACHE` de `sw.js` (línea 3: `permisos-sps-vX.Y`). Sin eso, las apps instaladas no se actualizan.
+- **Versión:** en cada cambio que se vaya a publicar, sube el número en el pie (`Versión X.Y`) y en la constante `CACHE` de `sw.js` (línea 3: `permisos-sps-vX.Y`). Sin eso, las apps instaladas no se actualizan. Si agregas un archivo propio, súmalo también a la lista `FILES` de `sw.js`.
 - **Probar antes de commit:** abre `index.html` con Live Preview y revisa el caso modificado y el ejemplo de referencia (abajo).
 - **Textos:** español, frases cortas, en lenguaje del usuario final (no jerga técnica). Sin emojis.
 - **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible.
@@ -95,4 +98,4 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 
 ## Pendientes conocidos
 - Verificar la lectura de DWG en el sitio publicado (en la vista de artifacts de Claude no funciona por seguridad).
-- Más adelante: mover el motor de cálculo y las tablas a un servidor (proteger el código), separar CSS/JS/datos en archivos, y definir la versión gratuita vs. Pro.
+- Más adelante: mover el motor de cálculo y las tablas a un servidor (proteger el código), y definir la versión gratuita vs. Pro.

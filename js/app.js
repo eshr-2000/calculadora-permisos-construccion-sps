@@ -1,0 +1,650 @@
+// Calculadora de Permisos de Construcción · lógica de la app (cálculo, requisitos y visor de planos).
+// Usa las tablas de datos.js.
+{
+
+   const zKey = z => z.startsWith("ZE-") ? z.slice(3) : z.split("-").pop();
+   const C8M = Object.fromEntries(C8.map(c => [c[0], c]));
+   const $ = id => document.getElementById(id);
+   const L = n => "L " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+   const norm = s => String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+   function combo(host, items, getVal, onPick, ph) {
+      host.innerHTML = `<input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="${esc(ph)}"><ul role="listbox" hidden></ul>`;
+      const inp = host.querySelector("input"), ul = host.querySelector("ul"); let act = -1, shown = [];
+      const its = () => typeof items === "function" ? items() : items;
+      const lab = () => { const it = its().find(i => i.v === getVal()); inp.value = it ? it.t : "" };
+      const open = q => {
+         const n = norm(q || ""); shown = its().filter(i => !n || norm(i.t + " " + (i.s || "")).includes(n)); if (n) shown.sort((x, y) => (norm(y.t).includes(n) ? 1 : 0) - (norm(x.t).includes(n) ? 1 : 0)); act = shown.length ? 0 : -1;
+         ul.innerHTML = shown.length ? shown.map((i, k) => `<li role="option" data-k="${k}" aria-selected="${k === act}">${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ""}</li>`).join("") : '<li class="none">Sin coincidencias</li>'; ul.hidden = false; inp.setAttribute("aria-expanded", "true")
+      };
+      const close = () => { ul.hidden = true; inp.setAttribute("aria-expanded", "false") };
+      const pick = k => { const it = shown[k]; if (!it) return; close(); onPick(it.v); lab(); inp.placeholder = ph; if (document.activeElement === inp) inp.blur() };
+      const start = () => { const it = its().find(i => i.v === getVal()); inp.placeholder = it ? it.t : ph; inp.value = ""; open("") };
+      inp.addEventListener("focus", start);
+      inp.addEventListener("click", () => { if (ul.hidden) start() });
+      inp.addEventListener("input", () => open(inp.value));
+      inp.addEventListener("keydown", e => {
+         if (ul.hidden && e.key === "ArrowDown") { open(""); return }
+         if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!shown.length) return; act = (act + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;[...ul.children].forEach((li, k) => li.setAttribute("aria-selected", k === act)); ul.children[act].scrollIntoView({ block: "nearest" }) }
+         else if (e.key === "Enter") { e.preventDefault(); pick(act) } else if (e.key === "Escape") { close(); lab(); inp.placeholder = ph }
+      });
+      ul.addEventListener("mousedown", e => { e.preventDefault(); const li = e.target.closest("li[data-k]"); if (li) pick(+li.dataset.k) });
+      inp.addEventListener("blur", () => { close(); lab(); inp.placeholder = ph });
+      lab(); return { refresh: lab }
+   }
+   const tCb = combo($("tipoCb"), () => [...$("tipo").options].map(o => ({ v: o.value, t: o.text, s: TH[o.value] })), () => $("tipo").value, v => { rOver = null; $("tipo").value = v; $("tipo").dispatchEvent(new Event("input")) }, "Escribe o elige, ej.: remodelación");
+   let zonaV = "";
+   const selCombo = (host, id, ph, sub) => combo($(host), () => [...$(id).options].filter(o => o.value).map(o => ({ v: o.value, t: o.text, s: sub ? sub(o.value) : "" })), () => $(id).value, v => { $(id).value = v; $(id).dispatchEvent(new Event("input")) }, ph);
+   const cCb = selCombo("catCb", "cat", "Selecciona…"), hCb = selCombo("habCb", "hab", "Selecciona…"), gCb = selCombo("regCb", "regTipo", "Selecciona…", v => TH[v]);
+   const zCb = combo($("zonaCb"), Object.keys(CMP).map(z => ({ v: z, t: z })), () => zonaV, v => { zonaV = v; calc() }, "Selecciona…");
+   $("zList").innerHTML = ZG.map(([g, n]) => `<h4>${n}</h4><table class="zl"><tbody>${Object.keys(CMP).filter(z => z.split("-")[0] === g).map(z => `<tr data-z="${z}" tabindex="0"><td>${z}</td><td>${esc(ZD[zKey(z)] || "")}</td></tr>`).join("")}</tbody></table>`).join("");
+   const ovClose = () => { $("zOv").hidden = true; $("zHelp").focus() };
+   $("zHelp").addEventListener("click", () => { $("zOv").hidden = false; $("zClose").focus() });
+   $("zClose").addEventListener("click", ovClose);
+   $("zOv").addEventListener("click", e => { if (e.target.id === "zOv") ovClose(); const r = e.target.closest("tr[data-z]"); if (r) { zonaV = r.dataset.z; zCb.refresh(); ovClose(); calc() } });
+   $("zOv").addEventListener("keydown", e => { if (e.key === "Escape") ovClose(); const r = e.target.closest("tr[data-z]"); if (r && e.key === "Enter") r.click() });
+   $("act").innerHTML = ACT.map((a, i) => `<option value="${i}">${esc(a[1].split(":")[0])}</option>`).join("");
+   const aCb = combo($("actCb"), ACT.map((a, i) => ({ v: String(i), t: a[1].split(":")[0], s: (a[1].split(":")[1] || "").trim() })), () => $("act").value, v => { $("act").value = v; $("act").dispatchEvent(new Event("input")) }, "Ej.: farmacia, taller, C2");
+   const vivRate = q => q <= 50 ? 6000 : q <= 100 ? 7500 : q <= 300 ? 8000 : 9500;
+   const isUni = () => $("cat").value === "res" && ["H1", "VIS"].includes($("hab").value);
+   const isReg = () => $("tipo").value === "regularizacion";
+   const tE = () => isReg() ? $("regTipo").value : $("tipo").value;
+   const tTxt = () => isReg() ? $("regTipo").selectedOptions[0].text : $("tipo").selectedOptions[0].text;
+   const fac = () => FAC[tE()] || 1;
+   const rate = l => { const c = C8M[l.c]; if (!c) return 0; if (l.c === "vexc") return isUni() ? vivRate(l.t || l.q || 0) : 11000; let r = l.c === "viv" ? (isUni() ? vivRate(l.q || 0) : 11000) : c[3]; return c[4] ? r : r * fac() };
+   const pct = () => fac() < 1 ? ` (${fac() * 100}%)` : "";
+   const vivName = () => isUni() ? "Vivienda unifamiliar" : "Vivienda (valor de edificio)";
+   const RES = new Set(["viv", "vexc", "estn", "sot", "cer", "cerm", "muro", "cubl", "cubc", "cubll", "dem", "pav", "cis", "pis", "sub", "fac"]);
+   const okC = id => $("cat").value !== "res" || RES.has(id);
+   const itemList = () => C8.filter(c => okC(c[0])).map(c => {
+      const f = c[4] ? 1 : fac(); let s;
+      if (c[0] === "vexc") s = `Tasa del 2%. ${isUni() ? "Costo según el área total de la vivienda" : L(11000) + " por m²"}`; else if (c[0] === "viv") s = isUni() ? `Unifamiliar: ${L(6000 * f)} a ${L(9500 * f)} por m² según el área` : `${L(11000 * f)} por m² (H2 a H5 y otros usos)`; else s = `${L(c[3] * f)} por ${c[2] === "u" ? "unidad" : c[2]}`;
+      return { v: c[0], t: c[0] === "viv" ? vivName() : c[1], s }
+   });
+   // Evaluador de operaciones: + - * / ( ) sin usar eval
+   const calcExpr = src => {
+      const t = String(src || "").replace(/,/g, "").replace(/[x×]/gi, "*").replace(/÷/g, "/").replace(/\s+/g, ""); if (!t) return 0; let i = 0;
+      const num = () => { const m = /^\d*\.?\d+(?:e[+-]?\d+)?/i.exec(t.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]) };
+      const fac = () => { if (t[i] === "+") { i++; return fac() } if (t[i] === "-") { i++; return -fac() } if (t[i] === "(") { i++; const v = add(); if (t[i] !== ")") throw 0; i++; return v } return num() };
+      const mulx = () => { let v = fac(); while (t[i] === "*" || t[i] === "/") { const o = t[i++], w = fac(); if (o === "/" && w === 0) throw 0; v = o === "*" ? v * w : v / w } return v };
+      const add = () => { let v = mulx(); while (t[i] === "+" || t[i] === "-") { const o = t[i++], w = mulx(); v = o === "+" ? v + w : v - w } return v };
+      try { const v = add(); return i === t.length && isFinite(v) ? v : null } catch (e) { return null }
+   };
+   const hasOp = s => /[-+*/x×÷()]/i.test(String(s || "").replace(/^\s*-/, ""));
+   const exHTML = v => v == null ? '<span class="res bad">No válida</span>' : `<span class="res">= ${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>`;
+   let lines = [];
+   const subHTML = l => { const c = C8M[l.c]; if (!c) return `L 0.00<small>Elige una descripción</small>`; const r = rate(l); return `${L((l.q || 0) * r)}<small>${L(r)} / ${c[2]}${c[4] ? "" : pct()}</small>` };
+   function drawLines() {
+      lines.forEach(l => { if (l.c && !okC(l.c)) l.c = "" });
+      $("lines").innerHTML = lines.map((l, i) => {
+         const c = C8M[l.c]; return `<div class="ln${l.c === "vexc" && isUni() ? " tall" : ""}" data-i="${i}"><div class="c1"><label>Descripción</label><div class="cb" id="lcb${i}"></div></div>
+<div><label for="lq${i}">${l.c === "vexc" ? "Excedente (m²)" : `Cantidad${c ? ` (${c[2]})` : ""}`}</label><div class="exw"><input id="lq${i}" data-f="q" type="text" inputmode="text" autocomplete="off" value="${l.q || ""}"></div>${l.c === "vexc" && isUni() ? `<label for="lt${i}" style="margin-top:8px">Vivienda total (m²)</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="text" autocomplete="off" value="${l.t || ""}"></div>` : ""}</div>
+<div class="sub">${subHTML(l)}</div><button class="del" type="button" aria-label="Eliminar línea" data-del="${i}">×</button></div>`
+      }).join("");
+      lines.forEach((l, i) => combo($("lcb" + i), itemList, () => l.c, v => { l.c = v; drawLines(); const q = $("lq" + i); q && q.focus() }, "Escribe o elige, ej.: cerco"));
+      $("redHint").textContent = fac() < 1 ? `Valores al ${fac() * 100}% por tratarse de ${tTxt().toLowerCase()}.` : "";
+      calc()
+   }
+   $("lines").addEventListener("input", e => {
+      const fd = e.target.dataset.f; if (fd !== "q" && fd !== "t") return; const r = e.target.closest(".ln"), l = lines[+r.dataset.i]; const raw = e.target.value, v = calcExpr(raw), ok = v != null && v >= 0; l[fd] = ok ? v : 0; l[fd === "q" ? "e" : "te"] = raw;
+      const w = e.target.parentElement; let sp = w.querySelector(".res"); if (!ok && raw.trim() !== "" && !/[-+*/x×÷(]\s*$/i.test(raw)) { if (!sp) w.insertAdjacentHTML("beforeend", exHTML(null)) } else if (sp) sp.remove(); e.target.classList.remove("bad");
+      r.querySelector(".sub").innerHTML = subHTML(l); calc()
+   });
+   $("lines").addEventListener("focusout", e => {
+      const fd = e.target.dataset.f; if (fd !== "q" && fd !== "t") return; const raw = e.target.value, v = calcExpr(raw), w = e.target.parentElement, sp = w.querySelector(".res");
+      if (raw.trim() === "") return; if (v != null && v >= 0) { const r = Math.round(v * 100) / 100; e.target.value = String(r); if (sp) sp.remove(); e.target.classList.remove("bad") } else { e.target.classList.add("bad"); if (!sp) w.insertAdjacentHTML("beforeend", exHTML(null)) }
+   });
+   $("lines").addEventListener("keydown", e => { const fd = e.target.dataset.f; if ((fd === "q" || fd === "t") && e.key === "Enter") { e.preventDefault(); e.target.blur() } });
+   $("lines").addEventListener("click", e => { const d = e.target.dataset.del; if (d !== undefined) { lines.splice(+d, 1); if (!lines.length) lines.push({ c: "", q: 0 }); drawLines() } });
+   $("addLn").addEventListener("click", () => { lines.push({ c: "", q: 0 }); drawLines(); const s = $("lcb" + (lines.length - 1)).querySelector("input"); s && s.focus() });
+   const num = id => parseFloat($(id).value.replace(/,/g, "")) || 0; const declV = () => num("decl");
+   ["decl", "permAnt"].forEach(id => {
+      $(id).addEventListener("input", e => { const v = e.target.value, c = v.replace(/[^\d.,]/g, ""); if (c !== v) e.target.value = c; calc() });
+      $(id).addEventListener("blur", e => { const n = num(id); e.target.value = n ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "" })
+   });
+   $("tarde").addEventListener("change", calc);
+   const MUM = Object.fromEntries(MU.map(m => [m[0], m]));
+   let mlines = [];
+   const mItems = () => MU.filter(m => !(isReg() && m[0] === "reg")).map(m => ({ v: m[0], t: m[1], s: m[6] }));
+   function drawM() {
+      $("mlines").innerHTML = mlines.length ? mlines.map((l, i) => {
+         const m = MUM[l.c]; const qty = m && m[2] !== "aplica"; return `<div class="ln" data-i="${i}"><div class="c1${qty ? "" : " w"}"><label>Descripción de la multa</label><div class="cb" id="mcb${i}"></div></div>
+${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><input id="mq${i}" data-f="mq" type="number" min="1" ${m[5] ? `max="${m[5]}"` : ""} step="1" inputmode="numeric" value="${l.q || 1}"></div>` : ""}
+<div class="sub" id="ms${i}"></div><button class="del" type="button" aria-label="Eliminar multa" data-mdel="${i}">×</button></div>`
+      }).join("") : '<p class="hint">Sin multas.</p>';
+      mlines.forEach((l, i) => combo($("mcb" + i), mItems, () => l.c, v => { l.c = v; l.q = 1; drawM() }, "Escribe o elige, ej.: paro, COS, vía pública"));
+      calc()
+   }
+   $("mlines").addEventListener("input", e => { if (e.target.dataset.f !== "mq") return; const l = mlines[+e.target.closest(".ln").dataset.i], m = MUM[l.c]; let q = Math.max(1, parseInt(e.target.value) || 1); if (m[5] && q > m[5]) { q = m[5]; e.target.value = q } l.q = q; calc() });
+   $("mlines").addEventListener("click", e => { const d = e.target.dataset.mdel; if (d !== undefined) { mlines.splice(+d, 1); drawM() } });
+   $("addM").addEventListener("click", () => { mlines.push({ c: "", q: 1 }); drawM(); const s = $("mcb" + (mlines.length - 1)).querySelector("input"); s && s.focus() });
+   const mVal = (l, base, tasa, vp) => {
+      const m = MUM[l.c]; if (!m) return 0; const q = m[2] === "aplica" ? 1 : (l.q || 1);
+      return m[3] === "pb" ? (vp != null ? vp * m[4] * 100 : base * m[4]) : m[3] === "pt" ? tasa * m[4] : m[3] === "exc" ? excFine(base) : m[4] * q
+   };
+   const excFine = base => base <= 250000 ? 1875 : 3750;
+   const uso = () => { const ct = $("cat").value; if (!ct) return null; if (ct === "res") { const h = $("hab").value; if (!h) return null; return { code: h === "VIS" ? "H1" : h, vis: h === "VIS", name: $("hab").selectedOptions[0].text } } const av = $("act").value; if (av === "") return null; const a = ACT[+av]; return { code: a[0], name: a[1].split(":")[0] } };
+   function calc() {
+      $("total").classList.remove("muted"); $("reqBtn").disabled = false; $("reqBtn").title = ""; const tipo = tE(); $("tipoHint").textContent = TH[$("tipo").value]; $("regBox").hidden = !isReg(); rCount();
+      const lim = ["renovacion", "anteproyecto", "modificacion"].includes(tipo);
+      const noM = ["renovacion", "anteproyecto"].includes(tipo); $("secMul").hidden = noM; const ML = noM ? [] : mlines.filter(l => MUM[l.c] && !(isReg() && l.c === "reg")); const sit = isReg() || ML.some(l => l.c === "reg") ? "reg" : ML.length ? "mul" : "normal";
+      $("resBox").hidden = $("cat").value !== "res"; $("nresBox").hidden = $("cat").value !== "nores";
+      const u = uso(); $("visBox").hidden = !(u && u.vis); $("antBox").hidden = tipo !== "anteproyecto"; const ren = tipo === "renovacion"; $("renBox").hidden = !ren; $("secLines").hidden = ren; $("secDecl").hidden = ren; $("declBox").hidden = tipo === "anteproyecto";
+      if (!zonaV || !u) {
+         $("compat").innerHTML = '<p class="hint" style="margin:12px 0 0">Elige la zonificación y el uso de la obra para verificar la compatibilidad.</p>'; $("idxSum").textContent = "Elige zonificación y uso"; $("idxBody").innerHTML = "";
+         $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = isReg() ? "Regularización · " + tTxt() : tTxt(); $("recBody").innerHTML = '<div class="nv">Completa la sección 2 (zonificación y uso de la obra) para calcular.</div>'; window._txt = ""; save(); return
+      }
+      const zona = zonaV, s = CMP[zona][COLS.indexOf(u.code)];
+      const h1reg = sit === "reg" && u.code === "H1";
+      const st = h1reg ? "P" : s === "-" ? "E" : s;
+      const msg = { P: h1reg ? "Regularización de vivienda unifamiliar: no requiere compatibilidad de uso." : "Uso permitido en esta zona.", C: "Uso permitido con restricción: la aprobación depende de la Dirección de Urbanismo.", E: "Zona especial: el uso se evalúa con el reglamento de zonas especiales.", X: "Uso prohibido en esta zona: la obra no es viable." }[st];
+      $("compat").innerHTML = `<div class="badge ${st}"><b>${esc(u.name)}</b> en <b>${esc(zona)}</b>: ${msg}</div>`;
+      idxDraw(zona, u.code);
+      const exe = tipo === "remodelacion" && u.code === "H1"; $("reqBtn").disabled = exe; $("reqBtn").title = exe ? "Obra exenta: no requiere permiso (art. 286)" : ""; $("exeBox").hidden = !exe; $("lines").hidden = exe; $("addLn").parentElement.hidden = exe; $("redHint").hidden = exe; if (exe) { $("secDecl").hidden = true; $("secMul").hidden = true }
+      if (exe) {
+         $("total").textContent = $("miniT").textContent = "L 0.00"; $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = (isReg() ? "Regularización · " : "") + tTxt() + " · Vivienda unifamiliar";
+         $("recBody").innerHTML = '<div class="nv"><b>Exenta de permiso de construcción.</b><br>Según el artículo 286 del Plan de Arbitrios, la remodelación interna de vivienda unifamiliar sin cambio de uso no requiere permiso, por lo que no genera tasas.<button type="button" class="ib" id="aInfo" aria-label="Ver el texto del artículo 286">i</button><p class="hint" style="margin:10px 0 0">Debe cumplir los lineamientos para el manejo de los desechos que produzca la obra.</p></div>';
+         window._txt = ["Calculadora de Permisos de Construcción · San Pedro Sula - Plan de Arbitrios 2026", $("stat").textContent, `Zona ${zona} · ${u.name}`, "Obra exenta de permiso de construcción (art. 286): remodelación interna de vivienda unifamiliar sin cambio de uso.", "TOTAL: L 0.00"].join("\n"); save(); return
+      }
+      let tab = 0, m2 = 0, exc = 0; const rows = [], fixed = [];
+      lines.filter(l => C8M[l.c] && l.q > 0).forEach(l => {
+         const c = C8M[l.c], r = rate(l), v = l.q * r; if (c[2] === "m²") m2 += l.q;
+         if (c[4]) fixed.push([`${c[1].replace(" (cargo fijo)", "")} <small>${l.q} × ${L(r)}</small>`, v]); else { tab += v; if (l.c === "vexc") exc += v; rows.push([`${l.c === "viv" ? vivName() : l.c === "vexc" ? "Vivienda, área excedente" : c[1]} <small>${l.q.toLocaleString("en-US")} ${c[2]} × ${L(r)}${l.c === "vexc" && isUni() && l.t ? ` (vivienda de ${l.t.toLocaleString("en-US")} m²)` : ""}</small>`, v]) }
+      });
+      if (tipo === "anteproyecto") $("antArea").placeholder = m2 ? String(m2) : "";
+      $("lSum").textContent = L(lines.reduce((t, l) => t + (C8M[l.c] ? (l.q || 0) * rate(l) : 0), 0));
+      const decl = declV(), base = Math.max(tab, decl);
+      if (st === "X") { $("total").textContent = $("miniT").textContent = "No viable"; $("recLbl").textContent = "Resultado"; $("stat").textContent = ""; $("recBody").innerHTML = `<div class="nv">${msg} No se calcula monto.</div>`; window._txt = ""; save(); return }
+      $("recLbl").textContent = "Total estimado a pagar";
+      const info = [], pay = []; let cmp = "", cmpTxt = []; let total = 0; const add = (t, v) => { pay.push([t, v]); total += v };
+      if (ren) {
+         const pa = num("permAnt"); info.push(["Permiso aprobado anteriormente", pa]);
+         if (u.vis) add("Renovación <small>vivienda de interés social</small>", 1); else add("Renovación <small>25% del permiso aprobado</small>", pa * .25);
+         if ($("tarde").checked) add("Multa: permiso vencido <small>10% del permiso aprobado</small>", pa * .10)
+      }
+      else if (tipo === "anteproyecto") {
+         const a = parseFloat($("antArea").value) || m2; add(`Revisión de anteproyecto <small>${a.toLocaleString("en-US")} m²</small>`, a <= 0 ? 0 : a <= 1500 ? 1500 : a <= 3000 ? 2000 : 2500);
+         if (u.code === "H1") info.push(["<small>La revisión de anteproyecto no aplica a vivienda unifamiliar.</small>", null])
+      }
+      else {
+         const fx = fixed.reduce((t, x) => t + x[1], 0);
+         info.push(...rows, ...fixed.map(x => [x[0].replace("<small>", "<small>cargo fijo · "), x[1]]));
+         if (tab || !fx) info.push([`<b>Presupuesto según plan de arbitrios</b>${fx ? " <small>(sin cargos fijos)</small>" : ""}${fac() < 1 ? ` <small>(al ${fac() * 100}% por ${tTxt().toLowerCase()})</small>` : ""}`, tab, "k"]);
+         const tPlan = .01 * (tab - exc) + .02 * exc + fx, tDecl = decl ? .01 * (decl - exc) + .02 * exc : 0, useD = tDecl > tPlan;
+         let vp = useD ? .01 * decl : .01 * tab + fx;
+         if (fx) {
+            cmp = `<tr class="sec"><td colspan="2">Valor del permiso</td></tr><tr><td>Según plan de arbitrios <small>1% de la obra + cargos fijos</small></td><td>${L(tPlan)}</td></tr><tr><td>Según presupuesto declarado ${decl ? `<small>1% de ${L(decl)}</small>` : ""}</td><td>${decl ? L(tDecl) : '<small>Sin declarar</small>'}</td></tr><tr class="k"><td><b>Valor del permiso</b> <small>(el mayor de los dos)</small></td><td>${L(Math.max(tPlan, tDecl))}</td></tr>`;
+            cmpTxt = [`Valor del permiso según plan de arbitrios: ${L(tPlan)}`, decl ? `Valor del permiso según presupuesto declarado: ${L(tDecl)}` : "", `Valor del permiso (el mayor): ${L(Math.max(tPlan, tDecl))}`].filter(Boolean)
+         }
+         else {
+            cmp = `<tr class="sec"><td colspan="2">Monto a cobrar</td></tr><tr><td>Presupuesto declarado</td><td>${decl ? L(decl) : '<small>Sin declarar</small>'}</td></tr><tr><td>Presupuesto según plan de arbitrios</td><td>${L(tab)}</td></tr><tr class="k"><td><b>Monto a cobrar</b> <small>(el mayor de los dos)</small></td><td>${L(base)}</td></tr>`;
+            cmpTxt = [decl ? `Presupuesto declarado: ${L(decl)}` : "", `Monto a cobrar (el mayor): ${L(base)}`].filter(Boolean)
+         }
+         let tasa, tVial, tTot; if (u.vis && ["nueva", "renovacion"].includes(tipo)) { tasa = tVial = tTot = +$("nvis").value || 1; add("Tasa de permiso <small>vivienda de interés social, L 1.00 por vivienda</small>", tasa) }
+         else if (useD) { tasa = (decl - exc) * .01; add(`Tasa de permiso <small>1% de ${L(decl - exc)}${fx ? " (presupuesto declarado)" : ""}</small>`, tasa); if (exc) add(`Tasa por área excedente <small>2% de ${L(exc)}</small>`, exc * .02); tVial = Math.max(0, tasa - fx); tTot = tDecl }
+         else { tasa = (tab - exc) * .01; if (tab - exc > 0 || !fx) add(`Tasa de permiso <small>1% de ${L(tab - exc)}</small>`, tasa); if (exc) add(`Tasa por área excedente <small>2% de ${L(exc)}</small>`, exc * .02); fixed.forEach(x => add(x[0].replace(" <small>", " <small>cargo fijo · "), x[1])); tVial = tasa; tTot = tPlan }
+         if (["nueva", "ampliacion", "cambio"].includes(tipo) && !(tipo === "ampliacion" && u.code === "H1") && tVial > 0) add(`Revisión vial <small>25% de la tasa${fx ? " (no aplica a cargos fijos)" : ""}</small>`, tVial * .25);
+         if (isReg()) add(`Multa: regularización <small>${fx ? "4 veces el valor del permiso" : "4% del monto a cobrar"}</small>`, vp * 4);
+         ML.forEach(l => { const m = MUM[l.c], v = mVal(l, base, tTot, vp); add(`Multa: ${m[1].charAt(0).toLowerCase() + m[1].slice(1)} <small>${l.c === "exc" ? `monto a cobrar ${base <= 250000 ? "hasta" : "mayor a"} L 250,000` : fx && m[3] === "pb" ? `${m[4] * 100} veces el valor del permiso` : m[2] === "aplica" ? m[6].replace(/ \(.*\)$/, "") : `${l.q} ${m[2]} × ${L(m[4])}`}</small>`, v) });
+         $("mSum").textContent = L(ML.reduce((t, l) => t + mVal(l, base, tTot, vp), 0) + (isReg() ? vp * 4 : 0));
+         mlines.forEach((l, i) => { const e = $("ms" + i); if (e) e.innerHTML = MUM[l.c] ? `${L(mVal(l, base, tTot, vp))}<small>${esc(MUM[l.c][6].replace(/ \(.*\)$/, ""))}</small>` : `L 0.00<small>Elige una multa</small>` })
+      }
+      $("total").textContent = $("miniT").textContent = L(total);
+      $("stat").textContent = isReg() ? `Regularización · ${tTxt()}${ML.length ? " · Con multas" : ""}` : `${tTxt()}${noM ? "" : " · " + { normal: "Sin multas", mul: "Con multas", reg: "Regularización" }[sit]}`;
+      const tr = ([t, v, c]) => v === null ? `<tr><td colspan="2">${t}</td></tr>` : `<tr class="${c || ""}"><td>${t}</td><td>${L(v)}</td></tr>`;
+      $("recBody").innerHTML = `<table class="dz"><tbody>${info.length ? `<tr class="sec"><td colspan="2">${ren ? "Datos" : "Valor de la obra"}</td></tr>${info.map(tr).join("")}` : ""}${cmp}<tr class="sec"><td colspan="2">A pagar</td></tr>${pay.map(tr).join("")}<tr class="t"><td>Total</td><td>${L(total)}</td></tr></tbody></table>`;
+      const strip = t => t.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      window._txt = ["Calculadora de Permisos de Construcción · San Pedro Sula - Plan de Arbitrios 2026", $("stat").textContent, `Zona ${zona} · ${u.name}`, ...info.filter(o => o[1] !== null).map(o => `${strip(o[0])}: ${L(o[1])}`), ...cmpTxt, ...pay.map(o => `${strip(o[0])}: ${L(o[1])}`), `TOTAL: ${L(total)}`].join("\n");
+      save()
+   }
+   let rChk = {}; try { rChk = JSON.parse(localStorage.getItem("estPermisoReq")) || {} } catch (e) { }
+   let rOver = null;
+   const BLD = new Set(["viv", "edif", "estn", "sot", "bod", "bodm", "gas"]);
+   const bArea = () => lines.filter(l => BLD.has(l.c)).reduce((a, l) => a + (l.q || 0), 0);
+   function rCol() {
+      const t = tE(), big = rOver != null ? rOver : bArea() > 100;
+      if (t === "nueva") return (uso() || {}).vis ? 1 : big ? 0 : 1; if (["ampliacion", "remodelacion", "cambio"].includes(t)) return big ? 3 : 2;
+      return { especial: 4, demolicion: 5, complementaria: 6, renovacion: 7, anteproyecto: 8, modificacion: 9 }[t]
+   }
+   function rItems() { if (isReg()) { const h1 = (uso() || {}).code === "H1"; return REQ_REG.map(([g, its]) => [g, its.filter(i => !(h1 && i[3])).map(i => ({ n: i[0], t: i[1], a: i[2] === "a" }))]) } const c = rCol(); return REQ.map(([g, its]) => [g, its.filter(i => i[2][c] !== "-").map(i => ({ n: i[0], t: i[1], a: i[2][c] === "a" }))]).filter(g => g[1].length) }
+   function rDraw() {
+      const c = rCol(), t = $("tipo").value, sz = ["nueva", "ampliacion", "remodelacion", "cambio"].includes(t) && !(uso() || {}).vis;
+      $("rSub").textContent = isReg() ? `Regularización de ${tTxt().toLowerCase()} · art. 231 del Plan de Arbitrios.` : `Columna del F-01: ${RCOL[c]}.`;
+      $("rArea").hidden = !sz || isReg(); if (sz) { const big = c === 0 || c === 3; $("rArea").innerHTML = `<label><input type="radio" name="ra" value="0"${big ? "" : " checked"}> Menor de 100 m²</label><label><input type="radio" name="ra" value="1"${big ? " checked" : ""}> Mayor de 100 m²</label>` }
+      const g = rItems(); $("rList").innerHTML = g.map(([n, its]) => {
+         const ob = its.filter(i => !i.a), ap = its.filter(i => i.a); const li = i => `<li><label><input type="checkbox" data-n="${i.n}"${rChk[i.n] ? " checked" : ""}><span>${esc(i.t)}</span></label></li>`;
+         return `<h4>${esc(n)}</h4>${ob.length ? `<ul class="rq">${ob.map(li).join("")}</ul>` : ""}${ap.length ? `<p class="hint" style="margin:8px 0 0">Solo si aplica:</p><ul class="rq">${ap.map(li).join("")}</ul>` : ""}`
+      }).join("") + `<h4>Notas</h4>${(isReg() ? RNOTE_REG : RNOTE).map(x => `<p class="hint" style="margin:4px 0">${x}</p>`).join("")}`;
+      rCount()
+   }
+   function rCount() {
+      const its = rItems().flatMap(g => g[1]), ob = its.filter(i => !i.a), d = ob.filter(i => rChk[i.n]).length;
+      $("rCount").textContent = `${d} de ${ob.length} requisitos obligatorios marcados${its.length > ob.length ? ` · ${its.filter(i => i.a && rChk[i.n]).length} de ${its.length - ob.length} “si aplica”` : ""}.`; $("rProg").style.width = (ob.length ? d / ob.length * 100 : 0) + "%";
+      $("reqBtn").setAttribute("aria-label", `Requisitos F-01: ${ob.length} obligatorios`)
+   }
+   $("reqBtn").addEventListener("click", () => { rDraw(); $("rOv").hidden = false; $("rClose").focus() });
+   const rClose = () => { $("rOv").hidden = true; $("reqBtn").focus() };
+   $("rClose").addEventListener("click", rClose);
+   $("rOv").addEventListener("click", e => { if (e.target.id === "rOv") rClose() });
+   $("rOv").addEventListener("keydown", e => { if (e.key === "Escape") rClose() });
+   $("rOv").addEventListener("change", e => { const n = e.target.dataset.n; if (n) { rChk[n] = e.target.checked; try { localStorage.setItem("estPermisoReq", JSON.stringify(rChk)) } catch (x) { } rCount() } else if (e.target.name === "ra") { rOver = e.target.value === "1"; rDraw() } });
+   $("rClear").addEventListener("click", () => { rChk = {}; try { localStorage.removeItem("estPermisoReq") } catch (x) { } rDraw(); $("rMsg").textContent = "" });
+   $("rCopy").addEventListener("click", async () => {
+      const txt = [isReg() ? `Requisitos de regularización (art. 231) · ${tTxt()}` : `Requisitos F-01 · ${RCOL[rCol()]}`, ...rItems().flatMap(([g, its]) => ["", g.toUpperCase(), ...its.map(i => `${rChk[i.n] ? "☑" : "☐"} ${i.t}${i.a ? " (si aplica)" : ""}`)])].join("\n");
+      try { await navigator.clipboard.writeText(txt); $("rMsg").textContent = "Lista copiada." } catch (e) { $("rMsg").textContent = "No se pudo copiar." }
+   });
+   function save() { try { localStorage.setItem("estPermisoSPS2", JSON.stringify({ lines, tipo: $("tipo").value, regTipo: $("regTipo").value, mlines, zona: zonaV, cat: $("cat").value, hab: $("hab").value, act: $("act").value, decl: $("decl").value, nvis: $("nvis").value, permAnt: $("permAnt").value, tarde: $("tarde").checked })) } catch (e) { } }
+   function idxDraw(z, code) {
+      const r = IDX.filter(x => x[0] === z && (x[1] === code || x[1].includes(code) || x[1] === "No aplica"));
+      const lab = ["Frente mínimo", "Lote mínimo", "Retiros frontal / lateral / posterior", "COS (ocupación)", "Niveles (desarrollo óptimo)", "CUS", "Superficie máxima de construcción", "CUS desarrollo vertical máximo"];
+      const lab2 = ["Frente mínimo", "Lote mínimo", "Retiros F / L / P", "COS (ocupación)", "Niveles", "CUS", "Construcción máx.", "CUS vertical máx."];
+      $("idxSum").textContent = r.length ? `COS ${r[0][7]}% · CUS ${r[0][9]} · ${r[0][8]} niveles · lote mín. ${r[0][3].toLocaleString("en-US")} m²` : "Sin índices para esta zona y uso";
+      $("idxBody").innerHTML = r.length ? r.map(x => `${r.length > 1 || x[12] ? `<p style="margin:4px 0 6px;font-size:14px"><b>${esc(x[1])}</b>${x[12] ? ` <small style="color:var(--mute)">(${esc(x[12])})</small>` : ""}</p>` : ""}<div class="ixg">${[x[2] + " m", x[3].toLocaleString("en-US") + " m²", `${x[4]} / ${x[5]} / ${x[6]} m`, x[7] + "%", x[8], x[9], x[10].toLocaleString("en-US") + " m²", x[11] ?? "No aplica"].map((v, i) => `<div><span>${lab2[i]}</span><b>${v}</b></div>`).join("")}</div>`).join("") : '<p class="hint" style="margin:0">El cuadro no define índices para esta zona y uso (zona especial, R6, equipamiento o uso fuera de su zona).</p>'
+   }
+   ["tipo", "cat", "hab", "act", "regTipo"].forEach(id => $(id).addEventListener("input", drawLines));
+   ["nvis", "antArea"].forEach(id => $(id).addEventListener("input", calc));
+   $("recBody").addEventListener("click", e => { if (e.target.id === "aInfo") { $("aOv").hidden = false; $("aClose").focus() } });
+   const aClose = () => { $("aOv").hidden = true; const b = $("aInfo"); b && b.focus() };
+   $("aClose").addEventListener("click", aClose); $("aOv").addEventListener("click", e => { if (e.target.id === "aOv") aClose() }); $("aOv").addEventListener("keydown", e => { if (e.key === "Escape") aClose() });
+   let rsT = 0;
+   $("reset").addEventListener("click", () => {
+      const b = $("reset"), t = $("resetT"); if (!rsT) { t.textContent = "¿Borrar todo? Toca de nuevo"; b.classList.add("warn"); rsT = setTimeout(() => { rsT = 0; t.textContent = "Nuevo cálculo"; b.classList.remove("warn") }, 3000); return }
+      clearTimeout(rsT); rsT = 0; t.textContent = "Nuevo cálculo"; b.classList.remove("warn");
+      $("tipo").value = "nueva"; $("regTipo").value = "nueva"; $("cat").value = ""; $("hab").value = ""; $("act").value = ""; zonaV = "";
+      ["decl", "antArea", "permAnt"].forEach(id => $(id).value = ""); $("nvis").value = "1"; $("tarde").checked = false; rOver = null;
+      lines = [{ c: "", q: 0 }]; mlines = []; rChk = {}; try { localStorage.removeItem("estPermisoReq") } catch (e) { }
+      $("copied").textContent = ""; tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); window.scrollTo({ top: 0, behavior: "smooth" })
+   });
+   $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(window._txt || ""); $("copied").textContent = "Copiado." } catch (e) { $("copied").textContent = "No se pudo copiar." } });
+   let sv = null; try { sv = JSON.parse(localStorage.getItem("estPermisoSPS2")) } catch (e) { }
+   if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: +l.q || 0, t: +l.t || 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
+   else lines = [{ c: "", q: 0 }];
+   drawM(); drawLines();
+
+   // ===== Páginas =====
+   const showPage = p => {
+      const v = p === "visor"; $("pgVisor").hidden = !v; document.querySelector(".wrap").hidden = v; document.body.classList.toggle("onVisor", v);
+      document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.p === (v ? "visor" : "calculadora")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }); if (v) vResize()
+   };
+   const route = () => showPage(location.hash === "#visor" ? "visor" : "calculadora");
+   addEventListener("hashchange", route);
+
+   // ===== Visor de planos =====
+   const CV = { mode: "cad", pdf: null, page: 1, pages: 0, ps: {}, bmp: null, pw: 0, ph: 0, calF: null, L: new Map(), blocks: new Map(), texts: [], closed: [], grid: new Map(), cell: 1, ox: 0, oy: 0, s: 1, tx: 0, ty: 0, tool: "pan", cur: [], meas: [], sel: -1, hov: null, pickHov: null, f: 1, deg: false, loaded: false, ins: 0, n: 0 };
+   const cvs = $("cv"), ctx = cvs.getContext("2d");
+   const ACI = { 1: "#ff3b30", 2: "#ffd60a", 3: "#30d158", 4: "#64d2ff", 5: "#3b82f6", 6: "#ff4fd8", 7: "#e9ecef", 8: "#8e8e93", 9: "#c7c7cc", 250: "#4a4a4a", 251: "#5f5f5f", 252: "#7a7a7a", 253: "#969696", 254: "#bdbdbd", 255: "#e0e0e0" };
+   const aci = i => { i = Math.abs(+i || 7); return ACI[i] || `hsl(${(i * 137) % 360} 65% 62%)` };
+   const UNITS = { 1: .0254, 2: .3048, 4: .001, 5: .01, 6: 1 };
+   const UNAME = { "1": "metros", "0.01": "centímetros", "0.001": "milímetros", "0.3048": "pies", "0.0254": "pulgadas" };
+   const uCb = selCombo("vUnitsCb", "vUnits", "Metros"), scCb = selCombo("vScaleCb", "vScale", "1:100");
+   const PT = 0.0254 / 72;// metros por punto de PDF a escala 1:1
+   const curF = () => CV.mode === "pdf" ? (CV.ps[CV.page] || PT * 100) : CV.f;
+   const fOf = m => m.page ? (CV.ps[m.page] || PT * 100) : CV.f;
+   $("vUnits").addEventListener("input", () => { const v = $("vUnits").value; if (v === "cal") { if (CV.calF) CV.f = CV.calF; else { $("vUnits").value = String(CV.f); uCb.refresh() } } else CV.f = +v; vList(); vDraw() });
+   $("vScale").addEventListener("input", () => { const v = $("vScale").value; if (v === "cal") { if (CV.calP && CV.calP[CV.page]) CV.ps[CV.page] = CV.calP[CV.page]; else { scSync() } } else CV.ps[CV.page] = PT * (+v); vList(); vDraw(); infoTxt() });
+   const scSync = () => {
+      const f = CV.ps[CV.page] || PT * 100, n = f / PT, o = [...$("vScale").options].find(x => x.value !== "cal" && Math.abs(+x.value - n) < 0.05); $("vScale").value = o ? o.value : "cal";
+      const oc = $("vScale").querySelector('option[value="cal"]'); oc.textContent = o ? "Calibrada" : `Calibrada (≈1:${Math.round(n)})`; scCb.refresh()
+   };
+   const fmt = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+   const cleanTxt = s => String(s || "").replace(/\\P/g, " ").replace(/\\[A-Za-z][^;\\]*;/g, "").replace(/\\[~ ]/g, " ").replace(/[{}]/g, "").replace(/%%[cC]/g, "Ø").replace(/%%[dD]/g, "°").replace(/%%[pP]/g, "±").trim();
+
+   // --- Lector DXF propio ---
+   function parseDXF(txt) {
+      const ln = txt.split(/\r\n|\r|\n/), recs = []; let r = null;
+      for (let i = 0; i + 1 < ln.length; i += 2) { const c = parseInt(ln[i], 10), v = ln[i + 1]; if (isNaN(c)) continue; if (c === 0) { r = { t: v.trim(), g: [] }; recs.push(r) } else if (r) r.g.push([c, v]) }
+      const M = { layers: new Map(), blocks: new Map(), ents: [], ins: 0, deg: true }; let sec = "", blk = null, poly = null, secName = false;
+      const num = (g, c, d = 0) => { const x = g.find(p => p[0] === c); return x ? parseFloat(x[1]) : d };
+      const str = (g, c, d = "") => { const x = g.find(p => p[0] === c); return x ? x[1].trim() : d };
+      for (const rc of recs) {
+         const { t, g } = rc;
+         if (t === "SECTION") { sec = str(g, 2); if (sec === "HEADER") for (let k = 0; k < g.length; k++)if (g[k][0] === 9 && g[k][1].trim() === "$INSUNITS" && g[k + 1]) M.ins = parseInt(g[k + 1][1]); continue } if (t === "ENDSEC") { sec = ""; continue }
+         if (sec === "HEADER") { for (let k = 0; k < g.length; k++)if (g[k][0] === 9 && g[k][1].trim() === "$INSUNITS" && g[k + 1]) M.ins = parseInt(g[k + 1][1]); continue }
+         if (sec === "TABLES") { if (t === "LAYER") { const c = num(g, 62, 7); M.layers.set(str(g, 2), { color: Math.abs(c) || 7, on: c >= 0 && !(num(g, 70) & 1) }) } continue }
+         if (sec === "BLOCKS") { if (t === "BLOCK") { blk = { base: [num(g, 10), num(g, 20)], ents: [] }; M.blocks.set(str(g, 2), blk); continue } if (t === "ENDBLK") { blk = null; continue } }
+         if (sec !== "BLOCKS" && sec !== "ENTITIES") continue;
+         const tgt = blk ? blk.ents : M.ents;
+         if (t === "VERTEX" && poly) { if (!(num(g, 70) & 16)) poly.pts.push([num(g, 10), num(g, 20), num(g, 42)]); continue }
+         if (t === "SEQEND") { if (poly) { tgt.push(poly); poly = null } continue }
+         const e = normDXF(t, g, num, str); if (!e) continue; if (t === "POLYLINE") { poly = e; continue } tgt.push(e)
+      }
+      return M
+   }
+   function normDXF(t, g, num, str) {
+      const base = { type: t, layer: str(g, 8, "0"), color: g.some(p => p[0] === 62) ? num(g, 62) : undefined, neg: num(g, 230, 1) < 0 };
+      switch (t) {
+         case "LINE": return { ...base, p1: [num(g, 10), num(g, 20)], p2: [num(g, 11), num(g, 21)] };
+         case "LWPOLYLINE": { const pts = []; for (const [c, v] of g) { if (c === 10) pts.push([parseFloat(v), 0, 0]); else if (c === 20 && pts.length) pts[pts.length - 1][1] = parseFloat(v); else if (c === 42 && pts.length) pts[pts.length - 1][2] = parseFloat(v) } return { ...base, type: "LWPOLYLINE", pts, closed: !!(num(g, 70) & 1) } }
+         case "POLYLINE": { const f = num(g, 70); if (f & (16 | 64)) return null; return { ...base, type: "LWPOLYLINE", pts: [], closed: !!(f & 1) } }
+         case "ARC": return { ...base, c: [num(g, 10), num(g, 20)], r: num(g, 40), a0: num(g, 50) * Math.PI / 180, a1: num(g, 51) * Math.PI / 180 };
+         case "CIRCLE": return { ...base, c: [num(g, 10), num(g, 20)], r: num(g, 40) };
+         case "ELLIPSE": return { ...base, c: [num(g, 10), num(g, 20)], maj: [num(g, 11), num(g, 21)], ratio: num(g, 40, 1), a0: num(g, 41), a1: num(g, 42, Math.PI * 2) };
+         case "SPLINE": { const cp = [], fp = []; for (const [c, v] of g) { if (c === 10) cp.push([parseFloat(v), 0]); else if (c === 20 && cp.length) cp[cp.length - 1][1] = parseFloat(v); else if (c === 11) fp.push([parseFloat(v), 0]); else if (c === 21 && fp.length) fp[fp.length - 1][1] = parseFloat(v) } return { ...base, pts: fp.length > 1 ? fp : cp, closed: !!(num(g, 70) & 1) } }
+         case "TEXT": case "ATTDEF": return t === "ATTDEF" ? null : { ...base, type: "TEXT", p: [num(g, 10), num(g, 20)], h: num(g, 40, 1), rot: num(g, 50) * Math.PI / 180, s: str(g, 1) };
+         case "MTEXT": { let s = ""; for (const [c, v] of g) if (c === 3) s += v; s += str(g, 1); const dx = num(g, 11, 1), dy = num(g, 21, 0); return { ...base, type: "TEXT", p: [num(g, 10), num(g, 20)], h: num(g, 40, 1), rot: g.some(p => p[0] === 50) ? num(g, 50) * Math.PI / 180 : Math.atan2(dy, dx), s: cleanTxt(s) } }
+         case "INSERT": return { ...base, name: str(g, 2), p: [num(g, 10), num(g, 20)], sx: num(g, 41, 1), sy: num(g, 42, 1), rot: num(g, 50) * Math.PI / 180, cols: Math.max(1, num(g, 70, 1)), rows: Math.max(1, num(g, 71, 1)), cs: num(g, 44), rs: num(g, 45) };
+         case "DIMENSION": return { ...base, type: "INSERT", name: str(g, 2), p: [0, 0], sx: 1, sy: 1, rot: 0, cols: 1, rows: 1, cs: 0, rs: 0 };
+         case "SOLID": case "TRACE": case "3DFACE": { const p = [[num(g, 10), num(g, 20)], [num(g, 11), num(g, 21)], [num(g, 13), num(g, 23)], [num(g, 12), num(g, 22)]]; if (t === "3DFACE") [p[2], p[3]] = [p[3], p[2]]; return { ...base, type: "LWPOLYLINE", pts: p.map(q => [q[0], q[1], 0]), closed: true, solid: true } }
+         default: return null
+      }
+   }
+
+   // --- Datos que entrega LibreDWG (DWG) ---
+   let LIB = null, LIBERR = [];
+   async function loadLib() {
+      if (LIB) return LIB; LIBERR = [];
+      for (const V of ["0.9.0", "0.7.15"]) {
+         const B = `https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@${V}/`; let m;
+         try { m = await import(B + "dist/libredwg-web.js") } catch (e) { LIBERR.push(`${V} import: ${e.message || e}`); continue }
+         const C = m.LibreDwg || (m.default && m.default.LibreDwg); if (!C) { LIBERR.push(`${V}: sin LibreDwg`); continue }
+         for (const arg of [undefined, B + "wasm/", B + "wasm"]) { try { const lib = await (arg === undefined ? C.create() : C.create(arg)); if (lib) { LIB = { lib, T: m.Dwg_File_Type || { DWG: 0, DXF: 1 }, V }; return LIB } } catch (e) { LIBERR.push(`${V} create(${arg === undefined ? "" : "ruta"}): ${e.message || e}`) } }
+      }
+      throw new Error(LIBERR.join(" · "))
+   }
+   const P2 = p => p ? [+(p.x ?? p[0] ?? 0), +(p.y ?? p[1] ?? 0)] : [0, 0];
+   function fromLibre(db) {
+      const M = { layers: new Map(), blocks: new Map(), ents: [], ins: 0, deg: false };
+      const ents = (db.entities || []).filter(e => !e.isInPaperSpace);
+      const scan = a => a.some(e => (e.type === "ARC" && (Math.abs(e.startAngle) > 6.3 || Math.abs(e.endAngle) > 6.3)));
+      const brs = (db.tables && db.tables.BLOCK_RECORD && db.tables.BLOCK_RECORD.entries) || [];
+      M.deg = scan(ents) || brs.some(b => scan(b.entities || []));
+      for (const l of (db.tables && db.tables.LAYER && db.tables.LAYER.entries) || []) { const c = l.colorIndex ?? l.color ?? 7; M.layers.set(l.name, { color: Math.abs(c) || 7, on: c >= 0 && !l.off && !l.frozen && !((l.flag ?? l.flags ?? 0) & 1) }) }
+      for (const b of brs) { if (!b.name || /^\*(model|paper)_space/i.test(b.name)) continue; M.blocks.set(b.name, { base: P2(b.basePoint), ents: (b.entities || []).map(e => normLibre(e, M.deg)).filter(Boolean) }) }
+      M.ents = ents.map(e => normLibre(e, M.deg)).filter(Boolean);
+      const h = db.header || {}; M.ins = +(h.INSUNITS ?? h.insUnits ?? h.$INSUNITS ?? h.insunits ?? 0); return M
+   }
+   function normLibre(e, deg) {
+      const A = a => (+a || 0) * (deg ? Math.PI / 180 : 1);
+      const base = { type: e.type, layer: e.layer || "0", color: e.colorIndex === 256 ? undefined : e.colorIndex, neg: e.extrusionDirection && e.extrusionDirection.z < 0 };
+      const vx = v => { const p = v.point || v.location || v; return [+(p.x || 0), +(p.y || 0), +(v.bulge || 0)] };
+      switch (e.type) {
+         case "LINE": return { ...base, p1: P2(e.startPoint), p2: P2(e.endPoint) };
+         case "LWPOLYLINE": return { ...base, pts: (e.vertices || []).map(vx), closed: !!((e.flag || 0) & 1 || e.closed) };
+         case "POLYLINE": case "POLYLINE2D": case "POLYLINE_2D": case "POLYLINE3D": case "POLYLINE_3D": return { ...base, type: "LWPOLYLINE", pts: (e.vertices || []).map(vx), closed: !!(((e.flag ?? e.flags) || 0) & 1 || e.closed) };
+         case "ARC": return { ...base, c: P2(e.center), r: +e.radius, a0: A(e.startAngle), a1: A(e.endAngle) };
+         case "CIRCLE": return { ...base, c: P2(e.center), r: +e.radius };
+         case "ELLIPSE": return { ...base, c: P2(e.center), maj: P2(e.majorAxisEndPoint || e.majorAxis), ratio: +(e.axisRatio ?? e.ratio ?? 1), a0: +(e.startAngle || 0), a1: +(e.endAngle ?? Math.PI * 2) };
+         case "SPLINE": { const fp = (e.fitPoints || []).map(P2), cp = (e.controlPoints || []).map(P2); return { ...base, pts: fp.length > 1 ? fp : cp, closed: !!((e.flag || 0) & 1) } }
+         case "TEXT": return { ...base, p: P2(e.startPoint || e.insertionPoint), h: +(e.textHeight || e.height || 1), rot: A(e.rotation), s: e.text };
+         case "MTEXT": return { ...base, type: "TEXT", p: P2(e.insertionPoint), h: +(e.textHeight || e.height || 1), rot: e.direction ? Math.atan2(e.direction.y || 0, e.direction.x || 1) : A(e.rotation), s: cleanTxt(e.text) };
+         case "INSERT": return { ...base, name: e.name, p: P2(e.insertionPoint), sx: +(e.xScale || 1), sy: +(e.yScale || 1), rot: A(e.rotation), cols: Math.max(1, e.columnCount || 1), rows: Math.max(1, e.rowCount || 1), cs: +(e.columnSpacing || 0), rs: +(e.rowSpacing || 0) };
+         case "DIMENSION": return e.name || e.blockName ? { ...base, type: "INSERT", name: e.name || e.blockName, p: [0, 0], sx: 1, sy: 1, rot: 0, cols: 1, rows: 1, cs: 0, rs: 0 } : null;
+         default: return null
+      }
+   }
+
+   // --- Geometría ---
+   const arcPts = (c, r, a0, a1) => { let sw = a1 - a0; while (sw <= 0) sw += Math.PI * 2; const n = Math.max(8, Math.min(180, Math.ceil(sw / (Math.PI / 90)))); const o = []; for (let i = 0; i <= n; i++) { const a = a0 + sw * i / n; o.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]) } return o };
+   function bulgePts(pts, closed) {
+      const o = [], n = pts.length; for (let i = 0; i < n; i++) {
+         const p = pts[i]; o.push([p[0], p[1]]); if (!closed && i === n - 1) break; const q = pts[(i + 1) % n], b = p[2] || 0; if (Math.abs(b) < 1e-9) continue;
+         const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy); if (d < 1e-12) continue; const th = 4 * Math.atan(b), h = (d / 2) / Math.tan(th / 2), cx = (p[0] + q[0]) / 2 - h * dy / d, cy = (p[1] + q[1]) / 2 + h * dx / d, R = Math.hypot(p[0] - cx, p[1] - cy), a0 = Math.atan2(p[1] - cy, p[0] - cx), k = Math.max(2, Math.ceil(Math.abs(th) / (Math.PI / 72)));
+         for (let j = 1; j < k; j++) { const a = a0 + th * j / k; o.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]) }
+      } return o
+   }
+   const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]];
+   const tp = (M, p) => [M[0] * p[0] + M[2] * p[1] + M[4], M[1] * p[0] + M[3] * p[1] + M[5]];
+   function shapes(e) {// devuelve [{pts,closed}] en coordenadas del bloque
+      const mir = p => e.neg ? [-p[0], p[1], p[2]] : p;
+      switch (e.type) {
+         case "LINE": return [{ pts: [e.p1, e.p2].map(mir), closed: false }];
+         case "LWPOLYLINE": { if (e.pts.length < 2) return []; const P = e.pts.map(mir); let ea; if (e.closed) { let a = 0; const n = P.length; for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; const b = p[2] || 0; if (Math.abs(b) > 1e-9) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), th = 4 * Math.atan(b), R = d / (2 * Math.sin(th / 2)); a += R * R * (th - Math.sin(th)) } } ea = Math.abs(a) / 2; if (e.neg) ea = Math.abs(ea) } return [{ pts: bulgePts(P, e.closed), closed: e.closed, ea }] }
+         case "ARC": { let p = arcPts(e.c, e.r, e.a0, e.a1); if (e.neg) p = p.map(q => [-q[0], q[1]]); return [{ pts: p, closed: false }] }
+         case "CIRCLE": { let p = arcPts(e.c, e.r, 0, Math.PI * 2); p.pop(); if (e.neg) p = p.map(q => [-q[0], q[1]]); return [{ pts: p, closed: true, ea: Math.PI * e.r * e.r }] }
+         case "ELLIPSE": { const [mx, my] = e.maj, ma = Math.hypot(mx, my), ang = Math.atan2(my, mx), mi = ma * e.ratio; let sw = e.a1 - e.a0; while (sw <= 0) sw += Math.PI * 2; const n = Math.max(8, Math.ceil(sw / (Math.PI / 24))), o = []; for (let i = 0; i <= n; i++) { const t = e.a0 + sw * i / n, x = ma * Math.cos(t), y = mi * Math.sin(t); o.push([e.c[0] + x * Math.cos(ang) - y * Math.sin(ang), e.c[1] + x * Math.sin(ang) + y * Math.cos(ang)]) } const cl = Math.abs(sw - Math.PI * 2) < 1e-6; if (cl) o.pop(); return [{ pts: o, closed: cl }] }
+         case "SPLINE": return e.pts.length > 1 ? [{ pts: e.pts, closed: e.closed }] : [];
+         default: return []
+      }
+   }
+   function build(M) {
+      CV.L = new Map(); CV.texts = []; CV.closed = []; CV.grid = new Map(); CV.blocks = M.blocks; CV.n = 0;
+      const lay = n => { if (!CV.L.has(n)) { const d = M.layers.get(n) || { color: 7, on: true }; CV.L.set(n, { color: d.color, on: d.on, groups: new Map(), count: 0 }) } return CV.L.get(n) };
+      const raw = [];// [layer,color,pts,closed,solid]
+      const walk = (ents, T, depth, iL, iC) => {
+         for (const e of ents) {
+            if (CV.n > 400000) return;
+            const L0 = (e.layer === "0" && iL) ? iL : e.layer; const C0 = e.color === 0 ? iC : e.color;
+            if (e.type === "INSERT") {
+               const b = M.blocks.get(e.name); if (!b || depth > 10) continue;
+               for (let i = 0; i < e.cols; i++)for (let j = 0; j < e.rows; j++) {
+                  const c = Math.cos(e.rot), s = Math.sin(e.rot);
+                  const lx = i * e.cs, ly = j * e.rs; const Ti = [c * e.sx, s * e.sx, -s * e.sy, c * e.sy, e.p[0] + c * lx - s * ly, e.p[1] + s * lx + c * ly];
+                  const B = [1, 0, 0, 1, -b.base[0], -b.base[1]]; walk(b.ents, mul(T, mul(Ti, B)), depth + 1, L0, C0)
+               } continue
+            }
+            if (e.type === "TEXT") { if (!e.s) continue; const p = tp(T, e.p), sc = Math.hypot(T[0], T[1]); CV.texts.push({ L: L0, c: C0, p, h: e.h * sc, rot: e.rot + Math.atan2(T[1], T[0]), s: e.s }); continue }
+            for (const sh of shapes(e)) { const pts = sh.pts.map(p => tp(T, p)); CV.n += pts.length; raw.push([L0, C0, pts, sh.closed, sh.ea != null ? sh.ea * Math.abs(T[0] * T[3] - T[1] * T[2]) : null]) }
+         }
+      };
+      walk(M.ents, [1, 0, 0, 1, 0, 0], 0, null, undefined);
+      // límites robustos
+      const xs = [], ys = []; const step = Math.max(1, Math.floor(CV.n / 40000)); let k = 0;
+      for (const r of raw) for (const p of r[2]) { if (k++ % step === 0) { xs.push(p[0]); ys.push(p[1]) } }
+      if (!xs.length) throw new Error("El plano no tiene geometría visible en el espacio modelo.");
+      xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); const q = (a, f) => a[Math.min(a.length - 1, Math.max(0, Math.floor(f * (a.length - 1))))];
+      const lo = xs.length > 5000 ? .002 : 0, hi = 1 - lo, px = (q(xs, hi) - q(xs, lo)) * .02 || 1, py = (q(ys, hi) - q(ys, lo)) * .02 || 1; const x0 = q(xs, lo) - px, x1 = q(xs, hi) + px, y0 = q(ys, lo) - py, y1 = q(ys, hi) + py; CV.bb = [x0, y0, x1, y1]; CV.ox = x0; CV.oy = y0;
+      CV.cell = Math.max(x1 - x0, y1 - y0, 1e-6) / 300;
+      const snap = (p) => { const key = Math.floor(p[0] / CV.cell) + "," + Math.floor(p[1] / CV.cell); let a = CV.grid.get(key); if (!a) CV.grid.set(key, a = []); if (a.length < 40) a.push(p) };
+      for (const [Ln, C, pts, cl, ea] of raw) {
+         const L = lay(Ln); L.count++; const col = C == null || C === 256 ? null : C; const key = col == null ? "L" : String(col); let gp = L.groups.get(key); if (!gp) L.groups.set(key, gp = new Path2D());
+         gp.moveTo(pts[0][0] - CV.ox, pts[0][1] - CV.oy); for (let i = 1; i < pts.length; i++)gp.lineTo(pts[i][0] - CV.ox, pts[i][1] - CV.oy); if (cl) gp.closePath();
+         if (pts.length <= 200) for (const p of pts) snap(p); else { snap(pts[0]); snap(pts[pts.length - 1]) }
+         if (cl && pts.length > 2) {
+            let a = 0, mnx = 1e300, mny = 1e300, mxx = -1e300, mxy = -1e300; for (let i = 0; i < pts.length; i++) { const p = pts[i], n = pts[(i + 1) % pts.length]; a += p[0] * n[1] - n[0] * p[1]; if (p[0] < mnx) mnx = p[0]; if (p[0] > mxx) mxx = p[0]; if (p[1] < mny) mny = p[1]; if (p[1] > mxy) mxy = p[1] }
+            CV.closed.push({ L: Ln, pts, area: ea ?? Math.abs(a) / 2, bb: [mnx, mny, mxx, mxy] })
+         }
+      }
+      for (const t of CV.texts) lay(t.L);
+      CV.loaded = true
+   }
+
+   // --- Vista ---
+   let dpr = 1;
+   function vResize() { const r = $("vCan").getBoundingClientRect(); dpr = window.devicePixelRatio || 1; cvs.width = Math.max(1, r.width * dpr); cvs.height = Math.max(1, r.height * dpr); vDraw() }
+   const vro = new ResizeObserver(() => { if (!$("pgVisor").hidden) vResize() }); vro.observe($("vCan"));
+   const W2S = p => [(p[0] - CV.ox) * CV.s + CV.tx, -(p[1] - CV.oy) * CV.s + CV.ty];
+   const S2W = (x, y) => [(x - CV.tx) / CV.s + CV.ox, -(y - CV.ty) / CV.s + CV.oy];
+   function vFit() {
+      if (!CV.loaded) return; const r = $("vCan").getBoundingClientRect(), [x0, y0, x1, y1] = CV.bb, w = Math.max(x1 - x0, 1e-9), h = Math.max(y1 - y0, 1e-9);
+      CV.s = Math.min(r.width / w, r.height / h) * .92; CV.tx = (r.width - w * CV.s) / 2; CV.ty = r.height - (r.height - h * CV.s) / 2; vDraw()
+   }
+   let raf = 0; const vDraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint() }) };
+   function paint() {
+      const W = cvs.width / dpr, H = cvs.height / dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#15171a"; ctx.fillRect(0, 0, W, H); if (!CV.loaded) return;
+      if (CV.mode === "pdf" && CV.bmp) { const [x, y] = W2S([0, CV.ph]); ctx.fillStyle = "#fff"; ctx.fillRect(x, y, CV.pw * CV.s, CV.ph * CV.s); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(CV.bmp, x, y, CV.pw * CV.s, CV.ph * CV.s) }
+      ctx.setTransform(dpr * CV.s, 0, 0, -dpr * CV.s, dpr * CV.tx, dpr * CV.ty); ctx.lineWidth = 1 / CV.s; ctx.lineJoin = "round";
+      for (const L of CV.L.values()) { if (!L.on) continue; for (const [k, gp] of L.groups) { ctx.strokeStyle = aci(k === "L" ? L.color : +k); ctx.stroke(gp) } }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      let nt = 0; for (const t of CV.texts) {
+         const L = CV.L.get(t.L); if (!L || !L.on) continue; const px = t.h * CV.s; if (px < 6 || px > 400) continue; if (++nt > 4000) break; const [x, y] = W2S(t.p); if (x < -500 || y < -200 || x > W + 500 || y > H + 200) continue;
+         ctx.save(); ctx.translate(x, y); ctx.rotate(-t.rot); ctx.fillStyle = aci(t.c == null || t.c === 256 ? L.color : t.c); ctx.font = `${px}px system-ui,sans-serif`; ctx.fillText(t.s, 0, 0); ctx.restore()
+      }
+      // polilínea bajo el cursor
+      if (CV.tool === "pick" && CV.pickHov) { ctx.beginPath(); CV.pickHov.pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }); ctx.closePath(); ctx.fillStyle = "rgb(200 55 30/.25)"; ctx.fill(); ctx.strokeStyle = "#ff7a5c"; ctx.lineWidth = 2; ctx.stroke() }
+      // mediciones
+      const pg = CV.mode === "pdf" ? CV.page : 0; CV.meas.forEach((m, i) => { if ((m.page || 0) === pg) drawMeas(m, i === CV.sel) });
+      // en curso
+      if (CV.cur.length) {
+         const pts = [...CV.cur, ...(CV.hov ? [CV.hov] : [])]; ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) });
+         if (CV.tool === "area" && pts.length > 2) { ctx.closePath(); ctx.fillStyle = "rgb(200 55 30/.18)"; ctx.fill() } ctx.strokeStyle = "#ffb199"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+         for (const p of CV.cur) { const [x, y] = W2S(p); ctx.fillStyle = "#ffb199"; ctx.fillRect(x - 3, y - 3, 6, 6) }
+         const lv = (CV.tool === "dist" || CV.tool === "cal") && CV.hov ? Math.hypot(CV.hov[0] - CV.cur[0][0], CV.hov[1] - CV.cur[0][1]) * curF() : null; if (lv != null) { const [x, y] = W2S(CV.hov); label(`${fmt(lv)} m`, x + 12, y - 12) }
+      }
+      if (CV.hov && CV.hov.snap && CV.tool !== "pan" && CV.tool !== "pick") { const [x, y] = W2S(CV.hov); ctx.strokeStyle = "#30d158"; ctx.lineWidth = 2; ctx.strokeRect(x - 6, y - 6, 12, 12) }
+   }
+   function label(t, x, y) { ctx.font = "600 13px system-ui,sans-serif"; const w = ctx.measureText(t).width + 12; ctx.fillStyle = "rgb(0 0 0/.75)"; ctx.fillRect(x - w / 2, y - 11, w, 22); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, x, y); ctx.textAlign = "start"; ctx.textBaseline = "alphabetic" }
+   function drawMeas(m, sel) {
+      ctx.beginPath(); m.pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) });
+      if (m.k === "area") { ctx.closePath(); ctx.fillStyle = sel ? "rgb(200 55 30/.38)" : "rgb(200 55 30/.22)"; ctx.fill() } ctx.strokeStyle = sel ? "#ff7a5c" : "#e4573a"; ctx.lineWidth = sel ? 3 : 2; ctx.stroke();
+      let cx = 0, cy = 0; m.pts.forEach(p => { const s = W2S(p); cx += s[0]; cy += s[1] }); cx /= m.pts.length; cy /= m.pts.length; label(`${m.name}: ${valTxt(m)}`, cx, cy)
+   }
+   const mArea = m => { const F = fOf(m); if (m.ea != null) return m.ea * F * F; let a = 0; for (let i = 0; i < m.pts.length; i++) { const p = m.pts[i], n = m.pts[(i + 1) % m.pts.length]; a += p[0] * n[1] - n[0] * p[1] } return Math.abs(a) / 2 * F * F };
+   const mLen = (m, cl) => { let d = 0; const n = m.pts.length; for (let i = 0; i < (cl ? n : n - 1); i++) { const p = m.pts[i], q = m.pts[(i + 1) % n]; d += Math.hypot(q[0] - p[0], q[1] - p[1]) } return d * fOf(m) };
+   const valTxt = m => m.k === "area" ? `${fmt(mArea(m))} m²` : `${fmt(mLen(m, false))} m`;
+
+   // --- Imán ---
+   function snapAt(sx, sy) {
+      const w = S2W(sx, sy); if (!CV.loaded) return w; const R = 12 / CV.s; let best = null, bd = R * R;
+      const i0 = Math.floor((w[0] - R) / CV.cell), i1 = Math.floor((w[0] + R) / CV.cell), j0 = Math.floor((w[1] - R) / CV.cell), j1 = Math.floor((w[1] + R) / CV.cell);
+      if ((i1 - i0) * (j1 - j0) > 2500) return w;
+      for (let i = i0; i <= i1; i++)for (let j = j0; j <= j1; j++) { const a = CV.grid.get(i + "," + j); if (a) for (const p of a) { const d = (p[0] - w[0]) ** 2 + (p[1] - w[1]) ** 2; if (d < bd) { bd = d; best = p } } }
+      if (CV.cur.length && CV.tool === "area") { const p = CV.cur[0], d = (p[0] - w[0]) ** 2 + (p[1] - w[1]) ** 2; if (d < bd && CV.cur.length > 2) { best = p } }
+      if (best) { const o = [best[0], best[1]]; o.snap = true; return o } return w
+   }
+   function pickAt(sx, sy) {
+      const w = S2W(sx, sy); let best = null; for (const c of CV.closed) {
+         const L = CV.L.get(c.L); if (!L || !L.on) continue; const b = c.bb; if (w[0] < b[0] || w[0] > b[2] || w[1] < b[1] || w[1] > b[3]) continue;
+         let ins = false; const P = c.pts; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { if (((P[i][1] > w[1]) !== (P[j][1] > w[1])) && (w[0] < (P[j][0] - P[i][0]) * (w[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0])) ins = !ins }
+         if (ins && (!best || c.area < best.area)) best = c
+      } return best
+   }
+
+   // --- Herramientas ---
+   const HINT = { pan: "", dist: "Distancia: toca el punto inicial y el final. El cuadro verde indica que el punto se ajustó a un vértice.", area: "Área: toca cada vértice del recinto. Para cerrar, toca el primer punto o usa «Terminar área».", pick: "Área de polilínea: toca dentro de un recinto dibujado con una polilínea cerrada.", cal: "Calibrar: toca los dos extremos de una cota o medida conocida; luego escribe su longitud real." };
+   function setTool(t) {
+      CV.tool = t; CV.cur = []; CV.pickHov = null; document.querySelectorAll(".vbar [data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t)); $("vCan").classList.toggle("pan", t === "pan");
+      $("vHint").hidden = !HINT[t] || !CV.loaded; $("vHint").textContent = HINT[t]; $("vAct").hidden = true; $("vCal").hidden = true; vDraw()
+   }
+   document.querySelectorAll(".vbar [data-tool]").forEach(b => b.addEventListener("click", () => { if (!b.disabled) setTool(b.dataset.tool) }));
+   let mid = 0;
+   function addMeas(k, pts, ea) { const n = CV.meas.filter(m => m.k === k).length + 1; CV.meas.push({ id: ++mid, k, pts, ea, page: CV.mode === "pdf" ? CV.page : 0, sum: false, name: k === "area" ? `Área ${n}` : `Distancia ${n}` }); CV.sel = CV.meas.length - 1; vList(); vDraw() }
+   function finishArea() { if (CV.cur.length >= 3) addMeas("area", CV.cur.slice()); CV.cur = []; $("vAct").hidden = true; vDraw() }
+   function vClick(sx, sy) {
+      if (!CV.loaded) return; const t = CV.tool;
+      if (t === "pick") { const c = pickAt(sx, sy); if (c) addMeas("area", c.pts.map(p => [p[0], p[1]]), c.area); return }
+      if (t === "pan") { return }
+      const p = snapAt(sx, sy);
+      if (t === "dist") { CV.cur.push(p); if (CV.cur.length === 2) { addMeas("dist", CV.cur.slice()); CV.cur = [] } vDraw(); return }
+      if (t === "cal") { if (CV.cur.length >= 2) CV.cur = []; CV.cur.push([p[0], p[1]]); if (CV.cur.length === 2) { $("vCal").hidden = false; $("vCalIn").value = ""; setTimeout(() => $("vCalIn").focus(), 30) } vDraw(); return }
+      if (t === "area") { if (CV.cur.length > 2) { const f = CV.cur[0]; if (p[0] === f[0] && p[1] === f[1]) { finishArea(); return } } CV.cur.push([p[0], p[1]]); $("vAct").hidden = false; vDraw() }
+   }
+   $("vDone").addEventListener("click", finishArea);
+   const calApply = () => {
+      const v = calcExpr($("vCalIn").value); if (!(v > 0) || CV.cur.length < 2) { $("vCalIn").focus(); return } const [a, b] = CV.cur, d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= 0) return; const F = v / d;
+      if (CV.mode === "pdf") { CV.ps[CV.page] = F; CV.calP = CV.calP || {}; CV.calP[CV.page] = F; scSync() } else { CV.f = F; CV.calF = F; $("vUnits").value = "cal"; uCb.refresh() }
+      CV.cur = []; $("vCal").hidden = true; $("vFileInfo").dataset.cal = "1"; infoTxt(); setTool("dist"); vList()
+   };
+   $("vCalOk").addEventListener("click", calApply); $("vCalIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); calApply() } });
+   $("vCalNo").addEventListener("click", () => { CV.cur = []; $("vCal").hidden = true; vDraw() });
+   $("vUndo").addEventListener("click", () => { CV.cur.pop(); if (!CV.cur.length) $("vAct").hidden = true; vDraw() });
+   $("vCancel").addEventListener("click", () => { CV.cur = []; $("vAct").hidden = true; vDraw() });
+   addEventListener("keydown", e => {
+      if ($("pgVisor").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      if (e.key === "Escape") { CV.cur = []; $("vAct").hidden = true; $("vLayerPanel").hidden = true; vDraw() } else if (e.key === "Enter" && CV.tool === "area") finishArea(); else if (e.key === "Backspace" && CV.cur.length) { e.preventDefault(); CV.cur.pop(); vDraw() }
+   });
+
+   // --- Puntero: arrastrar mueve, tocar mide, pellizcar o rueda acerca ---
+   const ptr = new Map(); let drag = null, pinch = null;
+   const rel = e => { const r = cvs.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
+   cvs.addEventListener("pointerdown", e => {
+      cvs.setPointerCapture(e.pointerId); const p = rel(e); ptr.set(e.pointerId, p);
+      if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s: CV.s, tx: CV.tx, ty: CV.ty }; drag = null }
+      else drag = { x: p[0], y: p[1], tx: CV.tx, ty: CV.ty, moved: false, btn: e.button }
+   });
+   cvs.addEventListener("pointermove", e => {
+      const p = rel(e); if (ptr.has(e.pointerId)) ptr.set(e.pointerId, p);
+      if (pinch && ptr.size === 2) {
+         const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = d / pinch.d;
+         CV.s = pinch.s * k; CV.tx = m[0] - (pinch.m[0] - pinch.tx) * k; CV.ty = m[1] - (pinch.m[1] - pinch.ty) * k; vDraw(); return
+      }
+      if (drag && ptr.size === 1) { const dx = p[0] - drag.x, dy = p[1] - drag.y; if (drag.moved || Math.hypot(dx, dy) > 6) { drag.moved = true; CV.tx = drag.tx + dx; CV.ty = drag.ty + dy; vDraw(); return } }
+      if (CV.loaded) {
+         const w = S2W(p[0], p[1]); $("vCoord").textContent = CV.mode === "pdf" ? `X ${fmt(w[0] * curF())} m  Y ${fmt(w[1] * curF())} m` : `X ${fmt(w[0])}  Y ${fmt(w[1])}`;
+         if (CV.tool === "pick") CV.pickHov = pickAt(p[0], p[1]); else if (CV.tool !== "pan" && e.pointerType === "mouse") CV.hov = snapAt(p[0], p[1]); vDraw()
+      }
+   });
+   const up = e => {
+      const p = rel(e); ptr.delete(e.pointerId); if (pinch) { if (ptr.size < 2) pinch = null; drag = null; return }
+      if (drag && !drag.moved && drag.btn === 0) vClick(p[0], p[1]); drag = null
+   };
+   cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", e => { ptr.delete(e.pointerId); pinch = null; drag = null });
+   cvs.addEventListener("pointerleave", () => { if (!ptr.size) { CV.hov = null; CV.pickHov = null; vDraw() } });
+   cvs.addEventListener("wheel", e => { e.preventDefault(); const p = rel(e), k = Math.exp(-e.deltaY * .0015); CV.tx = p[0] - (p[0] - CV.tx) * k; CV.ty = p[1] - (p[1] - CV.ty) * k; CV.s *= k; vDraw() }, { passive: false });
+   cvs.addEventListener("dblclick", e => { if (CV.tool === "area") { e.preventDefault(); finishArea() } });
+   $("vFit").addEventListener("click", vFit);
+
+   // --- Capas ---
+   function vLayers() {
+      const ls = [...CV.L.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      $("vLayerPanel").innerHTML = ls.length ? `<div class="tl"><button type="button" data-all="1">Mostrar todas</button><button type="button" data-all="0">Ocultar todas</button></div>` + ls.map(([n, L], i) => `<label><input type="checkbox" data-l="${i}"${L.on ? " checked" : ""}><i style="background:${aci(L.color)}"></i>${esc(n)}</label>`).join("") : '<p class="hint" style="margin:0">Carga un plano para ver sus capas.</p>';
+      CV._ls = ls
+   }
+   $("vLayersBtn").addEventListener("click", () => { vLayers(); $("vLayerPanel").hidden = !$("vLayerPanel").hidden });
+   $("vLayerPanel").addEventListener("change", e => { const i = e.target.dataset.l; if (i != null) { CV._ls[+i][1].on = e.target.checked; vDraw() } });
+   $("vLayerPanel").addEventListener("click", e => { const a = e.target.dataset.all; if (a != null) { for (const L of CV.L.values()) L.on = a === "1"; vLayers(); vDraw() } });
+
+   // --- Lista de mediciones ---
+   function sendArea(q) {
+      q = Math.round(q * 100) / 100; const k = lines.findIndex(l => !l.c && !l.q); if (k >= 0) { lines[k].q = q; lines[k].e = String(q) } else lines.push({ c: "", q, e: String(q) });
+      location.hash = "#calculadora"; drawLines(); const i = k >= 0 ? k : lines.length - 1; setTimeout(() => { const el = $("lcb" + i); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); const inp = el.querySelector("input"); inp && inp.focus() } }, 60)
+   }
+   function vSum() {
+      const sel = CV.meas.filter(m => m.k === "area" && m.sum); $("vSum").hidden = !sel.length; if (!sel.length) return; const t = sel.reduce((a, m) => a + mArea(m), 0);
+      $("vSum").innerHTML = `<div class="s">Suma de ${sel.length} área${sel.length > 1 ? "s" : ""}</div><div class="v">${fmt(t)} m²</div><div class="b"><button type="button" data-sumsend="1">Enviar suma a líneas de obra</button><button type="button" class="x" data-sumclr="1">Quitar selección</button></div>`
+   }
+   function vList() {
+      const pg = n => CV.mode === "pdf" && n ? ` · pág. ${n}` : "";
+      $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}" data-i="${i}"><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
+<div class="s">${m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m.page)}</div>${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}<div class="b">${m.k === "area" ? `<button type="button" data-send="${i}">Enviar a líneas de obra</button>` : ""}<button type="button" class="x" data-del="${i}">Quitar</button></div></div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
+   }
+   $("vList").addEventListener("input", e => { const i = e.target.dataset.n; if (i != null) { CV.meas[+i].name = e.target.value; vDraw() } });
+   $("vList").addEventListener("change", e => { const i = e.target.dataset.sum; if (i != null) { CV.meas[+i].sum = e.target.checked; vSum() } });
+   $("vList").addEventListener("click", e => {
+      const d = e.target.dataset.del, s = e.target.dataset.send, box = e.target.closest(".mi");
+      if (d != null) { CV.meas.splice(+d, 1); CV.sel = -1; vList(); vDraw(); return }
+      if (s != null) { sendArea(mArea(CV.meas[+s])); return }
+      if (box && e.target.tagName !== "INPUT" && !e.target.closest(".ck")) { const m = CV.meas[+box.dataset.i]; CV.sel = +box.dataset.i; if (CV.mode === "pdf" && m.page && m.page !== CV.page) goPage(m.page); vList(); vDraw() }
+   });
+   $("vSum").addEventListener("click", e => { if (e.target.dataset.sumsend) { sendArea(CV.meas.filter(m => m.k === "area" && m.sum).reduce((a, m) => a + mArea(m), 0)) } else if (e.target.dataset.sumclr) { CV.meas.forEach(m => m.sum = false); vList() } });
+
+   // --- PDF ---
+   let PDFJS = null;
+   async function loadPdfjs() { if (PDFJS) return PDFJS; const B = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/build/"; const m = await import(B + "pdf.min.mjs"); m.GlobalWorkerOptions.workerSrc = B + "pdf.worker.min.mjs"; PDFJS = m; return m }
+   async function renderPage(n) {
+      const page = await CV.pdf.getPage(n), v1 = page.getViewport({ scale: 1 }), sc = Math.min(4, 4096 / Math.max(v1.width, v1.height)), vp = page.getViewport({ scale: sc });
+      const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height); const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: cx, viewport: vp, background: "#fff" }).promise; CV.bmp = c; CV.pw = v1.width; CV.ph = v1.height; CV.bb = [0, 0, v1.width, v1.height]; CV.ox = 0; CV.oy = 0; CV.page = n;
+      if (!CV.ps[n]) CV.ps[n] = CV.ps[1] || PT * 100; $("vPgT").textContent = `Página ${n} de ${CV.pages}`; $("vPrev").disabled = n <= 1; $("vNext").disabled = n >= CV.pages; scSync()
+   }
+   async function goPage(n) { if (!CV.pdf || n < 1 || n > CV.pages) return; $("vLoad").hidden = false; $("vLoad").textContent = `Cargando página ${n}…`; CV.cur = []; try { await renderPage(n); vFit(); vList() } finally { $("vLoad").hidden = true } }
+   $("vPrev").addEventListener("click", () => goPage(CV.page - 1)); $("vNext").addEventListener("click", () => goPage(CV.page + 1));
+   function setMode(m) {
+      CV.mode = m; const pdf = m === "pdf"; $("vPg").hidden = !pdf || CV.pages < 2; $("vScaleBox").hidden = !pdf; $("vUnitsBox").hidden = pdf; $("vLayersBtn").disabled = pdf; $("vLayerPanel").hidden = true;
+      document.querySelector('[data-tool="pick"]').disabled = pdf; if (pdf && CV.tool === "pick") setTool("area")
+   }
+   function infoTxt() {
+      const el = $("vFileInfo"); if (CV.mode === "pdf") { const n = Math.round(curF() / PT); el.textContent = `${CV.fname} · ${CV.pages} página${CV.pages > 1 ? "s" : ""}. Escala de esta página: 1:${n}${CV.calP && CV.calP[CV.page] ? " (calibrada)" : ""}. Comprueba la escala midiendo una cota conocida o usa «Calibrar escala».` }
+      else el.textContent = `${CV.fname} · ${CV.L.size} capas. ` + (CV.calF && $("vUnits").value === "cal" ? "Escala calibrada con una medida conocida." : CV.uAuto ? `Unidades del archivo: ${UNAME[String(CV.uAuto)]}.` : "El archivo no indica unidades: se asumen metros. Mide una cota conocida o usa «Calibrar escala».")
+   }
+
+   // --- Cargar archivo ---
+   $("cadFile").addEventListener("change", async e => {
+      const file = e.target.files[0]; e.target.value = ""; if (!file) return; const ext = file.name.split(".").pop().toLowerCase();
+      $("vLoad").hidden = false; $("vLoad").textContent = ext === "dwg" ? "Abriendo DWG… (la primera vez descarga el lector)" : ext === "pdf" ? "Abriendo PDF…" : "Abriendo plano…"; await new Promise(r => setTimeout(r, 30));
+      try {
+         let M; const buf = await file.arrayBuffer();
+         if (ext === "pdf") {
+            let P; try { P = await loadPdfjs() } catch (err) { const e2 = new Error("No se pudo cargar el lector de PDF. Revisa tu conexión e inténtalo de nuevo."); e2.det = err.message; throw e2 }
+            const doc = await P.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, isEvalSupported: false }).promise; CV.pdf = doc; CV.pages = doc.numPages; CV.ps = {}; CV.calP = {}; CV.meas = []; CV.sel = -1; CV.cur = []; CV.L = new Map(); CV.texts = []; CV.closed = []; CV.grid = new Map(); CV.fname = file.name;
+            await renderPage(1); CV.loaded = true; setMode("pdf"); $("vEmpty").hidden = true; vResize(); vFit(); setTool(CV.tool === "pick" || CV.tool === "pan" ? "area" : CV.tool); vList(); infoTxt(); return
+         }
+         if (ext === "dxf") { let txt = new TextDecoder("utf-8").decode(buf); if (txt.includes("\uFFFD")) txt = new TextDecoder("windows-1252").decode(buf); M = parseDXF(txt) }
+         else if (ext === "dwg") {
+            let L; try { L = await loadLib() } catch (err) { const e2 = new Error("No se pudo cargar el lector de DWG. Si estás en la vista de Claude, usa la versión publicada; si no, revisa tu conexión o guarda el plano como DXF."); e2.det = err.message; throw e2 }
+            let ptr0; try { ptr0 = L.lib.dwg_read_data(buf, L.T.DWG) } catch (err) { const e2 = new Error("El lector de DWG no pudo interpretar este archivo. Guárdalo como DXF desde AutoCAD e inténtalo de nuevo."); e2.det = `v${L.V} read: ${err.message || err}`; throw e2 }
+            if (ptr0 == null || ptr0 === 0) { const e2 = new Error("No se pudo leer este DWG. Guárdalo como DXF desde AutoCAD e inténtalo de nuevo."); e2.det = `v${L.V}: puntero vacío`; throw e2 }
+            let db; try { db = L.lib.convert(ptr0) } catch (err) { const e2 = new Error("Se leyó el DWG pero no se pudo convertir su contenido. Guárdalo como DXF e inténtalo de nuevo."); e2.det = `v${L.V} convert: ${err.message || err}`; throw e2 }
+            try { L.lib.dwg_free(ptr0) } catch (x) { } M = fromLibre(db); if (!M.ents.length) { const e2 = new Error("El DWG se abrió pero no se encontraron elementos en el espacio modelo."); e2.det = `v${L.V}: entidades ${(db.entities || []).length}, claves ${Object.keys(db).join(",")}`; throw e2 }
+         }
+         else throw new Error("Formato no admitido. Usa un archivo .dwg, .dxf o .pdf.");
+         CV.pdf = null; CV.bmp = null; CV.pages = 0; build(M); CV.meas = []; CV.sel = -1; CV.cur = []; CV.calF = null; CV.fname = file.name; setMode("cad");
+         const u = UNITS[M.ins]; CV.uAuto = u || null; if (u) { $("vUnits").value = String(u); CV.f = u } else { $("vUnits").value = "1"; CV.f = 1 } uCb.refresh();
+         $("vEmpty").hidden = true; vResize(); vFit(); setTool(CV.tool === "pan" ? "pick" : CV.tool); vList();
+         infoTxt()
+      }
+      catch (err) { console.error(err); $("vFileInfo").textContent = err.message || "No se pudo abrir el archivo."; $("vEmpty").hidden = false; $("vEmpty").innerHTML = `<b>No se pudo abrir el plano</b><span>${esc(err.message || "Error desconocido")}</span>${err.det ? `<small style="opacity:.7;font:12px ui-monospace,monospace;max-width:90%;word-break:break-word">Detalle técnico: ${esc(err.det)}</small>` : ""}` }
+      finally { $("vLoad").hidden = true }
+   });
+   route();
+
+}

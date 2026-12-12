@@ -1,6 +1,6 @@
 # Calculadora de Permisos de Construcción
 
-San Pedro Sula - Plan de Arbitrios 2026 · Versión 1.6 · © 2026 Tramita. Todos los derechos reservados.
+San Pedro Sula - Plan de Arbitrios 2026 · Versión 1.7 · © 2026 Tramita. Todos los derechos reservados.
 
 Página web estática: no necesita servidor, base de datos ni instalación. Funciona en computadora y teléfono, y se puede instalar como app (PWA) para usarla sin conexión.
 
@@ -8,7 +8,10 @@ Página web estática: no necesita servidor, base de datos ni instalación. Func
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | La calculadora completa (diseño, datos y cálculos en un solo archivo). |
+| `index.html` | Estructura de la página. |
+| `css/estilos.css` | Diseño de la calculadora. |
+| `js/datos.js` | Tablas del Plan de Arbitrios y de la Ordenanza. |
+| `js/app.js` | Cálculos, requisitos y visor de planos. |
 | `manifest.webmanifest` | Nombre, colores e íconos para instalarla como app en el teléfono. |
 | `sw.js` | Guarda la app en el dispositivo para que funcione sin internet. |
 | `icons/` | Íconos de la app y del navegador. |
