@@ -18,7 +18,10 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
 
 ## Reglas de trabajo
 
-- **Versión:** en cada cambio que se vaya a publicar, sube el número en el pie (`Versión X.Y`) y en la constante `CACHE` de `sw.js` (línea 3: `permisos-sps-vX.Y`). Sin eso, las apps instaladas no se actualizan. Si agregas un archivo propio, súmalo también a la lista `FILES` de `sw.js`.
+- **Versión:** en cada cambio que se vaya a publicar, sube el número en el pie (`Versión X.Y.Z`) y en la constante `CACHE` de `sw.js` (línea 3: `permisos-sps-vX.Y.Z`). Sin eso, las apps instaladas no se actualizan. Si agregas un archivo propio, súmalo también a la lista `FILES` de `sw.js`.
+  - **Tercer número (1.7.1, 1.7.2…):** cambios menores: corrección de textos, limpieza, depuración, arreglos de errores.
+  - **Segundo número (1.8, 1.9…):** funciones nuevas (una multa, un tipo de obra, una herramienta del visor). El tercer número vuelve a 0 y se omite: 1.8, no 1.8.0.
+  - **Primer número (2.0):** cambios grandes, como el lanzamiento con servidor o la versión Pro.
 - **Probar antes de commit:** abre `index.html` con Live Preview y revisa el caso modificado y el ejemplo de referencia (abajo).
 - **Textos:** español, frases cortas, en lenguaje del usuario final (no jerga técnica). Sin emojis.
 - **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible.
