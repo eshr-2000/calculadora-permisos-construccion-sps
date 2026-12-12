@@ -2,48 +2,43 @@
 <html lang="es">
 
 <head>
-   <meta charset="utf-8">
-   <meta name="viewport" content="width=device-width,initial-scale=1">
-   <title>Calculadora de Permisos de Construcción</title>
-   <meta name="description"
-      content="Calcula el valor estimado de un permiso de construcción en San Pedro Sula según el Plan de Arbitrios 2026: tasas, revisión vial, multas, compatibilidad de uso y requisitos del F-01.">
-   <meta name="theme-color" content="#c8371e">
-   <meta name="apple-mobile-web-app-capable" content="yes">
-   <meta name="mobile-web-app-capable" content="yes">
-   <meta name="apple-mobile-web-app-title" content="Permisos SPS">
-   <meta property="og:type" content="website">
-   <meta property="og:title" content="Calculadora de Permisos de Construcción">
-   <meta property="og:description"
-      content="San Pedro Sula - Plan de Arbitrios 2026. Tasas, multas y requisitos en un solo lugar.">
-   <meta property="og:image" content="icons/icon-512.png">
-   <link rel="manifest" href="manifest.webmanifest">
-   <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
-   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Calculadora de Permisos de Construcción</title>
+    <meta name="description" content="Calcula el valor estimado de un permiso de construcción en San Pedro Sula según el Plan de Arbitrios 2026: tasas, revisión vial, multas, compatibilidad de uso y requisitos del F-01.">
+    <meta name="theme-color" content="#c8371e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Permisos SPS">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Calculadora de Permisos de Construcción">
+    <meta property="og:description" content="San Pedro Sula - Plan de Arbitrios 2026. Tasas, multas y requisitos en un solo lugar.">
+    <meta property="og:image" content="icons/icon-512.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/estilos.css">
 
-   <link rel="preconnect" href="https://fonts.googleapis.com">
-   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap"
-      rel="stylesheet">
-   <link rel="stylesheet" href="css/estilos.css">
 </head>
 
 <body>
 
-   <header>
-      <h1>Calculadora de Permisos de Construcción</h1>
-      <p>San Pedro Sula - Plan de Arbitrios 2026</p>
-   </header>
-   <nav class="tabs" aria-label="Secciones"><a href="#calculadora" data-p="calculadora"
-         aria-current="page">Calculadora</a><a href="#visor" data-p="visor">Visor de planos <span
-            class="pro">Pro</span></a></nav>
-   <div class="wrap">
-      <main>
+    <header>
+        <h1>Calculadora de Permisos de Construcción</h1>
+        <p>San Pedro Sula - Plan de Arbitrios 2026</p>
+    </header>
+    <nav class="tabs" aria-label="Secciones"><a href="#calculadora" data-p="calculadora" aria-current="page">Calculadora</a><a href="#visor" data-p="visor">Visor de planos</a></nav>
+    <div class="wrap">
+        <main>
 
-         <section class="card">
-            <h2 style="align-items:center;flex-wrap:wrap;row-gap:8px"><b>1</b> <span style="white-space:nowrap">Tipo de
+            <section class="card">
+                <h2 style="align-items:center;flex-wrap:wrap;row-gap:8px"><b>1</b> <span style="white-space:nowrap">Tipo de
                   Solicitud</span><button type="button" class="reqBtn" id="reqBtn">Requisitos F-01</button></h2>
-            <div class="row">
-               <div><label>Tipo de obra o trámite</label>
-                  <div class="cb" id="tipoCb"></div><select id="tipo" hidden aria-hidden="true">
+                <div class="row">
+                    <div><label>Tipo de obra o trámite</label>
+                        <div class="cb" id="tipoCb"></div><select id="tipo" hidden aria-hidden="true">
                      <option value="nueva">Obra nueva</option>
                      <option value="ampliacion">Ampliación</option>
                      <option value="remodelacion">Remodelación</option>
@@ -56,11 +51,11 @@
                      <option value="renovacion">Renovación de permiso</option>
                      <option value="anteproyecto">Anteproyecto</option>
                   </select>
-                  <p class="hint" id="tipoHint"></p>
-               </div>
-            </div>
-            <div id="regBox" hidden style="margin-top:2px"><label>¿Qué se regulariza?</label>
-               <div class="cb" id="regCb"></div><select id="regTipo" hidden aria-hidden="true">
+                        <p class="hint" id="tipoHint"></p>
+                    </div>
+                </div>
+                <div id="regBox" hidden style="margin-top:2px"><label>¿Qué se regulariza?</label>
+                    <div class="cb" id="regCb"></div><select id="regTipo" hidden aria-hidden="true">
                   <option value="nueva">Obra nueva</option>
                   <option value="ampliacion">Ampliación</option>
                   <option value="remodelacion">Remodelación</option>
@@ -69,36 +64,34 @@
                   <option value="especial">Obra especial</option>
                   <option value="demolicion">Demolición</option>
                </select>
-            </div>
+                </div>
 
-            <div id="renBox" hidden style="margin-top:14px">
-               <div class="row">
-                  <div><label for="permAnt">Valor del permiso aprobado anteriormente (L.)</label><input id="permAnt"
-                        type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 11,100.00"></div>
-               </div>
-               <label for="tarde"
-                  style="margin-top:4px;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px">¿Se
+                <div id="renBox" hidden style="margin-top:14px">
+                    <div class="row">
+                        <div><label for="permAnt">Valor del permiso aprobado anteriormente (L.)</label><input id="permAnt" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 11,100.00"></div>
+                    </div>
+                    <label for="tarde" style="margin-top:4px;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px">¿Se
                   encuentra vencido el permiso? <input type="checkbox" id="tarde"
                      style="width:22px;height:22px;accent-color:var(--brick);margin:0"></label>
-            </div>
-         </section>
+                </div>
+            </section>
 
-         <section class="card s2">
-            <h2><b>2</b> Zonificación y Uso de la obra</h2>
-            <div class="g3">
-               <div><label>Zonificación <button type="button" class="qm" id="zHelp"
+            <section class="card s2">
+                <h2><b>2</b> Zonificación y Uso de la obra</h2>
+                <div class="g3">
+                    <div><label>Zonificación <button type="button" class="qm" id="zHelp"
                         aria-label="Ver qué significa cada zona">?</button></label>
-                  <div class="cb" id="zonaCb"></div>
-               </div>
-               <div><label>Uso</label>
-                  <div class="cb" id="catCb"></div><select id="cat" hidden aria-hidden="true">
+                        <div class="cb" id="zonaCb"></div>
+                    </div>
+                    <div><label>Uso</label>
+                        <div class="cb" id="catCb"></div><select id="cat" hidden aria-hidden="true">
                      <option value="">Selecciona…</option>
                      <option value="res">Residencial</option>
                      <option value="nores">No residencial</option>
                   </select>
-               </div>
-               <div id="resBox"><label>Tipo de vivienda</label>
-                  <div class="cb" id="habCb"></div><select id="hab" hidden aria-hidden="true">
+                    </div>
+                    <div id="resBox"><label>Tipo de vivienda</label>
+                        <div class="cb" id="habCb"></div><select id="hab" hidden aria-hidden="true">
                      <option value="">Selecciona…</option>
                      <option value="H1">H1 · Vivienda unifamiliar</option>
                      <option value="H5">H5 · Vivienda bifamiliar</option>
@@ -107,93 +100,84 @@
                      <option value="H4">H4 · Agrupación residencial</option>
                      <option value="VIS">Vivienda de interés social (CONVIVIENDA)</option>
                   </select>
-               </div>
-               <div id="nresBox" hidden><label>Actividad</label>
-                  <div class="cb" id="actCb"></div><select id="act" hidden aria-hidden="true"></select>
-               </div>
-            </div>
-            <div id="visBox" hidden style="margin-top:12px;max-width:220px"><label for="nvis">Número de
+                    </div>
+                    <div id="nresBox" hidden><label>Actividad</label>
+                        <div class="cb" id="actCb"></div><select id="act" hidden aria-hidden="true"></select>
+                    </div>
+                </div>
+                <div id="visBox" hidden style="margin-top:12px;max-width:220px"><label for="nvis">Número de
                   viviendas</label><input id="nvis" type="number" min="1" step="1" value="1"></div>
-            <div id="compat"></div>
-            <details class="idxd" id="idxCard">
-               <summary><span>Índices urbanísticos</span><small id="idxSum"></small></summary>
-               <div class="in">
-                  <div id="idxBody"></div>
-                  <p class="hint" style="margin:10px 0 0">Solo informativo: la app aún no verifica COS ni CUS.</p>
-               </div>
-            </details>
-         </section>
+                <div id="compat"></div>
+                <details class="idxd" id="idxCard">
+                    <summary><span>Índices urbanísticos</span><small id="idxSum"></small></summary>
+                    <div class="in">
+                        <div id="idxBody"></div>
+                        <p class="hint" style="margin:10px 0 0">Solo informativo: la app aún no verifica COS ni CUS.</p>
+                    </div>
+                </details>
+            </section>
 
-         <section class="card" id="secDecl">
-            <h2><b>3</b> Presupuesto declarado</h2>
-            <div class="row">
-               <div id="declBox"><label for="decl">Costo global declarado en el F-01 (L.)</label><input id="decl"
-                     type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional, ej.: 1,250,000.00"></div>
-               <div id="antBox" hidden><label for="antArea">Área total del anteproyecto (m²)</label><input id="antArea"
-                     type="number" min="0" step="0.01"></div>
+            <section class="card" id="secDecl">
+                <h2><b>3</b> Presupuesto declarado</h2>
+                <div class="row">
+                    <div id="declBox"><label for="decl">Costo global declarado en el F-01 (L.)</label><input id="decl" type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional, ej.: 1,250,000.00"></div>
+                    <div id="antBox" hidden><label for="antArea">Área total del anteproyecto (m²)</label><input id="antArea" type="number" min="0" step="0.01"></div>
+                </div>
+                <p class="hint">Se usa el mayor entre este monto y el presupuesto según el plan de arbitrios.</p>
+            </section>
+
+            <section class="card" id="secLines">
+                <h2><b>4</b> Líneas de obra</h2>
+                <p class="hint" style="margin:0 0 12px">Agrega cada parte de tu obra (casa, cerco, piscina…) con su área o volumen. Usa el botón para sumar más.</p>
+                <p class="hint" id="redHint" style="margin:-6px 0 12px;font-weight:600;color:var(--brick)"></p>
+                <div class="badge P" id="exeBox" hidden style="margin:0"><b>Obra exenta de permiso de construcción.</b> La remodelación interna de vivienda unifamiliar, sin cambio de uso, no requiere permiso según el artículo 286 del Plan de Arbitrios.</div>
+                <div class="lines" id="lines"></div>
+                <div class="lfoot"><button class="add" id="addLn" type="button">+ Agregar línea de obra</button>
+                    <div class="lsum">Presupuesto según plan de arbitrios<b id="lSum">L 0.00</b></div>
+                </div>
+            </section>
+
+            <section class="card" id="secMul">
+                <h2><b>5</b> Multas</h2>
+                <p class="hint" style="margin:0 0 12px">Agrega solo las multas que correspondan. Sin multas, se calcula como permiso normal.</p>
+                <div class="lines" id="mlines"></div>
+                <div class="lfoot"><button class="add" id="addM" type="button">+ Agregar multa</button>
+                    <div class="lsum">Total de multas<b id="mSum">L 0.00</b></div>
+                </div>
+            </section>
+
+        </main>
+
+        <a class="mini" href="#res"><span>Total estimado</span><span id="miniT">L 0.00</span></a>
+        <aside id="res">
+            <div class="rec" aria-live="polite">
+                <div class="top"><span id="recLbl">Total estimado a pagar</span>
+                    <div class="total" id="total">L 0.00</div>
+                </div>
+                <div class="stat" id="stat"></div>
+                <div id="recBody"></div>
+                <div class="acts"><button type="button" id="copy">Copiar desglose</button><span id="copied"></span></div>
             </div>
-            <p class="hint">Se usa el mayor entre este monto y el presupuesto según el plan de arbitrios.</p>
-         </section>
-
-         <section class="card" id="secLines">
-            <h2><b>4</b> Líneas de obra</h2>
-            <p class="hint" style="margin:0 0 12px">Agrega cada parte de tu obra (casa, cerco, piscina…) con su área o
-               volumen. Usa el botón para sumar más.</p>
-            <p class="hint" id="redHint" style="margin:-6px 0 12px;font-weight:600;color:var(--brick)"></p>
-            <div class="badge P" id="exeBox" hidden style="margin:0"><b>Obra exenta de permiso de construcción.</b> La
-               remodelación interna de vivienda unifamiliar, sin cambio de uso, no requiere permiso según el artículo
-               286 del Plan de Arbitrios.</div>
-            <div class="lines" id="lines"></div>
-            <div class="lfoot"><button class="add" id="addLn" type="button">+ Agregar línea de obra</button>
-               <div class="lsum">Presupuesto según plan de arbitrios<b id="lSum">L 0.00</b></div>
-            </div>
-         </section>
-
-         <section class="card" id="secMul">
-            <h2><b>5</b> Multas</h2>
-            <p class="hint" style="margin:0 0 12px">Agrega solo las multas que correspondan. Sin multas, se calcula como
-               permiso normal.</p>
-            <div class="lines" id="mlines"></div>
-            <div class="lfoot"><button class="add" id="addM" type="button">+ Agregar multa</button>
-               <div class="lsum">Total de multas<b id="mSum">L 0.00</b></div>
-            </div>
-         </section>
-
-      </main>
-
-      <a class="mini" href="#res"><span>Total estimado</span><span id="miniT">L 0.00</span></a>
-      <aside id="res">
-         <div class="rec" aria-live="polite">
-            <div class="top"><span id="recLbl">Total estimado a pagar</span>
-               <div class="total" id="total">L 0.00</div>
-            </div>
-            <div class="stat" id="stat"></div>
-            <div id="recBody"></div>
-            <div class="acts"><button type="button" id="copy">Copiar desglose</button><span id="copied"></span></div>
-         </div>
-         <div class="rsw"><button type="button" id="reset" class="fab"><span aria-hidden="true">↻</span> <span
+            <div class="rsw"><button type="button" id="reset" class="fab"><span aria-hidden="true">↻</span> <span
                   id="resetT">Nuevo cálculo</span></button></div>
-      </aside>
-   </div>
+        </aside>
+    </div>
 
-   <section class="vz" id="pgVisor" hidden>
-      <div class="vbar">
-         <label class="vb up" for="cadFile">Cargar plano (DWG, DXF o PDF)</label><input type="file" id="cadFile"
-            accept=".dwg,.dxf,.pdf" hidden>
-         <span class="vsep"></span>
-         <button type="button" class="vb on" data-tool="pan">Mover</button>
-         <button type="button" class="vb" data-tool="dist">Distancia</button>
-         <button type="button" class="vb" data-tool="area">Área por puntos</button>
-         <button type="button" class="vb" data-tool="pick">Área de polilínea</button>
-         <button type="button" class="vb" data-tool="cal">Calibrar escala</button>
-         <span class="vsep"></span>
-         <button type="button" class="vb" id="vFit">Ajustar</button>
-         <button type="button" class="vb" id="vLayersBtn">Capas</button>
-         <div class="vpg" id="vPg" hidden><button type="button" class="vb" id="vPrev"
-               aria-label="Página anterior">‹</button><span id="vPgT">Página 1 de 1</span><button type="button"
-               class="vb" id="vNext" aria-label="Página siguiente">›</button></div>
-         <div class="vunits" id="vUnitsBox"><span>Unidades</span>
-            <div class="cb" id="vUnitsCb"></div><select id="vUnits" hidden aria-hidden="true">
+    <section class="vz" id="pgVisor" hidden>
+        <div class="vbar">
+            <label class="vb up" for="cadFile">Cargar plano (DWG, DXF o PDF)</label><input type="file" id="cadFile" accept=".dwg,.dxf,.pdf" hidden>
+            <span class="vsep"></span>
+            <button type="button" class="vb on" data-tool="pan">Mover</button>
+            <button type="button" class="vb" data-tool="dist">Distancia</button>
+            <button type="button" class="vb" data-tool="area">Área por puntos</button>
+            <button type="button" class="vb" data-tool="pick">Área de polilínea</button>
+            <button type="button" class="vb" data-tool="cal">Calibrar escala</button>
+            <span class="vsep"></span>
+            <button type="button" class="vb" id="vFit">Ajustar</button>
+            <button type="button" class="vb" id="vLayersBtn">Capas</button>
+            <div class="vpg" id="vPg" hidden><button type="button" class="vb" id="vPrev" aria-label="Página anterior">‹</button><span id="vPgT">Página 1 de 1</span><button type="button" class="vb" id="vNext" aria-label="Página siguiente">›</button></div>
+            <div class="vunits" id="vUnitsBox"><span>Unidades</span>
+                <div class="cb" id="vUnitsCb"></div><select id="vUnits" hidden aria-hidden="true">
                <option value="1">Metros</option>
                <option value="0.01">Centímetros</option>
                <option value="0.001">Milímetros</option>
@@ -201,9 +185,9 @@
                <option value="0.0254">Pulgadas</option>
                <option value="cal">Calibrada</option>
             </select>
-         </div>
-         <div class="vunits" id="vScaleBox" hidden><span>Escala</span>
-            <div class="cb" id="vScaleCb"></div><select id="vScale" hidden aria-hidden="true">
+            </div>
+            <div class="vunits" id="vScaleBox" hidden><span>Escala</span>
+                <div class="cb" id="vScaleCb"></div><select id="vScale" hidden aria-hidden="true">
                <option value="50">1:50</option>
                <option value="75">1:75</option>
                <option value="100">1:100</option>
@@ -215,84 +199,80 @@
                <option value="1000">1:1000</option>
                <option value="cal">Calibrada</option>
             </select>
-         </div>
-      </div>
-      <div class="vmain">
-         <div class="vcan pan" id="vCan"><canvas id="cv"></canvas>
-            <div class="vempty" id="vEmpty"><b>Carga un plano para empezar</b><span>Acepta archivos DWG, DXF y PDF (de
+            </div>
+        </div>
+        <div class="vmain">
+            <div class="vcan pan" id="vCan"><canvas id="cv"></canvas>
+                <div class="vempty" id="vEmpty"><b>Carga un plano para empezar</b><span>Acepta archivos DWG, DXF y PDF (de
                   una o varias páginas). El archivo se abre en tu dispositivo y no se sube a ningún servidor.</span>
-            </div>
-            <div class="vhint" id="vHint" hidden></div>
-            <div class="vcoord" id="vCoord"></div>
-            <div class="vlp" id="vLayerPanel" hidden></div>
-            <div class="vact" id="vAct" hidden><button type="button" id="vUndo">Deshacer punto</button><button
-                  type="button" id="vCancel">Cancelar</button><button type="button" class="p" id="vDone">Terminar
+                </div>
+                <div class="vhint" id="vHint" hidden></div>
+                <div class="vcoord" id="vCoord"></div>
+                <div class="vlp" id="vLayerPanel" hidden></div>
+                <div class="vact" id="vAct" hidden><button type="button" id="vUndo">Deshacer punto</button><button type="button" id="vCancel">Cancelar</button><button type="button" class="p" id="vDone">Terminar
                   área</button></div>
-            <div class="vload" id="vLoad" hidden>Abriendo plano…</div>
-            <div class="vcal" id="vCal" hidden><label for="vCalIn">Longitud real de la línea marcada (m)</label><input
-                  id="vCalIn" type="text" inputmode="decimal" autocomplete="off">
-               <div class="vcb"><button type="button" class="p" id="vCalOk">Aplicar escala</button><button type="button"
-                     id="vCalNo">Cancelar</button></div>
+                <div class="vload" id="vLoad" hidden>Abriendo plano…</div>
+                <div class="vcal" id="vCal" hidden><label for="vCalIn">Longitud real de la línea marcada (m)</label><input id="vCalIn" type="text" inputmode="decimal" autocomplete="off">
+                    <div class="vcb"><button type="button" class="p" id="vCalOk">Aplicar escala</button><button type="button" id="vCalNo">Cancelar</button></div>
+                </div>
             </div>
-         </div>
-         <aside class="vside">
-            <h3>Mediciones</h3>
-            <div class="vsum" id="vSum" hidden></div>
-            <div id="vList">
-               <p class="hint" style="margin:0">Aún no hay mediciones.</p>
-            </div>
-            <p class="hint" id="vFileInfo" style="margin:12px 0 0"></p>
-         </aside>
-      </div>
-   </section>
+            <aside class="vside">
+                <h3>Mediciones</h3>
+                <div class="vsum" id="vSum" hidden></div>
+                <div id="vList">
+                    <p class="hint" style="margin:0">Aún no hay mediciones.</p>
+                </div>
+                <p class="hint" id="vFileInfo" style="margin:12px 0 0"></p>
+            </aside>
+        </div>
+    </section>
 
-   <footer
-      style="border-top:1px solid var(--line);padding:18px max(5vw,16px) 28px;text-align:center;font-size:13px;color:var(--mute)">
-      Resultado referencial, no sustituye la orden de pago oficial. Datos obtenidos de la Ordenanza municipal.<br><span
-         style="display:inline-block;margin-top:6px">Versión 1.7 · © 2026 Tramita. Todos los derechos reservados.</span>
-   </footer>
-   <div class="ov" id="zOv" hidden role="dialog" aria-modal="true" aria-labelledby="zOvT">
-      <div class="box">
-         <button type="button" class="close" id="zClose">Cerrar</button>
-         <h3 id="zOvT">Zonas de zonificación</h3>
-         <p class="hint">Toca una zona para elegirla.</p>
-         <div id="zList"></div>
-      </div>
-   </div>
-   <div class="ov" id="aOv" hidden role="dialog" aria-modal="true" aria-labelledby="aOvT">
-      <div class="box art">
-         <button type="button" class="close" id="aClose">Cerrar</button>
-         <h3 id="aOvT">Artículo 286</h3>
-         <p class="hint">Plan de Arbitrios 2026, Municipalidad de San Pedro Sula. Fragmento sobre las obras exentas, tal
-            como aparece en el documento.</p>
-         <p>Quedan exentos del trámite de permiso de construcción, los siguientes rubros constructivos:</p>
-         <p>1. Cambio y reparación de pisos.<br>2. Construcción de pilas.<br>3. Reparación mínima, no estructural de
-            muros.<br>4. Reparación mínima, no estructural de cielos falsos.<br><mark>5. Remodelación interna de
-               vivienda unifamiliar sin cambio de uso.</mark><br>6. Cambio de techo de lámina a lámina en viviendas
-            unifamiliares (H1)</p>
-         <p>Los trabajos constructivos mencionados, deben cumplir con los lineamientos establecidos en el reglamento
-            para la obtención de licencia de construcción en la Municipalidad de San Pedro Sula para el manejo correcto
-            de desechos que produjeran de dichas obras de mantenimiento.</p>
-      </div>
-   </div>
-   <div class="ov" id="rOv" hidden role="dialog" aria-modal="true" aria-labelledby="rOvT">
-      <div class="box">
-         <button type="button" class="close" id="rClose">Cerrar</button>
-         <h3 id="rOvT">Requisitos del trámite</h3>
-         <p class="hint" id="rSub"></p>
-         <div class="seg" id="rArea" style="margin:10px 0"></div>
-         <div class="prog"><i id="rProg"></i></div>
-         <p class="hint" id="rCount"></p>
-         <div id="rList"></div>
-         <div class="rqbar"><button type="button" class="p" id="rCopy">Copiar lista</button><button type="button"
-               class="s" id="rClear">Desmarcar todo</button><span class="hint" id="rMsg"
-               style="align-self:center"></span></div>
-      </div>
-   </div>
+    <footer style="border-top:1px solid var(--line);padding:18px max(5vw,16px) 28px;text-align:center;font-size:13px;color:var(--mute)">
+        Resultado referencial, no sustituye la orden de pago oficial. Datos obtenidos de la Ordenanza municipal.<br><span style="display:inline-block;margin-top:6px">Versión 1.7.1 · © 2026 Tramita. Todos los derechos reservados.</span>
+    </footer>
+    <div class="ov" id="zOv" hidden role="dialog" aria-modal="true" aria-labelledby="zOvT">
+        <div class="box">
+            <button type="button" class="close" id="zClose">Cerrar</button>
+            <h3 id="zOvT">Zonas de zonificación</h3>
+            <p class="hint">Toca una zona para elegirla.</p>
+            <div id="zList"></div>
+        </div>
+    </div>
+    <div class="ov" id="aOv" hidden role="dialog" aria-modal="true" aria-labelledby="aOvT">
+        <div class="box art">
+            <button type="button" class="close" id="aClose">Cerrar</button>
+            <h3 id="aOvT">Artículo 286</h3>
+            <p class="hint">Plan de Arbitrios 2026, Municipalidad de San Pedro Sula. Fragmento sobre las obras exentas, tal como aparece en el documento.</p>
+            <p>Quedan exentos del trámite de permiso de construcción, los siguientes rubros constructivos:</p>
+            <p>1. Cambio y reparación de pisos.<br>2. Construcción de pilas.<br>3. Reparación mínima, no estructural de muros.
+                <br>4. Reparación mínima, no estructural de cielos falsos.<br><mark>5. Remodelación interna de
+               vivienda unifamiliar sin cambio de uso.</mark><br>6. Cambio de techo de lámina a lámina en viviendas unifamiliares (H1)</p>
+            <p>Los trabajos constructivos mencionados, deben cumplir con los lineamientos establecidos en el reglamento para la obtención de licencia de construcción en la Municipalidad de San Pedro Sula para el manejo correcto de desechos que produjeran
+                de dichas obras de mantenimiento.</p>
+        </div>
+    </div>
+    <div class="ov" id="rOv" hidden role="dialog" aria-modal="true" aria-labelledby="rOvT">
+        <div class="box">
+            <button type="button" class="close" id="rClose">Cerrar</button>
+            <h3 id="rOvT">Requisitos del trámite</h3>
+            <p class="hint" id="rSub"></p>
+            <div class="seg" id="rArea" style="margin:10px 0"></div>
+            <div class="prog"><i id="rProg"></i></div>
+            <p class="hint" id="rCount"></p>
+            <div id="rList"></div>
+            <div class="rqbar"><button type="button" class="p" id="rCopy">Copiar lista</button><button type="button" class="s" id="rClear">Desmarcar todo</button><span class="hint" id="rMsg" style="align-self:center"></span></div>
+        </div>
+    </div>
 
-   <script src="js/datos.js"></script>
-   <script src="js/app.js"></script>
-   <script>if ("serviceWorker" in navigator) { addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => { }) }) }</script>
+    <script src="js/datos.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            addEventListener("load", () => {
+                navigator.serviceWorker.register("sw.js").catch(() => {})
+            })
+        }
+    </script>
 </body>
 
 </html>

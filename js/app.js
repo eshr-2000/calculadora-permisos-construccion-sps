@@ -2,20 +2,30 @@
 // Usa las tablas de datos.js.
 {
 
-   const zKey = z => z.startsWith("ZE-") ? z.slice(3) : z.split("-").pop();
-   const C8M = Object.fromEntries(C8.map(c => [c[0], c]));
-   const $ = id => document.getElementById(id);
-   const L = n => "L " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-   const norm = s => String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-   function combo(host, items, getVal, onPick, ph) {
-      host.innerHTML = `<input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="${esc(ph)}"><ul role="listbox" hidden></ul>`;
-      const inp = host.querySelector("input"), ul = host.querySelector("ul"); let act = -1, shown = [];
-      const its = () => typeof items === "function" ? items() : items;
-      const lab = () => { const it = its().find(i => i.v === getVal()); inp.value = it ? it.t : "" };
-      const open = q => {
-         const n = norm(q || ""); shown = its().filter(i => !n || norm(i.t + " " + (i.s || "")).includes(n)); if (n) shown.sort((x, y) => (norm(y.t).includes(n) ? 1 : 0) - (norm(x.t).includes(n) ? 1 : 0)); act = shown.length ? 0 : -1;
-         ul.innerHTML = shown.length ? shown.map((i, k) => `<li role="option" data-k="${k}" aria-selected="${k === act}">${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ""}</li>`).join("") : '<li class="none">Sin coincidencias</li>'; ul.hidden = false; inp.setAttribute("aria-expanded", "true")
+    const zKey = z => z.startsWith("ZE-") ? z.slice(3) : z.split("-").pop();
+    const C8M = Object.fromEntries(C8.map(c => [c[0], c]));
+    const $ = id => document.getElementById(id);
+    const L = n => "L " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const norm = s => String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+    function combo(host, items, getVal, onPick, ph) {
+        host.innerHTML = `<input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="${esc(ph)}"><ul role="listbox" hidden></ul>`;
+        const inp = host.querySelector("input"),
+            ul = host.querySelector("ul");
+        let act = -1,
+            shown = [];
+        const its = () => typeof items === "function" ? items() : items;
+        const lab = () => {
+            const it = its().find(i => i.v === getVal());
+            inp.value = it ? it.t : ""
+        };
+        const open = q => {
+                const n = norm(q || "");
+                shown = its().filter(i => !n || norm(i.t + " " + (i.s || "")).includes(n));
+                if (n) shown.sort((x, y) => (norm(y.t).includes(n) ? 1 : 0) - (norm(x.t).includes(n) ? 1 : 0));
+                act = shown.length ? 0 : -1;
+                ul.innerHTML = shown.length ? shown.map((i, k) => `<li role="option" data-k="${k}" aria-selected="${k === act}">${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ""}</li>`).join("") : '<li class="none">Sin coincidencias</li>'; ul.hidden = false; inp.setAttribute("aria-expanded", "true")
       };
       const close = () => { ul.hidden = true; inp.setAttribute("aria-expanded", "false") };
       const pick = k => { const it = shown[k]; if (!it) return; close(); onPick(it.v); lab(); inp.placeholder = ph; if (document.activeElement === inp) inp.blur() };
@@ -620,7 +630,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    // --- Cargar archivo ---
    $("cadFile").addEventListener("change", async e => {
       const file = e.target.files[0]; e.target.value = ""; if (!file) return; const ext = file.name.split(".").pop().toLowerCase();
-      $("vLoad").hidden = false; $("vLoad").textContent = ext === "dwg" ? "Abriendo DWG… (la primera vez descarga el lector)" : ext === "pdf" ? "Abriendo PDF…" : "Abriendo plano…"; await new Promise(r => setTimeout(r, 30));
+      $("vLoad").hidden = false; $("vLoad").textContent = ext === "dwg" ? "Abriendo DWG…" : ext === "pdf" ? "Abriendo PDF…" : "Abriendo plano…"; await new Promise(r => setTimeout(r, 30));
       try {
          let M; const buf = await file.arrayBuffer();
          if (ext === "pdf") {
