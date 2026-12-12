@@ -1,0 +1,98 @@
+# Calculadora de Permisos de Construcción
+
+App web (PWA) que estima el valor de un permiso de construcción en **San Pedro Sula, Honduras**, según el Plan de Arbitrios 2026 y la Ordenanza de Zonificación y Urbanización. Marca: **Tramita**. Interfaz y textos en **español**.
+
+## Estructura
+
+| Archivo | Contenido |
+|---|---|
+| `index.html` | Toda la app en un solo archivo: estilos, datos y código. Se mantiene así a propósito hasta el lanzamiento público con servidor. |
+| `sw.js` | Service worker para uso sin conexión. |
+| `manifest.webmanifest`, `icons/` | Instalación como app en teléfonos. |
+| `netlify.toml` | Publicación en Netlify (directorio `.`, sin build). |
+
+No hay build ni dependencias locales. Las librerías externas se cargan desde CDN con versión fija: lector de DWG `@mlightcad/libredwg-web` y lector de PDF `pdfjs-dist@6.2.108` (jsdelivr).
+
+## Reglas de trabajo
+
+- **Versión:** en cada cambio que se vaya a publicar, sube el número en el pie (`Versión X.Y`) y en la primera línea de `sw.js` (`permisos-sps-vX.Y`). Sin eso, las apps instaladas no se actualizan.
+- **Probar antes de commit:** abre `index.html` con Live Preview y revisa el caso modificado y el ejemplo de referencia (abajo).
+- **Textos:** español, frases cortas, en lenguaje del usuario final (no jerga técnica). Sin emojis.
+- **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible.
+- **Casillas de cantidad:** aceptan operaciones (+ − × ÷ y paréntesis) con `calcExpr()`; al salir o con Enter quedan solo con el resultado.
+- **Cambios de reglas de cobro:** actualiza también este archivo.
+- Commits pequeños, con mensaje que diga qué cambió y por qué.
+
+## Ejemplo de referencia (debe dar siempre lo mismo)
+
+Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 m², piscina de 30 m³. Presupuesto según plan de arbitrios L 1,110,000.
+
+| Caso | Total |
+|---|---|
+| Sin multas | L 13,875 |
+| Con multa por obra iniciada sin permiso | L 36,075 |
+| Regularización de obra nueva | L 58,275 |
+
+## Reglas de cálculo
+
+### Presupuesto y tasa
+- **Presupuesto según plan de arbitrios** = suma de (cantidad × costo base del cuadro 8) de cada línea de obra.
+- **Monto a cobrar** = el mayor entre ese presupuesto y el presupuesto declarado por el contribuyente.
+- **Tasa de permiso** = 1% del monto a cobrar. Se suman todas las líneas y luego se aplica el 1%.
+- La tasa del 2% por excedente o modificación sin autorización **no se aplica** (la municipalidad normalmente no la cobra), salvo la tasa por área excedente de vivienda (abajo).
+- **Constancias** (L 200) son trámites aparte y no entran al permiso.
+
+### Cuadro 8 (costo base)
+- Edificio de uno o más niveles, cualquier uso: L 11,000/m². Nivel de estacionamiento L 8,500/m², sótano L 9,500/m².
+- Vivienda unifamiliar (H1): un solo costo según el rango del área total: hasta 50 m² L 6,000; 50.01–100 L 7,500; 100.01–300 L 8,000; más de 300 L 9,500. **En H2–H5 la vivienda usa L 11,000/m².**
+- Vivienda de interés social (CONVIVIENDA): L 1.00 por vivienda.
+- Bodega o industria L 8,500 (con mezzanine L 9,000); gasolinera (canopy) L 8,500.
+- Cerco hasta 3 m L 750/m²; mayor a 3 m L 1,500/m². Muro de contención L 2,000/m³.
+- Techo de lámina L 1,200/m²; concreto o lámina a losa L 2,500/m²; lámina a lámina L 500/m².
+- Demolición L 200/m². Pavimentos y estacionamientos (con o sin techo) L 1,500/m².
+- Cisterna L 1,200/m³; piscina L 4,000/m³; otras obras bajo el suelo L 1,200/m³. Fachadas L 4,750/m².
+- Con uso residencial, la lista de descripciones solo muestra obras aplicables a vivienda (sin bodegas, gasolinera, edificio, vallas ni torres).
+
+### Reducciones por tipo de solicitud
+- Remodelación, cambio de uso y modificación de proyecto: las líneas de obra se valoran al **50%**. El presupuesto declarado **no** se reduce.
+- **Remodelación de vivienda unifamiliar (H1): exenta** de permiso (art. 286, remodelación interna sin cambio de uso). Total L 0; requisitos bloqueados; el ícono "i" muestra el texto de las obras exentas del art. 286.
+- **Renovación:** 25% del valor del permiso aprobado anteriormente; si el permiso está vencido, multa adicional del 10% de ese valor. VIS: L 1.00.
+- **Anteproyecto:** cuota fija según área total: hasta 1,500 m² L 1,500; 1,501–3,000 m² L 2,000; más de 3,000 m² L 2,500. No aplica a vivienda unifamiliar.
+
+### Revisión vial (art. 232)
+- 25% de la tasa de permiso (la parte del 1%).
+- Aplica a obra nueva (incluida vivienda unifamiliar), ampliación y cambio de uso.
+- No aplica a demolición, ampliación o remodelación de vivienda unifamiliar, obra complementaria, obra especial ni modificación de proyecto. Tampoco sobre cargos fijos (vallas, torres).
+
+### Regularización
+- Tipo de solicitud propio, con subtipo "¿Qué se regulariza?" (obra nueva, ampliación, remodelación, cambio de uso, complementaria, especial, demolición). No aplica a modificación, renovación ni anteproyecto.
+- Se cobra: tasa según el subtipo + revisión vial si aplica + **multa del 4% del monto a cobrar** (equivale a 4 veces el valor del permiso), una sola vez.
+- Vivienda unifamiliar (H1) no requiere verificar compatibilidad de uso (art. 231).
+- Requisitos: los del art. 231 (documentos y condiciones), no los del F-01.
+
+### Área excedente de vivienda
+- Línea "Vivienda: área excedente": m² excedentes × costo de vivienda según el área total de la vivienda (H1) o L 11,000 (H2–H5), con tasa del **2%**, sin reducción del 50%.
+- La multa fija por exceder el área aprobada (L 1,875 si el monto a cobrar es hasta L 250,000; L 3,750 si es mayor) va aparte en la sección de multas.
+
+### Vallas y torres (cargos fijos)
+- Base para valla o rótulo unipolar L 20,000 (art. 227); torre o antena L 60,000 (art. 228).
+- **Valor del permiso** = el mayor entre (1% de las demás obras + cargos fijos) y (1% del presupuesto declarado).
+- Sin revisión vial sobre cargos fijos. Regularización = 4 veces el valor del permiso (ej. valla: 4 × 20,000 = 80,000). Obra sin permiso = 2 veces.
+
+### Multas (sección 5, líneas que se agregan)
+- Obra iniciada sin permiso: 2% del monto a cobrar (200% del valor del permiso, cuadro 12 H).
+- Cierre de obra o regularización: 4% (oculta si el tipo ya es Regularización).
+- No detener la obra tras el primer paro: L 2,500. No acatar la segunda orden de paro: L 10,000.
+- Material en la vía pública: L 1,000 por paro, máximo 2.
+- No respetar retiros u otra disposición: L 5,000. Incumplir COS o CUS: L 6,000.
+- Cerco en área de utilidad pública: L 750/ml. Edificación en área de utilidad pública: L 2,000/m².
+- Negar ingreso a inspección (segunda vez): L 5,000. No colocar rótulo del permiso: 5% de la tasa. Bodegaje de decomisos: L 100/día.
+- No incluidas a propósito: recargos del 2%, multas de urbanizaciones y lotificaciones.
+
+### Zonificación y uso
+- La compatibilidad (tabla de usos por zona) es un filtro: uso prohibido = obra no viable, no se calcula. Uso con restricción = se calcula con aviso. Zonas RE1/RE2 = reglamento de zonas especiales.
+- Los índices urbanísticos (COS, CUS, niveles, retiros) se muestran como referencia; todavía no se verifican.
+
+## Pendientes conocidos
+- Verificar la lectura de DWG en el sitio publicado (en la vista de artifacts de Claude no funciona por seguridad).
+- Más adelante: mover el motor de cálculo y las tablas a un servidor (proteger el código), separar CSS/JS/datos en archivos, y definir la versión gratuita vs. Pro.
