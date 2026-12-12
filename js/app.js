@@ -636,7 +636,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          if (ext === "pdf") {
             let P; try { P = await loadPdfjs() } catch (err) { const e2 = new Error("No se pudo cargar el lector de PDF. Revisa tu conexión e inténtalo de nuevo."); e2.det = err.message; throw e2 }
             const doc = await P.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, isEvalSupported: false }).promise; CV.pdf = doc; CV.pages = doc.numPages; CV.ps = {}; CV.calP = {}; CV.meas = []; CV.sel = -1; CV.cur = []; CV.L = new Map(); CV.texts = []; CV.closed = []; CV.grid = new Map(); CV.fname = file.name;
-            await renderPage(1); CV.loaded = true; setMode("pdf"); $("vEmpty").hidden = true; vResize(); vFit(); setTool(CV.tool === "pick" || CV.tool === "pan" ? "area" : CV.tool); vList(); infoTxt(); return
+            await renderPage(1); CV.loaded = true; setMode("pdf"); $("vEmpty").hidden = true; vResize(); vFit(); setTool("pan"); vList(); infoTxt(); return
          }
          if (ext === "dxf") { let txt = new TextDecoder("utf-8").decode(buf); if (txt.includes("\uFFFD")) txt = new TextDecoder("windows-1252").decode(buf); M = parseDXF(txt) }
          else if (ext === "dwg") {
@@ -649,7 +649,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          else throw new Error("Formato no admitido. Usa un archivo .dwg, .dxf o .pdf.");
          CV.pdf = null; CV.bmp = null; CV.pages = 0; build(M); CV.meas = []; CV.sel = -1; CV.cur = []; CV.calF = null; CV.fname = file.name; setMode("cad");
          const u = UNITS[M.ins]; CV.uAuto = u || null; if (u) { $("vUnits").value = String(u); CV.f = u } else { $("vUnits").value = "1"; CV.f = 1 } uCb.refresh();
-         $("vEmpty").hidden = true; vResize(); vFit(); setTool(CV.tool === "pan" ? "pick" : CV.tool); vList();
+         $("vEmpty").hidden = true; vResize(); vFit(); setTool("pan"); vList();
          infoTxt()
       }
       catch (err) { console.error(err); $("vFileInfo").textContent = err.message || "No se pudo abrir el archivo."; $("vEmpty").hidden = false; $("vEmpty").innerHTML = `<b>No se pudo abrir el plano</b><span>${esc(err.message || "Error desconocido")}</span>${err.det ? `<small style="opacity:.7;font:12px ui-monospace,monospace;max-width:90%;word-break:break-word">Detalle técnico: ${esc(err.det)}</small>` : ""}` }
