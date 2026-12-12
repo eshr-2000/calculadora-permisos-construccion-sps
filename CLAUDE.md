@@ -15,7 +15,7 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
 
 ## Reglas de trabajo
 
-- **Versión:** en cada cambio que se vaya a publicar, sube el número en el pie (`Versión X.Y`) y en la primera línea de `sw.js` (`permisos-sps-vX.Y`). Sin eso, las apps instaladas no se actualizan.
+- **Versión:** en cada cambio que se vaya a publicar, sube el número en el pie (`Versión X.Y`) y en la constante `CACHE` de `sw.js` (línea 3: `permisos-sps-vX.Y`). Sin eso, las apps instaladas no se actualizan.
 - **Probar antes de commit:** abre `index.html` con Live Preview y revisa el caso modificado y el ejemplo de referencia (abajo).
 - **Textos:** español, frases cortas, en lenguaje del usuario final (no jerga técnica). Sin emojis.
 - **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible.
