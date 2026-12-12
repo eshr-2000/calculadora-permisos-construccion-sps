@@ -1,0 +1,17 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claves y configuración privada: nunca se suben
+.env
+.env.*
+*.pem
+*.key
+
+# Dependencias y registros
+node_modules/
+*.log
+
+# Planos de prueba personales (sube solo los de ejemplo, si los hay)
+pruebas-privadas/
