@@ -299,7 +299,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const pMsg = t => { $("pdfMsg").hidden = !t; $("pdfMsg").textContent = t || "" };
    async function pdfInit() {
       if (PV.V) return;
-      const lib = await loadPdfjs(), B = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/web/";
+      const lib = await loadPdfjs(), B = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/web/";
       if (!document.getElementById("pdfCss")) { const l = document.createElement("link"); l.id = "pdfCss"; l.rel = "stylesheet"; l.href = B + "pdf_viewer.css"; document.head.appendChild(l) }
       globalThis.pdfjsLib = lib; const V = await import(B + "pdf_viewer.mjs");
       const bus = new V.EventBus(), link = new V.PDFLinkService({ eventBus: bus });
@@ -315,7 +315,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    }
    async function pdfAbrir(url, t) {
       PV.url = url; PV.t = t; $("pdfT").textContent = t; $("pdfOv").hidden = false; document.body.classList.add("noScroll");
-      try { await pdfInit(); await pdfCargar() } catch (e) { console.error(e); pMsg("No se pudo abrir el documento. Revisa tu conexión a internet e intenta de nuevo.") }
+      try { await pdfInit(); await pdfCargar() } catch (e) { console.error(e); pMsg("No se pudo abrir el documento. Revisa tu conexión a internet. Si sigue sin abrir, cierra y usa el botón Descargar.") }
    }
    const pdfCerrar = () => { $("pdfOv").hidden = true; document.body.classList.remove("noScroll") };
    $("dList").addEventListener("click", e => { const b = e.target.closest("[data-llenar]"); if (b) pdfAbrir(b.dataset.llenar, b.dataset.t) });
@@ -678,7 +678,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
 
    // --- PDF ---
    let PDFJS = null;
-   async function loadPdfjs() { if (PDFJS) return PDFJS; const B = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/build/"; const m = await import(B + "pdf.min.mjs"); m.GlobalWorkerOptions.workerSrc = B + "pdf.worker.min.mjs"; PDFJS = m; return m }
+   async function loadPdfjs() { if (PDFJS) return PDFJS; const B = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/"; const m = await import(B + "pdf.min.mjs"); m.GlobalWorkerOptions.workerSrc = B + "pdf.worker.min.mjs"; PDFJS = m; return m }
    async function renderPage(n) {
       const page = await CV.pdf.getPage(n), v1 = page.getViewport({ scale: 1 }), sc = Math.min(4, 4096 / Math.max(v1.width, v1.height)), vp = page.getViewport({ scale: sc });
       const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height); const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
