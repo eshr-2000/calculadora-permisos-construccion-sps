@@ -67,7 +67,8 @@
    const vAmp = () => tE() === "ampliacion" && $("cat").value === "res" && $("hab").value === "H1";
    const vivName = () => isUni() ? "Vivienda unifamiliar" : "Vivienda (valor de edificio)";
    const RES = new Set(["viv", "vexc", "estn", "sot", "cer", "cerm", "muro", "cubl", "cubc", "cubll", "dem", "pav", "cis", "pis", "sub", "fac"]);
-   const okC = id => $("cat").value !== "res" || RES.has(id);
+   // Residencial: solo obras de vivienda. No residencial: todo menos vivienda y su área excedente.
+   const okC = id => $("cat").value === "res" ? RES.has(id) : $("cat").value === "nores" ? !["viv", "vexc"].includes(id) : true;
    const itemList = () => C8.filter(c => okC(c[0])).map(c => {
       const f = c[4] ? 1 : fac(); let s;
       if (c[0] === "vexc") s = `Tasa del 2%. ${isUni() ? "Costo según el área total de la vivienda" : L(11000) + " por m²"}`; else if (c[0] === "viv") s = isUni() ? `Unifamiliar: ${L(6000 * f)} a ${L(9500 * f)} por m² según el área` : `${L(11000 * f)} por m² (H2 a H5 y otros usos)`; else s = `${L(c[3] * f)} por ${c[2] === "u" ? "unidad" : c[2]}`;

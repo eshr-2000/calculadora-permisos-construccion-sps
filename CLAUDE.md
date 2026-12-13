@@ -63,6 +63,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Demolición L 200/m². Pavimentos y estacionamientos (con o sin techo) L 1,500/m².
 - Cisterna L 1,200/m³; piscina L 4,000/m³; otras obras bajo el suelo L 1,200/m³. Fachadas L 4,750/m².
 - Con uso residencial, la lista de descripciones solo muestra obras aplicables a vivienda (sin bodegas, gasolinera, edificio, vallas ni torres).
+- Con uso no residencial, la lista no muestra "Vivienda" ni "Vivienda: área excedente".
 
 ### Reducciones por tipo de solicitud
 - Remodelación, cambio de uso y modificación de proyecto: las líneas de obra se valoran al **50%**. El presupuesto declarado **no** se reduce.
