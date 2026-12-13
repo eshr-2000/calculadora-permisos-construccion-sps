@@ -1,6 +1,6 @@
 # Calculadora de Permisos de Construcción
 
-San Pedro Sula - Plan de Arbitrios 2026 · Versión 1.8.3 · © 2026 Tramita. Todos los derechos reservados.
+San Pedro Sula - Plan de Arbitrios 2026 · Versión 1.9 · © 2026 Tramita. Todos los derechos reservados.
 
 Página web estática: no necesita servidor, base de datos ni instalación. Funciona en computadora y teléfono, y se puede instalar como app (PWA) para usarla sin conexión.
 

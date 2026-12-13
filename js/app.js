@@ -283,7 +283,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    // ===== Documentos y enlaces =====
    const TIPO = { pdf: "PDF", doc: "Word", xls: "Excel", dwg: "DWG", img: "Imagen", web: "Sitio web" };
    const docTxt = it => '<div class="dtx"><b>' + esc(it.t) + '</b>' + (it.d ? '<span>' + esc(it.d) + '</span>' : "") + (it.fecha ? '<small>Vigente: ' + esc(it.fecha) + '</small>' : "") + '</div>';
-   const docBtn = it => { const web = it.tipo === "web"; return it.url ? '<a class="dbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener"' + (web ? "" : " download") + '>' + (web ? "Abrir" : "Descargar") + '</a>' : '<span class="dbtn off">Próximamente</span>' };
+   const docBtn = it => { const web = it.tipo === "web"; if (it.url && it.editable) return '<span class="dbts"><button type="button" class="dbtn" data-llenar="' + esc(it.url) + '" data-t="' + esc(it.t) + '">Llenar</button><a class="dbtn sec" href="' + esc(it.url) + '" download>Descargar</a></span>'; return it.url ? '<a class="dbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener"' + (web ? "" : " download") + '>' + (web ? "Abrir" : "Descargar") + '</a>' : '<span class="dbtn off">Próximamente</span>' };
    const drawDocs = () => {
       const q = norm($("dBusca").value.trim()); let n = 0;
       $("dList").innerHTML = DOCS.map(([cat, items]) => {
@@ -293,6 +293,46 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("dNada").hidden = n > 0
    };
    $("dBusca").addEventListener("input", drawDocs); drawDocs();
+
+   // ===== Llenar PDF dentro de la app (pdf.js con formularios) =====
+   const PV = { V: null, viewer: null, doc: null, url: "", t: "" };
+   const pMsg = t => { $("pdfMsg").hidden = !t; $("pdfMsg").textContent = t || "" };
+   async function pdfInit() {
+      if (PV.V) return;
+      const lib = await loadPdfjs(), B = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/web/";
+      if (!document.getElementById("pdfCss")) { const l = document.createElement("link"); l.id = "pdfCss"; l.rel = "stylesheet"; l.href = B + "pdf_viewer.css"; document.head.appendChild(l) }
+      globalThis.pdfjsLib = lib; const V = await import(B + "pdf_viewer.mjs");
+      const bus = new V.EventBus(), link = new V.PDFLinkService({ eventBus: bus });
+      PV.viewer = new V.PDFViewer({ container: $("pdfBox"), viewer: $("pdfInner"), eventBus: bus, linkService: link, annotationMode: lib.AnnotationMode.ENABLE_FORMS, removePageBorders: false });
+      link.setViewer(PV.viewer); PV.link = link; PV.V = V; PV.lib = lib;
+      bus.on("pagesinit", () => { PV.viewer.currentScaleValue = "page-width"; pMsg("") });
+   }
+   async function pdfCargar() {
+      pMsg("Abriendo documento…");
+      if (PV.task) { PV.viewer.setDocument(null); PV.link.setDocument(null); const t = PV.task; PV.task = null; PV.doc = null; try { await t.destroy() } catch (e) { } }
+      PV.task = PV.lib.getDocument({ url: PV.url, cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/cmaps/", cMapPacked: true }); PV.doc = await PV.task.promise;
+      PV.viewer.setDocument(PV.doc); PV.link.setDocument(PV.doc, null)
+   }
+   async function pdfAbrir(url, t) {
+      PV.url = url; PV.t = t; $("pdfT").textContent = t; $("pdfVacio").href = url; $("pdfOv").hidden = false; document.body.classList.add("noScroll");
+      try { await pdfInit(); await pdfCargar() } catch (e) { console.error(e); pMsg("No se pudo abrir el documento. Revisa tu conexión a internet e intenta de nuevo.") }
+   }
+   const pdfCerrar = () => { $("pdfOv").hidden = true; document.body.classList.remove("noScroll") };
+   $("dList").addEventListener("click", e => { const b = e.target.closest("[data-llenar]"); if (b) pdfAbrir(b.dataset.llenar, b.dataset.t) });
+   $("pdfCerrar").addEventListener("click", pdfCerrar);
+   addEventListener("keydown", e => { if (e.key === "Escape" && !$("pdfOv").hidden) pdfCerrar() });
+   $("pdfMas").addEventListener("click", () => { if (PV.viewer) PV.viewer.currentScale = Math.min(4, PV.viewer.currentScale * 1.2) });
+   $("pdfMenos").addEventListener("click", () => { if (PV.viewer) PV.viewer.currentScale = Math.max(0.3, PV.viewer.currentScale / 1.2) });
+   addEventListener("resize", () => { if (PV.viewer && !$("pdfOv").hidden && PV.viewer.currentScaleValue === "page-width") PV.viewer.currentScaleValue = "page-width" });
+   $("pdfLimpiar").addEventListener("click", async () => { if (!PV.doc) return; if ($("pdfLimpiar").dataset.ok !== "1") { $("pdfLimpiar").dataset.ok = "1"; $("pdfLimpiar").textContent = "¿Borrar todo?"; setTimeout(() => { $("pdfLimpiar").dataset.ok = ""; $("pdfLimpiar").textContent = "Limpiar" }, 3000); return } $("pdfLimpiar").dataset.ok = ""; $("pdfLimpiar").textContent = "Limpiar"; try { await pdfCargar() } catch (e) { pMsg("No se pudo limpiar el documento.") } });
+   $("pdfLleno").addEventListener("click", async () => {
+      if (!PV.doc) return; const b = $("pdfLleno"); b.disabled = true; b.textContent = "Preparando…";
+      try {
+         const data = await PV.doc.saveDocument(), blob = new Blob([data], { type: "application/pdf" }), a = document.createElement("a");
+         a.href = URL.createObjectURL(blob); a.download = PV.url.split("/").pop().replace(/\.pdf$/i, "") + "-lleno.pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+      } catch (e) { console.error(e); pMsg("No se pudo preparar la descarga.") }
+      finally { b.disabled = false; b.textContent = "Descargar lleno" }
+   });
 
 
    // ===== Visor de planos =====

@@ -1729,3 +1729,161 @@ body.onDocs .mini {
 .dprin .dtx b {
     font-size: 16px
 }
+
+/* ===== Llenar PDF ===== */
+.dbts {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto
+}
+
+.dbtn {
+    border: 0;
+    cursor: pointer;
+    font-family: inherit
+}
+
+.dbtn.sec {
+    background: none;
+    color: var(--brick);
+    border: 1px solid var(--brick)
+}
+
+body.noScroll {
+    overflow: hidden
+}
+
+.pov {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column
+}
+
+.pov[hidden] {
+    display: none
+}
+
+.pbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px max(3vw, 12px);
+    background: var(--panel);
+    border-bottom: 1px solid var(--line)
+}
+
+.pbar b {
+    flex: 1 1 200px;
+    min-width: 0;
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.pzoom,
+.pacc {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap
+}
+
+.pbar button,
+.pbar a {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap
+}
+
+.pzoom button {
+    min-width: 38px;
+    font-size: 17px;
+    padding: 4px 10px
+}
+
+.pbar .pri {
+    background: var(--brick);
+    border-color: var(--brick);
+    color: #fff
+}
+
+.pbar .sec {
+    color: var(--brick);
+    border-color: var(--brick)
+}
+
+.pbar button:disabled {
+    opacity: .6
+}
+
+.pwrap {
+    position: relative;
+    flex: 1;
+    min-height: 0
+}
+
+.pbox {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    background: #6b6b6b
+}
+
+.pbox .pdfViewer {
+    padding: 12px 0
+}
+
+.pmsg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 14px 18px;
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgb(0 0 0/.25);
+    max-width: 90vw;
+    text-align: center
+}
+
+@media(max-width:600px) {
+    .pbar b {
+        flex-basis: 100%
+    }
+    .pacc {
+        flex: 1;
+        justify-content: flex-end
+    }
+    .pbar button,
+    .pbar a {
+        padding: 7px 9px;
+        font-size: 13px
+    }
+}
+
+/* Los estilos generales no deben afectar al visor de PDF */
+.pbox .pdfViewer .page {
+    box-sizing: content-box
+}
+
+.pbox .annotationLayer input,
+.pbox .annotationLayer textarea,
+.pbox .annotationLayer select {
+    min-height: 0;
+    padding: 0 1px;
+    border-radius: 0;
+    color: #0d2673
+}
