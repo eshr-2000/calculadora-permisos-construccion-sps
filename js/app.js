@@ -85,12 +85,12 @@
    const hasOp = s => /[-+*/x×÷()]/i.test(String(s || "").replace(/^\s*-/, ""));
    const exHTML = v => v == null ? '<span class="res bad">No válida</span>' : `<span class="res">= ${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>`;
    let lines = [];
-   const subHTML = l => { const c = C8M[l.c]; if (!c) return `L 0.00<small>Elige una descripción</small>`; const r = rate(l); return `${L((l.q || 0) * r)}<small>${L(r)} / ${c[2]}${c[4] ? "" : pct()}</small>` };
+   const subHTML = l => { const c = C8M[l.c]; if (!c) return `L 0.00<small>Elige una descripción</small>`; const r = rate(l), fmt = n => (Math.round(n * 100) / 100).toLocaleString("en-US"); const tot = l.c === "viv" && vAmp() && l.t ? ` · vivienda total ${fmt((l.q || 0) + l.t)} m²` : l.c === "vexc" && isUni() && l.t ? ` · vivienda de ${fmt(l.t)} m²` : ""; return `${L((l.q || 0) * r)}<small>${L(r)} / ${c[2]}${c[4] ? "" : pct()}${tot}</small>` };
    function drawLines() {
       lines.forEach(l => { if (l.c && !okC(l.c)) l.c = "" });
       $("lines").innerHTML = lines.map((l, i) => {
          const c = C8M[l.c]; return `<div class="ln${(l.c === "vexc" && isUni()) || (l.c === "viv" && vAmp()) ? " tall" : ""}" data-i="${i}"><div class="c1"><label>Descripción</label><div class="cb" id="lcb${i}"></div></div>
-<div><label for="lq${i}">${l.c === "vexc" ? "Excedente (m²)" : `Cantidad${c ? ` (${c[2]})` : ""}`}</label><div class="exw"><input id="lq${i}" data-f="q" type="text" inputmode="text" autocomplete="off" value="${l.q || ""}"></div>${l.c === "vexc" && isUni() ? `<label for="lt${i}" style="margin-top:8px">Vivienda total (m²)</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="text" autocomplete="off" value="${l.t || ""}"></div>` : ""}${l.c === "viv" && vAmp() ? `<label for="lt${i}" style="margin-top:8px">Área existente de la vivienda (m²)</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="text" autocomplete="off" value="${l.t || ""}"></div>` : ""}</div>
+<div class="qbox"><div><label for="lq${i}">${l.c === "vexc" ? "Excedente (m²)" : l.c === "viv" && vAmp() ? "Ampliación (m²)" : `Cantidad${c ? ` (${c[2]})` : ""}`}</label><div class="exw"><input id="lq${i}" data-f="q" type="text" inputmode="text" autocomplete="off" value="${l.q || ""}"></div></div>${(l.c === "vexc" && isUni()) || (l.c === "viv" && vAmp()) ? `<div><label for="lt${i}">${l.c === "vexc" ? "Vivienda total (m²)" : "Existente (m²)"}</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="text" autocomplete="off" value="${l.t || ""}"></div></div>` : ""}</div>
 <div class="sub">${subHTML(l)}</div><button class="del" type="button" aria-label="Eliminar línea" data-del="${i}">×</button></div>`
       }).join("");
       lines.forEach((l, i) => combo($("lcb" + i), itemList, () => l.c, v => { l.c = v; drawLines(); const q = $("lq" + i); q && q.focus() }, "Escribe o elige, ej.: cerco"));

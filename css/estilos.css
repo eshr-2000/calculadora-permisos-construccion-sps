@@ -1949,3 +1949,31 @@ body.noScroll {
         margin-left: 0
     }
 }
+
+/* Líneas de obra con dos casillas (ampliación + existente, excedente + total) */
+.qbox {
+    display: grid;
+    gap: 8px
+}
+
+.ln .sub,
+.lsum b {
+    font-variant-numeric: normal
+}
+
+@media(max-width:600px) {
+    .ln.tall .qbox {
+        grid-column: 1/-1;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+    }
+    .ln.tall .sub {
+        grid-column: 1/3;
+        padding-top: 0
+    }
+    .ln.tall .del {
+        margin-top: 0
+    }
+    .ln.tall {
+        align-items: end
+    }
+}
