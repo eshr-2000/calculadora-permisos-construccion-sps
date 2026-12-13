@@ -1349,7 +1349,7 @@ const DOCS = [
     ["Declaraciones juradas y autorizaciones", [
         { t: "Declaración jurada de responsabilidad de los profesionales", d: "La firma cada profesional a cargo: diseño, estructuras, instalaciones eléctricas, ejecución, supervisión o impacto vial. Se autentica ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Responsabilidad-Profesionales.pdf", editable: true, fecha: "Junio 2026" },
         { t: "Declaración jurada de la Guía Ambiental de Construcción", d: "Propietario y constructor declaran conocer y cumplir la guía ambiental.", tipo: "pdf", url: "docs/Declaracion-Jurada-Guia-Ambiental.pdf", editable: true, fecha: "" },
-        { t: "Declaración jurada de promesa de venta", d: "Si el terreno se respalda con un contrato privado de promesa de venta. Firmas autenticadas ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Promesa-Venta.pdf", editable: true, fecha: "" },
+        { t: "Declaración jurada de promesa de venta", d: "Si el terreno se respalda con un contrato privado de promesa de venta. Incluye los datos de los comparecientes y del inmueble. Firmas autenticadas ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Promesa-Venta.pdf", editable: true, fecha: "" },
         { t: "Autorización de vecinos", d: "Si la obra no respeta los retiros y queda pegada al límite del vecino. La firma el vecino y se autentica ante notario.", tipo: "pdf", url: "docs/Autorizacion-Vecinos.pdf", editable: true, fecha: "" },
     ]],
     ["Normativa", [
