@@ -53,6 +53,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ### Cuadro 8 (costo base)
 - Edificio de uno o más niveles, cualquier uso: L 11,000/m². Nivel de estacionamiento L 8,500/m², sótano L 9,500/m².
 - Vivienda unifamiliar (H1): un solo costo según el rango del área total: hasta 50 m² L 6,000; 50.01–100 L 7,500; 100.01–300 L 8,000; más de 300 L 9,500. **En H2–H5 la vivienda usa L 11,000/m².**
+- **Ampliación de vivienda unifamiliar (H1)** (también regularización de una ampliación): el rango se elige con el **área total = existente + ampliación**, y el costo se cobra solo sobre los m² de la ampliación. La línea "Vivienda" pide el "Área existente de la vivienda (m²)". Ej.: 150 m² existentes + 40 m² → rango 100.01–300 (L 8,000) × 40 m² = L 320,000; permiso L 3,200 (sin revisión vial).
 - Vivienda de interés social (CONVIVIENDA): L 1.00 por vivienda.
 - Bodega o industria L 8,500 (con mezzanine L 9,000); gasolinera (canopy) L 8,500.
 - Cerco hasta 3 m L 750/m²; mayor a 3 m L 1,500/m². Muro de contención L 2,000/m³.

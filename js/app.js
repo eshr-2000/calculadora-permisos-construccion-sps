@@ -61,8 +61,10 @@
    const tE = () => isReg() ? $("regTipo").value : $("tipo").value;
    const tTxt = () => isReg() ? $("regTipo").selectedOptions[0].text : $("tipo").selectedOptions[0].text;
    const fac = () => FAC[tE()] || 1;
-   const rate = l => { const c = C8M[l.c]; if (!c) return 0; if (l.c === "vexc") return isUni() ? vivRate(l.t || l.q || 0) : 11000; let r = l.c === "viv" ? (isUni() ? vivRate(l.q || 0) : 11000) : c[3]; return c[4] ? r : r * fac() };
+   const rate = l => { const c = C8M[l.c]; if (!c) return 0; if (l.c === "vexc") return isUni() ? vivRate(l.t || l.q || 0) : 11000; let r = l.c === "viv" ? (isUni() ? vivRate((l.q || 0) + (vAmp() ? l.t || 0 : 0)) : 11000) : c[3]; return c[4] ? r : r * fac() };
    const pct = () => fac() < 1 ? ` (${fac() * 100}%)` : "";
+   // Ampliación de vivienda unifamiliar: el rango del costo se elige con el área total (existente + ampliación)
+   const vAmp = () => tE() === "ampliacion" && $("cat").value === "res" && $("hab").value === "H1";
    const vivName = () => isUni() ? "Vivienda unifamiliar" : "Vivienda (valor de edificio)";
    const RES = new Set(["viv", "vexc", "estn", "sot", "cer", "cerm", "muro", "cubl", "cubc", "cubll", "dem", "pav", "cis", "pis", "sub", "fac"]);
    const okC = id => $("cat").value !== "res" || RES.has(id);
@@ -87,8 +89,8 @@
    function drawLines() {
       lines.forEach(l => { if (l.c && !okC(l.c)) l.c = "" });
       $("lines").innerHTML = lines.map((l, i) => {
-         const c = C8M[l.c]; return `<div class="ln${l.c === "vexc" && isUni() ? " tall" : ""}" data-i="${i}"><div class="c1"><label>Descripción</label><div class="cb" id="lcb${i}"></div></div>
-<div><label for="lq${i}">${l.c === "vexc" ? "Excedente (m²)" : `Cantidad${c ? ` (${c[2]})` : ""}`}</label><div class="exw"><input id="lq${i}" data-f="q" type="text" inputmode="text" autocomplete="off" value="${l.q || ""}"></div>${l.c === "vexc" && isUni() ? `<label for="lt${i}" style="margin-top:8px">Vivienda total (m²)</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="text" autocomplete="off" value="${l.t || ""}"></div>` : ""}</div>
+         const c = C8M[l.c]; return `<div class="ln${(l.c === "vexc" && isUni()) || (l.c === "viv" && vAmp()) ? " tall" : ""}" data-i="${i}"><div class="c1"><label>Descripción</label><div class="cb" id="lcb${i}"></div></div>
+<div><label for="lq${i}">${l.c === "vexc" ? "Excedente (m²)" : `Cantidad${c ? ` (${c[2]})` : ""}`}</label><div class="exw"><input id="lq${i}" data-f="q" type="text" inputmode="text" autocomplete="off" value="${l.q || ""}"></div>${l.c === "vexc" && isUni() ? `<label for="lt${i}" style="margin-top:8px">Vivienda total (m²)</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="text" autocomplete="off" value="${l.t || ""}"></div>` : ""}${l.c === "viv" && vAmp() ? `<label for="lt${i}" style="margin-top:8px">Área existente de la vivienda (m²)</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="text" autocomplete="off" value="${l.t || ""}"></div>` : ""}</div>
 <div class="sub">${subHTML(l)}</div><button class="del" type="button" aria-label="Eliminar línea" data-del="${i}">×</button></div>`
       }).join("");
       lines.forEach((l, i) => combo($("lcb" + i), itemList, () => l.c, v => { l.c = v; drawLines(); const q = $("lq" + i); q && q.focus() }, "Escribe o elige, ej.: cerco"));
@@ -159,7 +161,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       let tab = 0, m2 = 0, exc = 0; const rows = [], fixed = [];
       lines.filter(l => C8M[l.c] && l.q > 0).forEach(l => {
          const c = C8M[l.c], r = rate(l), v = l.q * r; if (c[2] === "m²") m2 += l.q;
-         if (c[4]) fixed.push([`${c[1].replace(" (cargo fijo)", "")} <small>${l.q} × ${L(r)}</small>`, v]); else { tab += v; if (l.c === "vexc") exc += v; rows.push([`${l.c === "viv" ? vivName() : l.c === "vexc" ? "Vivienda, área excedente" : c[1]} <small>${l.q.toLocaleString("en-US")} ${c[2]} × ${L(r)}${l.c === "vexc" && isUni() && l.t ? ` (vivienda de ${l.t.toLocaleString("en-US")} m²)` : ""}</small>`, v]) }
+         if (c[4]) fixed.push([`${c[1].replace(" (cargo fijo)", "")} <small>${l.q} × ${L(r)}</small>`, v]); else { tab += v; if (l.c === "vexc") exc += v; rows.push([`${l.c === "viv" ? vivName() : l.c === "vexc" ? "Vivienda, área excedente" : c[1]} <small>${l.q.toLocaleString("en-US")} ${c[2]} × ${L(r)}${l.c === "vexc" && isUni() && l.t ? ` (vivienda de ${l.t.toLocaleString("en-US")} m²)` : ""}${l.c === "viv" && vAmp() && l.t ? ` (vivienda total de ${(l.q + l.t).toLocaleString("en-US")} m²: ${l.t.toLocaleString("en-US")} existentes + ${l.q.toLocaleString("en-US")} de ampliación)` : ""}</small>`, v]) }
       });
       if (tipo === "anteproyecto") $("antArea").placeholder = m2 ? String(m2) : "";
       $("lSum").textContent = L(lines.reduce((t, l) => t + (C8M[l.c] ? (l.q || 0) * rate(l) : 0), 0));
