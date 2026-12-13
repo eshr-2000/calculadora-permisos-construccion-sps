@@ -13,7 +13,8 @@ App web (PWA) que estima el valor de un permiso de construcción en **San Pedro 
 | `docs/` | Archivos que se descargan desde la pestaña Documentos. No se guardan para uso sin conexión. Ver `docs/LEEME.md`. |
 | `sw.js` | Service worker para uso sin conexión. |
 | `manifest.webmanifest`, `icons/` | Instalación como app en teléfonos. |
-| `netlify.toml` | Publicación en Netlify (directorio `.`, sin build). |
+| `netlify.toml` | Publicación anterior en Netlify (pausada por falta de créditos). |
+| `.nojekyll` | Publicación en GitHub Pages desde `main`, carpeta raíz, sin procesar con Jekyll. |
 
 No hay build ni dependencias locales. Las librerías externas se cargan desde CDN con versión fija: lector de DWG `@mlightcad/libredwg-web` y lector de PDF `pdfjs-dist@6.2.108` (jsdelivr, **versión `legacy/`**: la normal falla en teléfonos con navegador no tan reciente; también `legacy/web/pdf_viewer.mjs` y `pdf_viewer.css` para llenar PDF).
 
@@ -29,7 +30,8 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
 - **Casillas de cantidad:** aceptan operaciones (+ − × ÷ y paréntesis) con `calcExpr()`; al salir o con Enter quedan solo con el resultado.
 - **Cambios de reglas de cobro:** actualiza también este archivo.
 - Commits pequeños, con mensaje que diga qué cambió y por qué.
-- **Publicar:** después de probar, haz commit y súbelo a GitHub (`main`) sin preguntar; Netlify publica solo. El dueño lo pidió así.
+- **Publicar:** después de probar, haz commit y súbelo a GitHub (`main`) sin preguntar; GitHub Pages publica solo (https://eshr-2000.github.io/calculadora-permisos-construccion-sps/). El dueño lo pidió así. Todas las rutas deben ser relativas (el sitio vive en una subcarpeta).
+- **Pestañas:** en teléfono (≤ 600 px), Documentos va dentro del menú "Más" de la cinta; en computadora se ven todas.
 
 ## Ejemplo de referencia (debe dar siempre lo mismo)
 

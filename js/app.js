@@ -278,9 +278,18 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const v = p === "visor", d = p === "documentos";
       $("pgVisor").hidden = !v; $("pgDocs").hidden = !d; document.querySelector(".wrap").hidden = v || d;
       document.body.classList.toggle("onVisor", v); document.body.classList.toggle("onDocs", d);
-      document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.p === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }); if (v) vResize()
+      document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.p === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }); $("tmBtn").classList.toggle("on", !!$("tmList").querySelector(`[data-p="${p}"]`)); tmCerrar(); if (v) vResize()
    };
    const route = () => { const h = location.hash.slice(1); showPage(h === "visor" || h === "documentos" ? h : "calculadora") };
+   // Menú "Más" de las pestañas (solo en teléfono)
+   function tmCerrar() { $("tmList").hidden = true; $("tmBtn").setAttribute("aria-expanded", "false") }
+   $("tmBtn").addEventListener("click", e => {
+      e.stopPropagation(); const l = $("tmList"); if (!l.hidden) { tmCerrar(); return }
+      const r = $("tmBtn").getBoundingClientRect(); l.style.top = (r.bottom + 4) + "px"; l.style.right = Math.max(8, innerWidth - r.right) + "px"; l.hidden = false; $("tmBtn").setAttribute("aria-expanded", "true")
+   });
+   document.addEventListener("click", e => { if (!e.target.closest(".tmenu")) tmCerrar() });
+   addEventListener("scroll", tmCerrar, { passive: true }); addEventListener("resize", tmCerrar);
+   addEventListener("keydown", e => { if (e.key === "Escape") tmCerrar() });
    addEventListener("hashchange", route);
    // ===== Documentos y enlaces =====
    const TIPO = { pdf: "PDF", doc: "Word", xls: "Excel", dwg: "DWG", img: "Imagen", web: "Sitio web" };

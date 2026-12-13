@@ -1977,3 +1977,97 @@ body.noScroll {
         align-items: end
     }
 }
+
+/* Menú "Más" de las pestañas: en teléfono, Documentos va dentro del menú */
+.tmenu {
+    display: none
+}
+
+@media(max-width:600px) {
+    .tabs > a.tm {
+        display: none
+    }
+    .tmenu {
+        display: flex;
+        flex: 0 0 auto
+    }
+    .tmenu > button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 46px;
+        padding: 0 10px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--mute);
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -1px;
+        cursor: pointer;
+        white-space: nowrap
+    }
+    .tmenu > button span {
+        width: 7px;
+        height: 7px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+        margin-top: -4px
+    }
+    .tmenu > button.on {
+        color: var(--ink);
+        border-color: var(--brick)
+    }
+    .tmlist {
+        position: fixed;
+        z-index: 40;
+        min-width: 180px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        box-shadow: 0 8px 24px rgb(0 0 0/.2);
+        padding: 4px 0
+    }
+    .tmlist[hidden] {
+        display: none
+    }
+    .tmlist a {
+        display: block;
+        padding: 12px 16px;
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px
+    }
+    .tmlist a[aria-current=page] {
+        color: var(--brick)
+    }
+}
+
+@media(max-width:420px) {
+    .tabs {
+        padding: 0 10px;
+        gap: 0
+    }
+    .tabs a,
+    .tmenu > button {
+        padding: 0 9px
+    }
+}
+
+.tabs .tmlist a {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    padding: 12px 16px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600
+}
+
+.tabs .tmlist a[aria-current=page] {
+    color: var(--brick)
+}
