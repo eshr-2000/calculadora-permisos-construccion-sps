@@ -29,6 +29,7 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
 - **Casillas de cantidad:** aceptan operaciones (+ − × ÷ y paréntesis) con `calcExpr()`; al salir o con Enter quedan solo con el resultado.
 - **Cambios de reglas de cobro:** actualiza también este archivo.
 - Commits pequeños, con mensaje que diga qué cambió y por qué.
+- **Publicar:** después de probar, haz commit y súbelo a GitHub (`main`) sin preguntar; Netlify publica solo. El dueño lo pidió así.
 
 ## Ejemplo de referencia (debe dar siempre lo mismo)
 
