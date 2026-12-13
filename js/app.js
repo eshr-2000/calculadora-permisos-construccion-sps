@@ -314,7 +314,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       PV.viewer.setDocument(PV.doc); PV.link.setDocument(PV.doc, null)
    }
    async function pdfAbrir(url, t) {
-      PV.url = url; PV.t = t; $("pdfT").textContent = t; $("pdfVacio").href = url; $("pdfOv").hidden = false; document.body.classList.add("noScroll");
+      PV.url = url; PV.t = t; $("pdfT").textContent = t; $("pdfOv").hidden = false; document.body.classList.add("noScroll");
       try { await pdfInit(); await pdfCargar() } catch (e) { console.error(e); pMsg("No se pudo abrir el documento. Revisa tu conexión a internet e intenta de nuevo.") }
    }
    const pdfCerrar = () => { $("pdfOv").hidden = true; document.body.classList.remove("noScroll") };
@@ -325,13 +325,26 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("pdfMenos").addEventListener("click", () => { if (PV.viewer) PV.viewer.currentScale = Math.max(0.3, PV.viewer.currentScale / 1.2) });
    addEventListener("resize", () => { if (PV.viewer && !$("pdfOv").hidden && PV.viewer.currentScaleValue === "page-width") PV.viewer.currentScaleValue = "page-width" });
    $("pdfLimpiar").addEventListener("click", async () => { if (!PV.doc) return; if ($("pdfLimpiar").dataset.ok !== "1") { $("pdfLimpiar").dataset.ok = "1"; $("pdfLimpiar").textContent = "¿Borrar todo?"; setTimeout(() => { $("pdfLimpiar").dataset.ok = ""; $("pdfLimpiar").textContent = "Limpiar" }, 3000); return } $("pdfLimpiar").dataset.ok = ""; $("pdfLimpiar").textContent = "Limpiar"; try { await pdfCargar() } catch (e) { pMsg("No se pudo limpiar el documento.") } });
-   $("pdfLleno").addEventListener("click", async () => {
-      if (!PV.doc) return; const b = $("pdfLleno"); b.disabled = true; b.textContent = "Preparando…";
+   // Imprimir: cada página se dibuja como imagen con lo escrito, así el resultado ya no es editable.
+   $("pdfImprimir").addEventListener("click", async () => {
+      if (!PV.doc) return; const b = $("pdfImprimir"), box = $("printBox"); b.disabled = true; b.textContent = "Preparando…";
       try {
-         const data = await PV.doc.saveDocument(), blob = new Blob([data], { type: "application/pdf" }), a = document.createElement("a");
-         a.href = URL.createObjectURL(blob); a.download = PV.url.split("/").pop().replace(/\.pdf$/i, "") + "-lleno.pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000)
-      } catch (e) { console.error(e); pMsg("No se pudo preparar la descarga.") }
-      finally { b.disabled = false; b.textContent = "Descargar lleno" }
+         box.innerHTML = ""; let w0 = 612, h0 = 792;
+         for (let i = 1; i <= PV.doc.numPages; i++) {
+            const page = await PV.doc.getPage(i), v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(3, 2400 / Math.max(v1.width, v1.height)) });
+            if (i === 1) { w0 = v1.width; h0 = v1.height }
+            const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height); const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
+            await page.render({ canvasContext: cx, viewport: vp, intent: "print", annotationMode: PV.lib.AnnotationMode.ENABLE_STORAGE, printAnnotationStorage: PV.doc.annotationStorage.print }).promise;
+            const img = new Image(); img.src = c.toDataURL("image/jpeg", 0.92); img.alt = ""; await img.decode(); box.appendChild(img)
+         }
+         let st = document.getElementById("printPage"); if (!st) { st = document.createElement("style"); st.id = "printPage"; document.head.appendChild(st) }
+         st.textContent = "@page{size:" + w0 + "pt " + h0 + "pt;margin:0}";
+         const tituloAnt = document.title; document.title = PV.url.split("/").pop().replace(/\.pdf$/i, "") + "-lleno";
+         document.body.classList.add("printing");
+         const fin = () => { document.body.classList.remove("printing"); box.innerHTML = ""; document.title = tituloAnt; removeEventListener("afterprint", fin) };
+         addEventListener("afterprint", fin); setTimeout(() => window.print(), 50)
+      } catch (e) { console.error(e); pMsg("No se pudo preparar la impresión.") }
+      finally { b.disabled = false; b.textContent = "Imprimir" }
    });
 
 

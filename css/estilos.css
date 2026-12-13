@@ -1887,3 +1887,36 @@ body.noScroll {
     border-radius: 0;
     color: #0d2673
 }
+
+/* Impresión de PDF llenos */
+#printBox {
+    display: none
+}
+
+@media print {
+    body.printing > :not(#printBox) {
+        display: none !important
+    }
+
+    body.printing {
+        padding: 0 !important;
+        background: #fff !important
+    }
+
+    body.printing #printBox {
+        display: block
+    }
+
+    #printBox img {
+        display: block;
+        width: 100%;
+        height: auto;
+        break-after: page;
+        page-break-after: always
+    }
+
+    #printBox img:last-child {
+        break-after: auto;
+        page-break-after: auto
+    }
+}
