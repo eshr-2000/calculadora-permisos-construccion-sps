@@ -31,7 +31,7 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
 - **Cambios de reglas de cobro:** actualiza también este archivo.
 - Commits pequeños, con mensaje que diga qué cambió y por qué.
 - **Publicar:** después de probar, haz commit y súbelo a GitHub (`main`) sin preguntar; GitHub Pages publica solo (https://eshr-2000.github.io/calculadora-permisos-construccion-sps/). El dueño lo pidió así. Todas las rutas deben ser relativas (el sitio vive en una subcarpeta).
-- **Pestañas:** en teléfono (≤ 600 px), Documentos va dentro del menú "Más" de la cinta; en computadora se ven todas.
+- **Pestañas:** Proyecto, Calculadora, Visor de planos, Documentos. En teléfono (≤ 600 px), Documentos va dentro del menú "Más" de la cinta; en computadora se ven todas. Sin dirección (#) la app abre en Proyecto.
 
 ## Ejemplo de referencia (debe dar siempre lo mismo)
 
@@ -90,7 +90,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - **Valor del permiso** = el mayor entre (1% de las demás obras + cargos fijos) y (1% del presupuesto declarado).
 - Sin revisión vial sobre cargos fijos. Regularización = 4 veces el valor del permiso (ej. valla: 4 × 20,000 = 80,000). Obra sin permiso = 2 veces.
 
-### Multas (sección 5, líneas que se agregan)
+### Multas (sección 3 de la calculadora, líneas que se agregan)
 - Obra iniciada sin permiso: 2% del monto a cobrar (200% del valor del permiso, cuadro 12 H).
 - Cierre de obra o regularización: 4% (oculta si el tipo ya es Regularización).
 - No detener la obra tras el primer paro: L 2,500. No acatar la segunda orden de paro: L 10,000.
@@ -103,6 +103,14 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ### Zonificación y uso
 - La compatibilidad (tabla de usos por zona) es un filtro: uso prohibido = obra no viable, no se calcula. Uso con restricción = se calcula con aviso. Zonas RE1/RE2 = reglamento de zonas especiales.
 - Los índices urbanísticos (COS, CUS, niveles, retiros) se muestran como referencia; todavía no se verifican.
+
+## Pestaña Proyecto
+- Contiene **1 Tipo de solicitud** y **2 Zonificación y uso** (antes estaban en la calculadora; conservan sus ids) y, opcionales, **3 Solicitante**, **4 Inmueble**, **5 Descripción del proyecto** y **6 Profesionales**.
+- Cuando 1 y 2 están completas y la obra es viable aparece "¿Cómo quieres seguir?": **Calcular ahora** (va a la calculadora) o **Completar datos del proyecto** (despliega 3 a 6). La elección se recuerda; si eligió calcular, queda la barra "Datos del proyecto (opcional) · Completar".
+- Las secciones 3 a 6 se pliegan; cada una muestra cuántos **datos principales** lleva (marcados con *): Solicitante = en calidad de, nombre, identidad, un teléfono, correo, dirección para notificaciones (+ razón social si es representante legal); Inmueble = clave catastral, área del terreno, dirección; Descripción = descripción, material principal, tiempo; Profesionales = nombre y colegiado de diseño.
+- Un solo proyecto, guardado en el dispositivo (`localStorage` "tramitaProyecto"). "Nuevo proyecto" (antes "Nuevo cálculo") borra todo. Guardar varios proyectos queda para más adelante (versión Pro).
+- La calculadora muestra arriba un resumen compacto (tipo · zona · uso) con Cambiar, Completar y Requisitos; sus secciones son 1 Presupuesto declarado, 2 Líneas de obra, 3 Multas.
+- Pendiente: llenar el F-01 y las declaraciones con estos datos.
 
 ## Pestaña Documentos
 - Lista en `DOCS` (`js/datos.js`), agrupada por categoría. Cada elemento: título, descripción, tipo, `url` y fecha de vigencia.

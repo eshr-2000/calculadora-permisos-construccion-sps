@@ -1087,7 +1087,8 @@ aside {
 }
 
 body.onVisor .mini,
-body.onDocs .mini {
+body.onDocs .mini,
+body.onProy .mini {
     display: none !important
 }
 
@@ -1947,6 +1948,351 @@ body.noScroll {
     }
     .dbts .dbtn {
         margin-left: 0
+    }
+}
+
+/* ===== Pestaña Proyecto ===== */
+.pz {
+    padding: 24px max(5vw, 16px) 48px;
+    max-width: 860px;
+    margin: 0 auto
+}
+
+.phead h2 {
+    font-size: 22px;
+    margin: 0
+}
+
+.phead {
+    margin-bottom: 18px
+}
+
+.pgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px 14px
+}
+
+.pgrid .pfull {
+    grid-column: 1/-1
+}
+
+.pz textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    color: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg);
+    resize: vertical
+}
+
+.pop {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--mute)
+}
+
+.pdec {
+    border: 2px solid var(--brick)
+}
+
+.pdec h2 {
+    margin-bottom: 14px
+}
+
+.pdb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px
+}
+
+.pdb > *,
+.pgo .pri {
+    flex: 1 1 220px;
+    text-align: center;
+    font: inherit;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 13px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer
+}
+
+.pdb .pri,
+.pgo .pri {
+    background: var(--brick);
+    color: #fff;
+    border: 1px solid var(--brick)
+}
+
+.pdb .sec {
+    background: none;
+    color: var(--brick);
+    border: 1px solid var(--brick)
+}
+
+.pdec .hint {
+    margin-top: 12px
+}
+
+.pwait {
+    text-align: center;
+    margin: 0 0 14px
+}
+
+.popt {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font: inherit;
+    font-size: 15px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left
+}
+
+.popt small {
+    color: var(--mute)
+}
+
+.popt b {
+    color: var(--brick)
+}
+
+.pnext {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px
+}
+
+.pnext li {
+    padding: 14px 20px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--mute);
+    font-weight: 700;
+    opacity: .7
+}
+
+.pnext li b {
+    color: var(--mute);
+    margin-right: 8px
+}
+
+.pprof {
+    border-top: 1px solid var(--line);
+    padding: 4px 0
+}
+
+.pprof summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 10px 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center
+}
+
+.pprof summary small {
+    font-weight: 400;
+    color: var(--mute);
+    margin-left: 4px
+}
+
+.pprof[open] summary {
+    color: var(--brick)
+}
+
+.pprof .pgrid {
+    padding: 4px 0 14px
+}
+
+.pgo {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px
+}
+
+.pgo[hidden] {
+    display: none
+}
+
+.pgo .pri {
+    flex: 0 1 280px
+}
+
+.psum {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brick);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 18px
+}
+
+.psum.nv {
+    border-left-color: var(--mute)
+}
+
+.pst {
+    display: flex;
+    flex-direction: column;
+    min-width: 0
+}
+
+.pst small {
+    font-size: 12px;
+    color: var(--mute);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-weight: 700
+}
+
+.pst b {
+    font-size: 15px
+}
+
+.psa {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap
+}
+
+.psa a,
+.psa button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brick);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 7px 11px;
+    text-decoration: none;
+    cursor: pointer
+}
+
+/* Secciones plegables 3 a 6 */
+.pcol {
+    padding: 0
+}
+
+.pcol > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+    min-height: 56px
+}
+
+.pcol > summary::-webkit-details-marker {
+    display: none
+}
+
+.pcol > summary h2 {
+    margin: 0;
+    flex: 1
+}
+
+.pcol > summary::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid var(--mute);
+    border-bottom: 2px solid var(--mute);
+    transform: rotate(45deg);
+    margin: -4px 4px 0 2px;
+    transition: transform .15s
+}
+
+.pcol[open] > summary::after {
+    transform: rotate(225deg);
+    margin-top: 4px
+}
+
+.pfill {
+    font-size: 13px;
+    color: var(--mute);
+    white-space: nowrap
+}
+
+.pfill.ok {
+    color: var(--ok);
+    font-weight: 700
+}
+
+.pcin {
+    padding: 0 20px 20px
+}
+
+.pess {
+    color: var(--brick);
+    font-style: normal;
+    font-weight: 700
+}
+
+.pnota {
+    margin: 0 0 12px
+}
+
+/* Resumen del proyecto más compacto en teléfono */
+@media(max-width:600px) {
+    .psum {
+        padding: 9px 12px;
+        gap: 6px;
+        margin-bottom: 14px;
+        border-left-width: 3px
+    }
+    .pst small {
+        display: none
+    }
+    .pst b {
+        font-size: 14px;
+        line-height: 1.35
+    }
+    .psa {
+        gap: 6px;
+        flex-wrap: nowrap
+    }
+    .psa a,
+    .psa button {
+        font-size: 13px;
+        padding: 4px 10px
+    }
+}
+
+@media(min-width:601px) {
+    .psum {
+        flex-wrap: nowrap;
+        padding: 10px 14px
+    }
+    .psa {
+        flex: 0 0 auto
+    }
+    .psa a,
+    .psa button {
+        font-size: 13px;
+        padding: 5px 10px
     }
 }
 

@@ -144,7 +144,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const u = uso(); $("visBox").hidden = !(u && u.vis); $("antBox").hidden = tipo !== "anteproyecto"; const ren = tipo === "renovacion"; $("renBox").hidden = !ren; $("secLines").hidden = ren; $("secDecl").hidden = ren; $("declBox").hidden = tipo === "anteproyecto";
       if (!zonaV || !u) {
          $("compat").innerHTML = '<p class="hint" style="margin:12px 0 0">Elige la zonificación y el uso de la obra para verificar la compatibilidad.</p>'; $("idxSum").textContent = "Elige zonificación y uso"; $("idxBody").innerHTML = "";
-         $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = isReg() ? "Regularización · " + tTxt() : tTxt(); $("recBody").innerHTML = '<div class="nv">Completa la sección 2 (zonificación y uso de la obra) para calcular.</div>'; window._txt = ""; save(); return
+         $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = isReg() ? "Regularización · " + tTxt() : tTxt(); $("recBody").innerHTML = '<div class="nv">Elige la zonificación y el uso en la pestaña Proyecto para calcular.</div>'; window._txt = ""; save(); return
       }
       const zona = zonaV, s = CMP[zona][COLS.indexOf(u.code)];
       const h1reg = sit === "reg" && u.code === "H1";
@@ -260,12 +260,12 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("aClose").addEventListener("click", aClose); $("aOv").addEventListener("click", e => { if (e.target.id === "aOv") aClose() }); $("aOv").addEventListener("keydown", e => { if (e.key === "Escape") aClose() });
    let rsT = 0;
    $("reset").addEventListener("click", () => {
-      const b = $("reset"), t = $("resetT"); if (!rsT) { t.textContent = "¿Borrar todo? Toca de nuevo"; b.classList.add("warn"); rsT = setTimeout(() => { rsT = 0; t.textContent = "Nuevo cálculo"; b.classList.remove("warn") }, 3000); return }
-      clearTimeout(rsT); rsT = 0; t.textContent = "Nuevo cálculo"; b.classList.remove("warn");
+      const b = $("reset"), t = $("resetT"); if (!rsT) { t.textContent = "¿Borrar todo? Toca de nuevo"; b.classList.add("warn"); rsT = setTimeout(() => { rsT = 0; t.textContent = "Nuevo proyecto"; b.classList.remove("warn") }, 3000); return }
+      clearTimeout(rsT); rsT = 0; t.textContent = "Nuevo proyecto"; b.classList.remove("warn");
       $("tipo").value = "nueva"; $("regTipo").value = "nueva"; $("cat").value = ""; $("hab").value = ""; $("act").value = ""; zonaV = "";
       ["decl", "antArea", "permAnt"].forEach(id => $(id).value = ""); $("nvis").value = "1"; $("tarde").checked = false; rOver = null;
       lines = [{ c: "", q: 0 }]; mlines = []; rChk = {}; try { localStorage.removeItem("estPermisoReq") } catch (e) { }
-      $("copied").textContent = ""; tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); window.scrollTo({ top: 0, behavior: "smooth" })
+      $("copied").textContent = ""; tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); proyReset(); window.scrollTo({ top: 0, behavior: "smooth" })
    });
    $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(window._txt || ""); $("copied").textContent = "Copiado." } catch (e) { $("copied").textContent = "No se pudo copiar." } });
    let sv = null; try { sv = JSON.parse(localStorage.getItem("estPermisoSPS2")) } catch (e) { }
@@ -275,12 +275,12 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
 
    // ===== Páginas =====
    const showPage = p => {
-      const v = p === "visor", d = p === "documentos";
-      $("pgVisor").hidden = !v; $("pgDocs").hidden = !d; document.querySelector(".wrap").hidden = v || d;
-      document.body.classList.toggle("onVisor", v); document.body.classList.toggle("onDocs", d);
+      const v = p === "visor", d = p === "documentos", pr = p === "proyecto";
+      $("pgVisor").hidden = !v; $("pgDocs").hidden = !d; $("pgProyecto").hidden = !pr; document.querySelector(".wrap").hidden = v || d || pr;
+      document.body.classList.toggle("onVisor", v); document.body.classList.toggle("onDocs", d); document.body.classList.toggle("onProy", pr);
       document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.p === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }); $("tmBtn").classList.toggle("on", !!$("tmList").querySelector(`[data-p="${p}"]`)); tmCerrar(); if (v) vResize()
    };
-   const route = () => { const h = location.hash.slice(1); showPage(h === "visor" || h === "documentos" ? h : "calculadora") };
+   const route = () => { const h = location.hash.slice(1); showPage(["visor", "documentos", "calculadora", "proyecto"].includes(h) ? h : "proyecto"); if (["calculadora", "proyecto"].includes(h)) scrollTo(0, 0) };
    // Menú "Más" de las pestañas (solo en teléfono)
    function tmCerrar() { $("tmList").hidden = true; $("tmBtn").setAttribute("aria-expanded", "false") }
    $("tmBtn").addEventListener("click", e => {
@@ -291,6 +291,64 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    addEventListener("scroll", tmCerrar, { passive: true }); addEventListener("resize", tmCerrar);
    addEventListener("keydown", e => { if (e.key === "Escape") tmCerrar() });
    addEventListener("hashchange", route);
+
+   // ===== Datos del proyecto (un solo proyecto, se guarda en el dispositivo) =====
+   const PK = "tramitaProyecto";
+   let PJ = { eleccion: "", f: {}, cal: "", mat: [], abiertas: ["3"] };
+   try { const o = JSON.parse(localStorage.getItem(PK)); if (o && typeof o === "object") PJ = Object.assign(PJ, o) } catch (e) { }
+   const pSave = () => { try { localStorage.setItem(PK, JSON.stringify(PJ)) } catch (e) { } };
+   const pFill = () => {
+      document.querySelectorAll("[data-pf]").forEach(el => { el.value = PJ.f[el.dataset.pf] || "" });
+      document.querySelectorAll('input[name="pcal"]').forEach(r => r.checked = r.value === PJ.cal);
+      document.querySelectorAll("[data-pm]").forEach(c => c.checked = PJ.mat.includes(c.dataset.pm));
+      pProfSum(); pFillSum();
+      document.querySelectorAll(".pcol").forEach(d => d.open = (PJ.abiertas || []).includes(d.dataset.sec))
+   };
+   // Cuántos datos principales lleva cada sección plegable (los opcionales no cuentan)
+   const pv = k => (PJ.f[k] || "").trim() !== "";
+   const ESS = {
+      3: [() => !!PJ.cal, () => pv("nombre"), () => pv("identidad"), () => pv("tel_casa") || pv("tel_oficina") || pv("tel_celular"), () => pv("correo"), () => pv("dir_notif"), () => PJ.cal === "Representante legal" ? pv("razon") : null],
+      4: [() => pv("clave"), () => pv("area_terreno"), () => pv("dir_proyecto")],
+      5: [() => pv("descripcion"), () => (PJ.mat || []).length > 0, () => pv("tiempo")],
+      6: [() => pv("diseno_nombre"), () => pv("diseno_colegiado")]
+   };
+   const pFillSum = () => document.querySelectorAll(".pcol").forEach(d => {
+      const ch = (ESS[d.dataset.sec] || []).map(f => f()).filter(v => v !== null), n = ch.filter(Boolean).length, el = d.querySelector(".pfill");
+      el.textContent = !n ? "Sin llenar" : n >= ch.length ? "Completo" : `${n} de ${ch.length}`; el.classList.toggle("ok", n >= ch.length)
+   });
+   const pProfSum = () => document.querySelectorAll("[data-ps]").forEach(el => { const n = PJ.f[el.dataset.ps + "_nombre"]; el.textContent = n ? " · " + n : "" });
+   const pListo = () => { const b = $("compat").querySelector(".badge"); return b ? (b.classList.contains("X") ? "no" : "si") : "" };
+   function proyUpdate() {
+      const l = pListo(), e = PJ.eleccion;
+      $("pWait").hidden = l === "si" || l === "no"; $("pWait").textContent = "Completa las secciones 1 y 2 para continuar.";
+      $("pDec").hidden = !(l === "si" && !e);
+      $("pOpt").hidden = !(e === "calc");
+      $("pExtra").hidden = e !== "full";
+      $("pNext").hidden = e === "full" || e === "calc";
+      $("pGo").hidden = !(l === "si" && e);
+      // Resumen en la calculadora
+      const b = $("compat").querySelector(".badge"), bs = b ? b.querySelectorAll("b") : [];
+      $("pSumT").textContent = bs.length >= 2 ? [tTxt(), bs[1].textContent, bs[0].textContent].join(" · ") + (l === "no" ? " · No viable" : "") : "Falta elegir la zonificación y el uso";
+      $("pSum").classList.toggle("nv", l === "no");
+      $("pCompletar").hidden = e === "full" && Object.values(PJ.f).some(v => v);
+   }
+   function proyReset() { PJ = { eleccion: "", f: {}, cal: "", mat: [], abiertas: ["3"] }; try { localStorage.removeItem(PK) } catch (e) { } pFill(); proyUpdate(); location.hash = "#proyecto" }
+   new MutationObserver(proyUpdate).observe($("compat"), { childList: true, subtree: true });
+   $("pgProyecto").addEventListener("input", e => {
+      const k = e.target.dataset.pf; if (k) { PJ.f[k] = e.target.value; if (/_nombre$/.test(k)) pProfSum() }
+      if (e.target.name === "pcal") PJ.cal = e.target.value;
+      if (e.target.dataset.pm) PJ.mat = [...document.querySelectorAll("[data-pm]:checked")].map(c => c.dataset.pm);
+      if (k || e.target.name === "pcal" || e.target.dataset.pm) { pSave(); pFillSum() }
+   });
+   document.querySelectorAll(".pcol").forEach(d => d.addEventListener("toggle", () => { PJ.abiertas = [...document.querySelectorAll(".pcol[open]")].map(x => x.dataset.sec); pSave() }));
+   const pCompletar = () => { PJ.eleccion = "full"; pSave(); proyUpdate() };
+   $("pIrCalc").addEventListener("click", () => { PJ.eleccion = "calc"; pSave(); proyUpdate() });
+   $("pFull").addEventListener("click", () => { pCompletar(); setTimeout(() => $("pExtra").scrollIntoView({ behavior: "smooth", block: "start" }), 30) });
+   $("pOpt").addEventListener("click", () => { pCompletar(); setTimeout(() => $("pExtra").scrollIntoView({ behavior: "smooth", block: "start" }), 30) });
+   $("pCompletar").addEventListener("click", () => { pCompletar(); location.hash = "#proyecto"; setTimeout(() => $("pExtra").scrollIntoView({ block: "start" }), 60) });
+   $("pReq").addEventListener("click", () => $("reqBtn").click());
+   pFill(); proyUpdate();
+
    // ===== Documentos y enlaces =====
    const TIPO = { pdf: "PDF", doc: "Word", xls: "Excel", dwg: "DWG", img: "Imagen", web: "Sitio web" };
    const docTxt = it => '<div class="dtx"><b>' + esc(it.t) + '</b>' + (it.d ? '<span>' + esc(it.d) + '</span>' : "") + (it.fecha ? '<small>Vigente: ' + esc(it.fecha) + '</small>' : "") + '</div>';
