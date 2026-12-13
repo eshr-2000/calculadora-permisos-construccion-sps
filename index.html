@@ -29,7 +29,7 @@
         <h1>Calculadora de Permisos de Construcción</h1>
         <p>San Pedro Sula - Plan de Arbitrios 2026</p>
     </header>
-    <nav class="tabs" aria-label="Secciones"><a href="#calculadora" data-p="calculadora" aria-current="page">Calculadora</a><a href="#visor" data-p="visor">Visor de planos</a></nav>
+    <nav class="tabs" aria-label="Secciones"><a href="#calculadora" data-p="calculadora" aria-current="page">Calculadora</a><a href="#visor" data-p="visor">Visor de planos</a><a href="#documentos" data-p="documentos">Documentos</a></nav>
     <div class="wrap">
         <main>
 
@@ -227,8 +227,18 @@
         </div>
     </section>
 
+    <section class="dz" id="pgDocs" hidden>
+        <div class="dhead">
+            <div><h2>Documentos y enlaces</h2><p class="hint">Formularios, normativa y plataformas oficiales de la Municipalidad de San Pedro Sula.</p></div>
+            <input type="search" id="dBusca" placeholder="Buscar documento o enlace" autocomplete="off" aria-label="Buscar documento o enlace">
+        </div>
+        <div id="dList"></div>
+        <p class="hint" id="dNada" hidden>No hay resultados para esa búsqueda.</p>
+        <p class="hint dnota">Los documentos son copias de referencia. Verifica siempre la versión vigente con la Municipalidad.</p>
+    </section>
+
     <footer style="border-top:1px solid var(--line);padding:18px max(5vw,16px) 28px;text-align:center;font-size:13px;color:var(--mute)">
-        Resultado referencial, no sustituye la orden de pago oficial. Datos obtenidos de la Ordenanza municipal.<br><span style="display:inline-block;margin-top:6px">Versión 1.7.2 · © 2026 Tramita. Todos los derechos reservados.</span>
+        Resultado referencial, no sustituye la orden de pago oficial. Datos obtenidos de la Ordenanza municipal.<br><span style="display:inline-block;margin-top:6px">Versión 1.8 · © 2026 Tramita. Todos los derechos reservados.</span>
     </footer>
     <div class="ov" id="zOv" hidden role="dialog" aria-modal="true" aria-labelledby="zOvT">
         <div class="box">

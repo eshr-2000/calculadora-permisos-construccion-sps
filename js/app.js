@@ -273,11 +273,29 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
 
    // ===== Páginas =====
    const showPage = p => {
-      const v = p === "visor"; $("pgVisor").hidden = !v; document.querySelector(".wrap").hidden = v; document.body.classList.toggle("onVisor", v);
-      document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.p === (v ? "visor" : "calculadora")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }); if (v) vResize()
+      const v = p === "visor", d = p === "documentos";
+      $("pgVisor").hidden = !v; $("pgDocs").hidden = !d; document.querySelector(".wrap").hidden = v || d;
+      document.body.classList.toggle("onVisor", v); document.body.classList.toggle("onDocs", d);
+      document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.p === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }); if (v) vResize()
    };
-   const route = () => showPage(location.hash === "#visor" ? "visor" : "calculadora");
+   const route = () => { const h = location.hash.slice(1); showPage(h === "visor" || h === "documentos" ? h : "calculadora") };
    addEventListener("hashchange", route);
+   // ===== Documentos y enlaces =====
+   const TIPO = { pdf: "PDF", doc: "Word", xls: "Excel", dwg: "DWG", img: "Imagen", web: "Sitio web" };
+   const drawDocs = () => {
+      const q = norm($("dBusca").value.trim()); let n = 0;
+      $("dList").innerHTML = DOCS.map(([cat, items]) => {
+         const f = items.filter(it => !q || norm(it.t + " " + it.d + " " + cat).includes(q)); n += f.length; if (!f.length) return "";
+         return '<section class="card dcat"><h2>' + esc(cat) + '</h2><ul class="dul">' + f.map(it => {
+            const web = it.tipo === "web", ok = !!it.url;
+            const btn = ok ? '<a class="dbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener"' + (web ? "" : " download") + '>' + (web ? "Abrir" : "Descargar") + '</a>' : '<span class="dbtn off">Próximamente</span>';
+            return '<li class="ditem' + (ok ? "" : " pend") + '"><span class="dtag">' + (TIPO[it.tipo] || "Archivo") + '</span><div class="dtx"><b>' + esc(it.t) + '</b>' + (it.d ? '<span>' + esc(it.d) + '</span>' : "") + (it.fecha ? '<small>Vigente: ' + esc(it.fecha) + '</small>' : "") + '</div>' + btn + '</li>'
+         }).join("") + '</ul></section>'
+      }).join("");
+      $("dNada").hidden = n > 0
+   };
+   $("dBusca").addEventListener("input", drawDocs); drawDocs();
+
 
    // ===== Visor de planos =====
    const CV = { mode: "cad", pdf: null, page: 1, pages: 0, ps: {}, bmp: null, pw: 0, ph: 0, calF: null, L: new Map(), blocks: new Map(), texts: [], closed: [], grid: new Map(), cell: 1, ox: 0, oy: 0, s: 1, tx: 0, ty: 0, tool: "pan", cur: [], meas: [], sel: -1, hov: null, pickHov: null, f: 1, deg: false, loaded: false, ins: 0, n: 0 };

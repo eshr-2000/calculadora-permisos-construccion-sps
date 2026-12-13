@@ -1329,3 +1329,33 @@ const RNOTE_REG = [
     "La resolución de regularización no equivale a un permiso de construcción: la obra queda registrada en condición irregular.",
     "La Dirección puede dejar sin efecto la regularización a su criterio.",
 ];
+// Pestaña "Documentos y enlaces".
+// tipo: "pdf" | "doc" | "xls" | "dwg" | "web" | "img" (solo cambia la etiqueta).
+// url: ruta de un archivo en la carpeta docs/ (ej. "docs/F-01.pdf") o dirección completa de un sitio.
+//      Vacío ("") = se muestra como "Próximamente".
+// fecha: vigencia o última actualización, en texto libre (ej. "Junio 2026"). Opcional.
+const DOCS = [
+    ["Formularios", [
+        { t: "Formulario F-01: solicitud de permiso de construcción", d: "Llénalo y fírmalo antes de presentar tu solicitud.", tipo: "pdf", url: "", fecha: "" },
+        { t: "Formulario de regularización", d: "Para obras ya construidas sin permiso.", tipo: "pdf", url: "", fecha: "" },
+        { t: "Formulario de renovación de permiso", d: "Para permisos aprobados que necesitan más tiempo.", tipo: "pdf", url: "", fecha: "" },
+        { t: "Carta de autorización", d: "Modelo para autorizar a otra persona a hacer el trámite.", tipo: "doc", url: "", fecha: "" },
+    ]],
+    ["Normativa", [
+        { t: "Plan de Arbitrios 2026", d: "Tasas, cuadro 8 de costos y multas.", tipo: "pdf", url: "", fecha: "" },
+        { t: "Ordenanza de Zonificación y Urbanización", d: "Zonas, usos permitidos e índices urbanísticos.", tipo: "pdf", url: "", fecha: "" },
+        { t: "Cuadro de compatibilidad de usos", d: "Qué usos se permiten en cada zona.", tipo: "pdf", url: "", fecha: "" },
+        { t: "Cuadro de índices urbanísticos", d: "COS, CUS, retiros y lote mínimo por zona.", tipo: "pdf", url: "", fecha: "" },
+    ]],
+    ["Plataformas oficiales", [
+        { t: "Pre evaluación de directriz en línea", d: "Consulta la zona de tu lote y si tu obra es viable con la clave catastral.", tipo: "web", url: "https://www.sanpedrosula.hn/directrices/", fecha: "" },
+        { t: "Portal de la Municipalidad de San Pedro Sula", d: "Trámites y servicios en línea.", tipo: "web", url: "https://www.sanpedrosula.hn/", fecha: "" },
+        { t: "Pago de recibos en línea", d: "Paga tasas e impuestos municipales.", tipo: "web", url: "https://www.sanpedrosula.hn/recibos/", fecha: "" },
+        { t: "Solicitud de permiso de construcción en línea", d: "Ingreso del trámite por internet.", tipo: "web", url: "", fecha: "" },
+    ]],
+    ["Otros", [
+        { t: "Guía de requisitos por tipo de obra", d: "Resumen para imprimir.", tipo: "pdf", url: "", fecha: "" },
+        { t: "Plantilla de presupuesto de obra", d: "Hoja para detallar el presupuesto declarado.", tipo: "xls", url: "", fecha: "" },
+        { t: "Plantilla de rótulo del permiso", d: "Medidas y datos que debe llevar el rótulo en la obra.", tipo: "pdf", url: "", fecha: "" },
+    ]],
+];

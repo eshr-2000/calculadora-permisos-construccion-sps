@@ -1,6 +1,6 @@
 // Calculadora de Permisos de Construcción · funcionamiento sin conexión
 // Al publicar una versión nueva, cambia el número de CACHE para que los teléfonos la descarguen.
-const CACHE = "permisos-sps-v1.7.2";
+const CACHE = "permisos-sps-v1.8";
 const FILES = ["./", "index.html", "css/estilos.css", "js/datos.js", "js/app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-48.png"];
 
 self.addEventListener("install", e => {
@@ -21,6 +21,8 @@ self.addEventListener("fetch", e => {
             caches.open(CACHE).then(x => x.put("index.html", c)); return r; }).catch(() => caches.match("index.html")));
         return;
     }
+    // Archivos de la carpeta docs/: siempre desde la red, no se guardan (pueden pesar mucho).
+    if (url.origin === location.origin && url.pathname.includes("/docs/")) return;
     // Estilos y código propios: también primero la red, para que la página y su código sean siempre de la misma versión.
     if (url.origin === location.origin && /\.(css|js)$/.test(url.pathname)) {
         e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone();

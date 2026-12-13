@@ -8,8 +8,9 @@ App web (PWA) que estima el valor de un permiso de construcción en **San Pedro 
 |---|---|
 | `index.html` | Estructura de la página (HTML). Carga los tres archivos de abajo. |
 | `css/estilos.css` | Todos los estilos. |
-| `js/datos.js` | Tablas sin lógica: compatibilidad de usos (`COLS`, `CMP`), índices urbanísticos (`IDX`), actividades (`ACT`), zonas (`ZD`, `ZG`), cuadro 8 (`C8`), reducciones (`FAC`), multas (`MU`) y requisitos (`REQ`, `REQ_REG`). Se carga antes de `app.js`. |
+| `js/datos.js` | Tablas sin lógica: compatibilidad de usos (`COLS`, `CMP`), índices urbanísticos (`IDX`), actividades (`ACT`), zonas (`ZD`, `ZG`), cuadro 8 (`C8`), reducciones (`FAC`), multas (`MU`), requisitos (`REQ`, `REQ_REG`) y la lista de la pestaña Documentos (`DOCS`). Se carga antes de `app.js`. |
 | `js/app.js` | Lógica: cálculo, requisitos, guardado y visor de planos. Todo dentro de un bloque `{ }` para no crear variables globales. |
+| `docs/` | Archivos que se descargan desde la pestaña Documentos. No se guardan para uso sin conexión. Ver `docs/LEEME.md`. |
 | `sw.js` | Service worker para uso sin conexión. |
 | `manifest.webmanifest`, `icons/` | Instalación como app en teléfonos. |
 | `netlify.toml` | Publicación en Netlify (directorio `.`, sin build). |
@@ -98,6 +99,11 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ### Zonificación y uso
 - La compatibilidad (tabla de usos por zona) es un filtro: uso prohibido = obra no viable, no se calcula. Uso con restricción = se calcula con aviso. Zonas RE1/RE2 = reglamento de zonas especiales.
 - Los índices urbanísticos (COS, CUS, niveles, retiros) se muestran como referencia; todavía no se verifican.
+
+## Pestaña Documentos
+- Lista en `DOCS` (`js/datos.js`), agrupada por categoría. Cada elemento: título, descripción, tipo, `url` y fecha de vigencia.
+- `url` vacío = se muestra "Próximamente". Archivos propios van en `docs/`; sitios externos con dirección completa.
+- Agregar o cambiar un archivo o enlace es un cambio menor (tercer número de versión).
 
 ## Pendientes conocidos
 - Verificar la lectura de DWG en el sitio publicado (en la vista de artifacts de Claude no funciona por seguridad).
