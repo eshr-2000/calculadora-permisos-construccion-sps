@@ -285,14 +285,12 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const docTxt = it => '<div class="dtx"><b>' + esc(it.t) + '</b>' + (it.d ? '<span>' + esc(it.d) + '</span>' : "") + (it.fecha ? '<small>Vigente: ' + esc(it.fecha) + '</small>' : "") + '</div>';
    const docBtn = it => { const web = it.tipo === "web"; return it.url ? '<a class="dbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener"' + (web ? "" : " download") + '>' + (web ? "Abrir" : "Descargar") + '</a>' : '<span class="dbtn off">Próximamente</span>' };
    const drawDocs = () => {
-      const q = norm($("dBusca").value.trim()); let n = 0, main = "";
-      const hit = (it, cat) => !q || norm(it.t + " " + it.d + " " + cat).includes(q);
+      const q = norm($("dBusca").value.trim()); let n = 0;
       $("dList").innerHTML = DOCS.map(([cat, items]) => {
-         items.forEach(it => { if (it.principal && hit(it, cat)) { n++; main = '<div class="dmain"><span class="dmk">Trámite en línea</span>' + docTxt(it) + docBtn(it) + '</div>' } });
-         const f = items.filter(it => !it.principal && hit(it, cat)); n += f.length; if (!f.length) return "";
-         return '<section class="card dcat"><h2>' + esc(cat) + '</h2><ul class="dul">' + f.map(it => '<li class="ditem' + (it.url ? "" : " pend") + '"><span class="dtag">' + (TIPO[it.tipo] || "Archivo") + '</span>' + docTxt(it) + docBtn(it) + '</li>').join("") + '</ul></section>'
+         const f = items.filter(it => !q || norm(it.t + " " + it.d + " " + cat).includes(q)).sort((x, y) => !!y.principal - !!x.principal); n += f.length; if (!f.length) return "";
+         return '<section class="card dcat"><h2>' + esc(cat) + '</h2><ul class="dul">' + f.map(it => '<li class="ditem' + (it.url ? "" : " pend") + (it.principal ? " dprin" : "") + '"><span class="dtag">' + (it.principal ? "Principal" : (TIPO[it.tipo] || "Archivo")) + '</span>' + docTxt(it) + docBtn(it) + '</li>').join("") + '</ul></section>'
       }).join("");
-      $("dMain").innerHTML = main; $("dNada").hidden = n > 0
+      $("dNada").hidden = n > 0
    };
    $("dBusca").addEventListener("input", drawDocs); drawDocs();
 

@@ -1334,7 +1334,7 @@ const RNOTE_REG = [
 // url: ruta de un archivo en la carpeta docs/ (ej. "docs/F-01.pdf") o dirección completa de un sitio.
 //      Vacío ("") = se muestra como "Próximamente".
 // fecha: vigencia o última actualización, en texto libre (ej. "Junio 2026"). Opcional.
-// principal: true = se muestra destacado arriba de la página, fuera de su categoría (usar en uno solo).
+// principal: true = va primero en su categoría y resaltado (usar en uno solo).
 const DOCS = [
     ["Plataformas oficiales", [
         { t: "Solicitud de permiso de construcción en línea", d: "Aquí se ingresan las solicitudes de permiso. Ten listos el F-01 y los requisitos en PDF.", tipo: "web", url: "https://www.sanpedrosula.hn/FormPermisoConstruccion/", fecha: "", principal: true },

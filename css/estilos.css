@@ -1708,52 +1708,23 @@ body.onDocs .mini {
     }
 }
 
-.dmain {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    background: var(--panel);
+.ditem.dprin {
+    background: color-mix(in srgb, var(--brick) 8%, var(--panel));
     border: 2px solid var(--brick);
     border-radius: 6px;
-    padding: 18px 20px;
-    margin-bottom: 18px
+    padding: 14px 14px;
+    margin-bottom: 6px
 }
 
-.dmain .dtx b {
-    font-size: 17px
+.ditem.dprin + .ditem {
+    border-top: 0
 }
 
-.dmain .dtx span {
-    font-size: 14px
-}
-
-.dmk {
-    flex: 0 0 auto;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .04em;
+.dprin .dtag {
     color: #fff;
-    background: var(--brick);
-    border-radius: 3px;
-    padding: 4px 7px
+    background: var(--brick)
 }
 
-.dmain .dbtn {
-    font-size: 15px;
-    padding: 10px 18px
-}
-
-@media(max-width:600px) {
-    .dmain {
-        flex-wrap: wrap;
-        gap: 10px 12px
-    }
-    .dmain .dtx {
-        flex-basis: 100%;
-        order: -1
-    }
-    .dmain .dbtn {
-        margin-left: auto
-    }
+.dprin .dtx b {
+    font-size: 16px
 }
