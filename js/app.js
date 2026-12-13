@@ -283,7 +283,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    // ===== Documentos y enlaces =====
    const TIPO = { pdf: "PDF", doc: "Word", xls: "Excel", dwg: "DWG", img: "Imagen", web: "Sitio web" };
    const docTxt = it => '<div class="dtx"><b>' + esc(it.t) + '</b>' + (it.d ? '<span>' + esc(it.d) + '</span>' : "") + (it.fecha ? '<small>Vigente: ' + esc(it.fecha) + '</small>' : "") + '</div>';
-   const docBtn = it => { const web = it.tipo === "web"; if (it.url && it.editable) return '<span class="dbts"><button type="button" class="dbtn" data-llenar="' + esc(it.url) + '" data-t="' + esc(it.t) + '">Llenar</button><a class="dbtn sec" href="' + esc(it.url) + '" download>Descargar</a></span>'; return it.url ? '<a class="dbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener"' + (web ? "" : " download") + '>' + (web ? "Abrir" : "Descargar") + '</a>' : '<span class="dbtn off">Próximamente</span>' };
+   const DLI = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
+   const docBtn = it => { const web = it.tipo === "web"; if (!it.url) return '<span class="dbtn off">Próximamente</span>'; if (web) return '<a class="dbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener">Abrir</a>'; const dl = '<a class="dico" href="' + esc(it.url) + '" download title="Descargar" aria-label="Descargar ' + esc(it.t) + '">' + DLI + '</a>'; return '<span class="dbts">' + (it.editable ? '<button type="button" class="dbtn" data-llenar="' + esc(it.url) + '" data-t="' + esc(it.t) + '">Llenar</button>' : "") + dl + '</span>' };
    const drawDocs = () => {
       const q = norm($("dBusca").value.trim()); let n = 0;
       $("dList").innerHTML = DOCS.map(([cat, items]) => {
