@@ -105,6 +105,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Lista en `DOCS` (`js/datos.js`), agrupada por categoría. Cada elemento: título, descripción, tipo, `url` y fecha de vigencia.
 - `url` vacío = se muestra "Próximamente". Archivos propios van en `docs/`; sitios externos con dirección completa.
 - El elemento con `principal: true` (la solicitud de permiso en línea) va primero en Plataformas oficiales, resaltado. Hay un solo formulario para todas las solicitudes: el F-01.
+- Los PDF de `docs/` (F-01, declaraciones juradas y autorización de vecinos) tienen casillas para llenar en pantalla (`editable: true`). Si la municipalidad cambia un formulario, hay que volver a ubicar las casillas sobre el PDF nuevo.
 - Agregar o cambiar un archivo o enlace es un cambio menor (tercer número de versión).
 
 ## Pendientes conocidos

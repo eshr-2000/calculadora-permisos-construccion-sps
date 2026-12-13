@@ -288,7 +288,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const q = norm($("dBusca").value.trim()); let n = 0;
       $("dList").innerHTML = DOCS.map(([cat, items]) => {
          const f = items.filter(it => !q || norm(it.t + " " + it.d + " " + cat).includes(q)).sort((x, y) => !!y.principal - !!x.principal); n += f.length; if (!f.length) return "";
-         return '<section class="card dcat"><h2>' + esc(cat) + '</h2><ul class="dul">' + f.map(it => '<li class="ditem' + (it.url ? "" : " pend") + (it.principal ? " dprin" : "") + '"><span class="dtag">' + (it.principal ? "Principal" : (TIPO[it.tipo] || "Archivo")) + '</span>' + docTxt(it) + docBtn(it) + '</li>').join("") + '</ul></section>'
+         return '<section class="card dcat"><h2>' + esc(cat) + '</h2><ul class="dul">' + f.map(it => '<li class="ditem' + (it.url ? "" : " pend") + (it.principal ? " dprin" : "") + '"><span class="dtag">' + (it.principal ? "Principal" : it.editable ? "PDF editable" : (TIPO[it.tipo] || "Archivo")) + '</span>' + docTxt(it) + docBtn(it) + '</li>').join("") + '</ul></section>'
       }).join("");
       $("dNada").hidden = n > 0
    };

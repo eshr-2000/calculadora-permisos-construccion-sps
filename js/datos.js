@@ -1334,6 +1334,7 @@ const RNOTE_REG = [
 // url: ruta de un archivo en la carpeta docs/ (ej. "docs/F-01.pdf") o dirección completa de un sitio.
 //      Vacío ("") = se muestra como "Próximamente".
 // fecha: vigencia o última actualización, en texto libre (ej. "Junio 2026"). Opcional.
+// editable: true = PDF con casillas para llenar en pantalla (se muestra "PDF editable").
 // principal: true = va primero en su categoría y resaltado (usar en uno solo).
 const DOCS = [
     ["Plataformas oficiales", [
@@ -1343,13 +1344,13 @@ const DOCS = [
         { t: "Pago de recibos en línea", d: "Paga tasas e impuestos municipales.", tipo: "web", url: "https://www.sanpedrosula.hn/recibos/", fecha: "" },
     ]],
     ["Formulario", [
-        { t: "Formulario único para construcción F-01", d: "Una sola solicitud para todos los trámites. Incluye la lista de requisitos y la autorización para quien haga el trámite.", tipo: "pdf", url: "docs/F-01.pdf", fecha: "Junio 2026" },
+        { t: "Formulario único para construcción F-01", d: "Una sola solicitud para todos los trámites. Incluye la lista de requisitos y la autorización para quien haga el trámite.", tipo: "pdf", url: "docs/F-01.pdf", editable: true, fecha: "Junio 2026" },
     ]],
     ["Declaraciones juradas y autorizaciones", [
-        { t: "Declaración jurada de responsabilidad de los profesionales", d: "La firma cada profesional a cargo: diseño, estructuras, instalaciones eléctricas, ejecución, supervisión o impacto vial. Se autentica ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Responsabilidad-Profesionales.pdf", fecha: "Junio 2026" },
-        { t: "Declaración jurada de la Guía Ambiental de Construcción", d: "Propietario y constructor declaran conocer y cumplir la guía ambiental.", tipo: "pdf", url: "docs/Declaracion-Jurada-Guia-Ambiental.pdf", fecha: "" },
-        { t: "Declaración jurada de promesa de venta", d: "Si el terreno se respalda con un contrato privado de promesa de venta. Firmas autenticadas ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Promesa-Venta.pdf", fecha: "" },
-        { t: "Autorización de vecinos", d: "Si la obra no respeta los retiros y queda pegada al límite del vecino. La firma el vecino y se autentica ante notario.", tipo: "pdf", url: "docs/Autorizacion-Vecinos.pdf", fecha: "" },
+        { t: "Declaración jurada de responsabilidad de los profesionales", d: "La firma cada profesional a cargo: diseño, estructuras, instalaciones eléctricas, ejecución, supervisión o impacto vial. Se autentica ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Responsabilidad-Profesionales.pdf", editable: true, fecha: "Junio 2026" },
+        { t: "Declaración jurada de la Guía Ambiental de Construcción", d: "Propietario y constructor declaran conocer y cumplir la guía ambiental.", tipo: "pdf", url: "docs/Declaracion-Jurada-Guia-Ambiental.pdf", editable: true, fecha: "" },
+        { t: "Declaración jurada de promesa de venta", d: "Si el terreno se respalda con un contrato privado de promesa de venta. Firmas autenticadas ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Promesa-Venta.pdf", editable: true, fecha: "" },
+        { t: "Autorización de vecinos", d: "Si la obra no respeta los retiros y queda pegada al límite del vecino. La firma el vecino y se autentica ante notario.", tipo: "pdf", url: "docs/Autorizacion-Vecinos.pdf", editable: true, fecha: "" },
     ]],
     ["Normativa", [
         { t: "Plan de Arbitrios 2026", d: "Tasas, cuadro 8 de costos y multas.", tipo: "pdf", url: "", fecha: "" },
