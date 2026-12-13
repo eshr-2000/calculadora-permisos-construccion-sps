@@ -104,6 +104,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ### Zonificación y uso
 - La compatibilidad (tabla de usos por zona) es un filtro: uso prohibido = obra no viable, no se calcula. Uso con restricción = se calcula con aviso. Zonas RE1/RE2 = reglamento de zonas especiales.
 - Los índices urbanísticos (COS, CUS, niveles, retiros) se muestran como referencia; todavía no se verifican.
+- Las zonas económicas se escriben con **ECO** (ZUA-ECO-COM, ZUA-ECO-IND, ZUA-ECO-LOG, ZUA-ECO-TUR, ZUE-ECO-COM, ZUE-ECO-IND, ZUE-ECO-LOG), como en el cuadro de índices. Un cálculo guardado con el nombre anterior (ECON) se corrige solo al abrir.
 
 ## Pestaña Proyecto
 - Contiene **1 Tipo de solicitud** y **2 Zonificación y uso** (antes estaban en la calculadora; conservan sus ids) y, opcionales, **3 Solicitante**, **4 Inmueble**, **5 Descripción del proyecto** y **6 Profesionales**.
