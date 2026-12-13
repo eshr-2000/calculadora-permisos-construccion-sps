@@ -103,6 +103,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ## Pestaña Documentos
 - Lista en `DOCS` (`js/datos.js`), agrupada por categoría. Cada elemento: título, descripción, tipo, `url` y fecha de vigencia.
 - `url` vacío = se muestra "Próximamente". Archivos propios van en `docs/`; sitios externos con dirección completa.
+- El elemento con `principal: true` (la solicitud de permiso en línea) se muestra destacado arriba. Hay un solo formulario para todas las solicitudes: el F-01.
 - Agregar o cambiar un archivo o enlace es un cambio menor (tercer número de versión).
 
 ## Pendientes conocidos

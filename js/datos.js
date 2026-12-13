@@ -1334,24 +1334,28 @@ const RNOTE_REG = [
 // url: ruta de un archivo en la carpeta docs/ (ej. "docs/F-01.pdf") o dirección completa de un sitio.
 //      Vacío ("") = se muestra como "Próximamente".
 // fecha: vigencia o última actualización, en texto libre (ej. "Junio 2026"). Opcional.
+// principal: true = se muestra destacado arriba de la página, fuera de su categoría (usar en uno solo).
 const DOCS = [
-    ["Formularios", [
-        { t: "Formulario F-01: solicitud de permiso de construcción", d: "Llénalo y fírmalo antes de presentar tu solicitud.", tipo: "pdf", url: "", fecha: "" },
-        { t: "Formulario de regularización", d: "Para obras ya construidas sin permiso.", tipo: "pdf", url: "", fecha: "" },
-        { t: "Formulario de renovación de permiso", d: "Para permisos aprobados que necesitan más tiempo.", tipo: "pdf", url: "", fecha: "" },
-        { t: "Carta de autorización", d: "Modelo para autorizar a otra persona a hacer el trámite.", tipo: "doc", url: "", fecha: "" },
+    ["Plataformas oficiales", [
+        { t: "Solicitud de permiso de construcción en línea", d: "Aquí se ingresan las solicitudes de permiso. Ten listos el F-01 y los requisitos en PDF.", tipo: "web", url: "https://www.sanpedrosula.hn/FormPermisoConstruccion/", fecha: "", principal: true },
+        { t: "Pre evaluación de directriz en línea", d: "Consulta la zona de tu lote y si tu obra es viable con la clave catastral.", tipo: "web", url: "https://www.sanpedrosula.hn/directrices/", fecha: "" },
+        { t: "Portal de la Municipalidad de San Pedro Sula", d: "Trámites y servicios en línea.", tipo: "web", url: "https://www.sanpedrosula.hn/", fecha: "" },
+        { t: "Pago de recibos en línea", d: "Paga tasas e impuestos municipales.", tipo: "web", url: "https://www.sanpedrosula.hn/recibos/", fecha: "" },
+    ]],
+    ["Formulario", [
+        { t: "Formulario único para construcción F-01", d: "Una sola solicitud para todos los trámites. Incluye la lista de requisitos y la autorización para quien haga el trámite.", tipo: "pdf", url: "docs/F-01.pdf", fecha: "Junio 2026" },
+    ]],
+    ["Declaraciones juradas y autorizaciones", [
+        { t: "Declaración jurada de responsabilidad de los profesionales", d: "La firma cada profesional a cargo: diseño, estructuras, instalaciones eléctricas, ejecución, supervisión o impacto vial. Se autentica ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Responsabilidad-Profesionales.pdf", fecha: "Junio 2026" },
+        { t: "Declaración jurada de la Guía Ambiental de Construcción", d: "Propietario y constructor declaran conocer y cumplir la guía ambiental.", tipo: "pdf", url: "docs/Declaracion-Jurada-Guia-Ambiental.pdf", fecha: "" },
+        { t: "Declaración jurada de promesa de venta", d: "Si el terreno se respalda con un contrato privado de promesa de venta. Firmas autenticadas ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Promesa-Venta.pdf", fecha: "" },
+        { t: "Autorización de vecinos", d: "Si la obra no respeta los retiros y queda pegada al límite del vecino. La firma el vecino y se autentica ante notario.", tipo: "pdf", url: "docs/Autorizacion-Vecinos.pdf", fecha: "" },
     ]],
     ["Normativa", [
         { t: "Plan de Arbitrios 2026", d: "Tasas, cuadro 8 de costos y multas.", tipo: "pdf", url: "", fecha: "" },
         { t: "Ordenanza de Zonificación y Urbanización", d: "Zonas, usos permitidos e índices urbanísticos.", tipo: "pdf", url: "", fecha: "" },
         { t: "Cuadro de compatibilidad de usos", d: "Qué usos se permiten en cada zona.", tipo: "pdf", url: "", fecha: "" },
         { t: "Cuadro de índices urbanísticos", d: "COS, CUS, retiros y lote mínimo por zona.", tipo: "pdf", url: "", fecha: "" },
-    ]],
-    ["Plataformas oficiales", [
-        { t: "Pre evaluación de directriz en línea", d: "Consulta la zona de tu lote y si tu obra es viable con la clave catastral.", tipo: "web", url: "https://www.sanpedrosula.hn/directrices/", fecha: "" },
-        { t: "Portal de la Municipalidad de San Pedro Sula", d: "Trámites y servicios en línea.", tipo: "web", url: "https://www.sanpedrosula.hn/", fecha: "" },
-        { t: "Pago de recibos en línea", d: "Paga tasas e impuestos municipales.", tipo: "web", url: "https://www.sanpedrosula.hn/recibos/", fecha: "" },
-        { t: "Solicitud de permiso de construcción en línea", d: "Ingreso del trámite por internet.", tipo: "web", url: "", fecha: "" },
     ]],
     ["Otros", [
         { t: "Guía de requisitos por tipo de obra", d: "Resumen para imprimir.", tipo: "pdf", url: "", fecha: "" },

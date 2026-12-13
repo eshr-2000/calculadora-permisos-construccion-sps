@@ -282,17 +282,17 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    addEventListener("hashchange", route);
    // ===== Documentos y enlaces =====
    const TIPO = { pdf: "PDF", doc: "Word", xls: "Excel", dwg: "DWG", img: "Imagen", web: "Sitio web" };
+   const docTxt = it => '<div class="dtx"><b>' + esc(it.t) + '</b>' + (it.d ? '<span>' + esc(it.d) + '</span>' : "") + (it.fecha ? '<small>Vigente: ' + esc(it.fecha) + '</small>' : "") + '</div>';
+   const docBtn = it => { const web = it.tipo === "web"; return it.url ? '<a class="dbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener"' + (web ? "" : " download") + '>' + (web ? "Abrir" : "Descargar") + '</a>' : '<span class="dbtn off">Próximamente</span>' };
    const drawDocs = () => {
-      const q = norm($("dBusca").value.trim()); let n = 0;
+      const q = norm($("dBusca").value.trim()); let n = 0, main = "";
+      const hit = (it, cat) => !q || norm(it.t + " " + it.d + " " + cat).includes(q);
       $("dList").innerHTML = DOCS.map(([cat, items]) => {
-         const f = items.filter(it => !q || norm(it.t + " " + it.d + " " + cat).includes(q)); n += f.length; if (!f.length) return "";
-         return '<section class="card dcat"><h2>' + esc(cat) + '</h2><ul class="dul">' + f.map(it => {
-            const web = it.tipo === "web", ok = !!it.url;
-            const btn = ok ? '<a class="dbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener"' + (web ? "" : " download") + '>' + (web ? "Abrir" : "Descargar") + '</a>' : '<span class="dbtn off">Próximamente</span>';
-            return '<li class="ditem' + (ok ? "" : " pend") + '"><span class="dtag">' + (TIPO[it.tipo] || "Archivo") + '</span><div class="dtx"><b>' + esc(it.t) + '</b>' + (it.d ? '<span>' + esc(it.d) + '</span>' : "") + (it.fecha ? '<small>Vigente: ' + esc(it.fecha) + '</small>' : "") + '</div>' + btn + '</li>'
-         }).join("") + '</ul></section>'
+         items.forEach(it => { if (it.principal && hit(it, cat)) { n++; main = '<div class="dmain"><span class="dmk">Trámite en línea</span>' + docTxt(it) + docBtn(it) + '</div>' } });
+         const f = items.filter(it => !it.principal && hit(it, cat)); n += f.length; if (!f.length) return "";
+         return '<section class="card dcat"><h2>' + esc(cat) + '</h2><ul class="dul">' + f.map(it => '<li class="ditem' + (it.url ? "" : " pend") + '"><span class="dtag">' + (TIPO[it.tipo] || "Archivo") + '</span>' + docTxt(it) + docBtn(it) + '</li>').join("") + '</ul></section>'
       }).join("");
-      $("dNada").hidden = n > 0
+      $("dMain").innerHTML = main; $("dNada").hidden = n > 0
    };
    $("dBusca").addEventListener("input", drawDocs); drawDocs();
 
