@@ -1353,10 +1353,10 @@ const DOCS = [
         { t: "Autorización de vecinos", d: "Si la obra no respeta los retiros y queda pegada al límite del vecino. La firma el vecino y se autentica ante notario.", tipo: "pdf", url: "docs/Autorizacion-Vecinos.pdf", editable: true, fecha: "" },
     ]],
     ["Normativa", [
-        { t: "Plan de Arbitrios 2026", d: "Tasas, cuadro 8 de costos y multas.", tipo: "pdf", url: "", fecha: "" },
-        { t: "Ordenanza de Zonificación y Urbanización", d: "Zonas, usos permitidos e índices urbanísticos.", tipo: "pdf", url: "", fecha: "" },
-        { t: "Cuadro de compatibilidad de usos", d: "Qué usos se permiten en cada zona.", tipo: "pdf", url: "", fecha: "" },
-        { t: "Cuadro de índices urbanísticos", d: "COS, CUS, retiros y lote mínimo por zona.", tipo: "pdf", url: "", fecha: "" },
+        { t: "Plan de Arbitrios 2026", d: "Tasas, cuadro 8 de costos y multas. Archivo grande (22 MB).", tipo: "pdf", url: "docs/Plan-de-Arbitrios-2026.pdf", fecha: "Año 2026" },
+        { t: "Ordenanza de Zonificación y Urbanización", d: "Zonas, usos permitidos e índices urbanísticos, con sus reglamentos y mapas. Archivo muy grande (67 MB): mejor descargarlo con wifi.", tipo: "pdf", url: "docs/Ordenanza-de-Zonificacion.pdf", fecha: "La Gaceta, 28 de diciembre de 2019" },
+        { t: "Cuadro de compatibilidad de usos", d: "Qué usos se permiten en cada zona y sus restricciones.", tipo: "pdf", url: "docs/Cuadro-Compatibilidad-Usos.pdf", fecha: "" },
+        { t: "Cuadro de índices urbanísticos", d: "COS, CUS, retiros, niveles y lote mínimo por zona.", tipo: "pdf", url: "docs/Cuadro-Indices-Urbanisticos.pdf", fecha: "" },
     ]],
     ["Otros", [
         { t: "Guía de requisitos por tipo de obra", d: "Resumen para imprimir.", tipo: "pdf", url: "", fecha: "" },

@@ -1,6 +1,6 @@
 // Calculadora de Permisos de Construcción · funcionamiento sin conexión
 // Al publicar una versión nueva, cambia el número de CACHE para que los teléfonos la descarguen.
-const CACHE = "permisos-sps-v1.10.1";
+const CACHE = "permisos-sps-v1.10.2";
 const FILES = ["./", "index.html", "css/estilos.css", "js/datos.js", "js/app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-48.png"];
 
 self.addEventListener("install", e => {

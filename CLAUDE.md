@@ -120,6 +120,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Los PDF de `docs/` (F-01, declaraciones juradas y autorización de vecinos) tienen casillas para llenar en pantalla (`editable: true`). Si la municipalidad cambia un formulario, hay que volver a ubicar las casillas sobre el PDF nuevo.
 - La declaración jurada de promesa de venta es un rediseño propio (mismo texto legal), con espacios para los comparecientes, los datos del contrato (vendedor, comprador, inmueble, clave catastral, matrícula), fecha y nombre e identidad bajo cada firma (se llenan solos desde los datos de cada compareciente).
 - Los PDF editables tienen botón **Llenar**: se abren dentro de la app con el visor de pdf.js (`pdf_viewer.mjs`, mismo CDN y versión) con los formularios activos. El botón **Imprimir** dibuja cada página como imagen con lo escrito (no queda editable) y abre la ventana de impresión, donde también se puede guardar como PDF. El documento vacío se baja con el botón de ícono de descarga (flecha) de la lista; todos los archivos usan ese ícono y los sitios web el botón Abrir. Todo ocurre en el dispositivo.
+- Normativa: Plan de Arbitrios 2026 y Ordenanza de Zonificación (copias comprimidas: imágenes reducidas, mismo contenido; la Ordenanza pesa 67 MB por sus mapas vectoriales), cuadro de compatibilidad y cuadro de índices.
 - Agregar o cambiar un archivo o enlace es un cambio menor (tercer número de versión).
 
 ## Pendientes conocidos
