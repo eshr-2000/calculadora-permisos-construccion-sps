@@ -32,6 +32,7 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
 - Commits pequeños, con mensaje que diga qué cambió y por qué.
 - **Publicar:** después de probar, haz commit y súbelo a GitHub (`main`) sin preguntar; GitHub Pages publica solo (https://eshr-2000.github.io/calculadora-permisos-construccion-sps/). El dueño lo pidió así. Todas las rutas deben ser relativas (el sitio vive en una subcarpeta).
 - **Visor de planos:** las mediciones se conservan al abrir otro archivo. Las de archivos anteriores quedan con su valor fijo (su escala ya no cambia), muestran el nombre del archivo y no se dibujan sobre el plano abierto; se pueden sumar y enviar a líneas de obra. Botón "Quitar todas" con doble toque.
+- **Copiar desglose:** ícono discreto de dos páginas a la derecha de "Total estimado a pagar"; al copiar cambia a una marca de visto por unos segundos. No hay botón de texto.
 - **Pestañas:** Proyecto, Calculadora, Visor de planos, Documentos. En teléfono (≤ 600 px), Documentos va dentro del menú "Más" de la cinta; en computadora se ven todas. Sin dirección (#) la app abre en Proyecto.
 
 ## Ejemplo de referencia (debe dar siempre lo mismo)

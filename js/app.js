@@ -266,9 +266,13 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("tipo").value = "nueva"; $("regTipo").value = "nueva"; $("cat").value = ""; $("hab").value = ""; $("act").value = ""; zonaV = "";
       ["decl", "antArea", "permAnt"].forEach(id => $(id).value = ""); $("nvis").value = "1"; $("tarde").checked = false; rOver = null;
       lines = [{ c: "", q: 0 }]; mlines = []; rChk = {}; try { localStorage.removeItem("estPermisoReq") } catch (e) { }
-      $("copied").textContent = ""; tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); proyReset(); window.scrollTo({ top: 0, behavior: "smooth" })
+      tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); proyReset(); window.scrollTo({ top: 0, behavior: "smooth" })
    });
-   $("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(window._txt || ""); $("copied").textContent = "Copiado." } catch (e) { $("copied").textContent = "No se pudo copiar." } });
+   $("copy").addEventListener("click", async () => {
+      const b = $("copy"); let ok = true; try { await navigator.clipboard.writeText(window._txt || "") } catch (e) { ok = false }
+      b.classList.toggle("ok", ok); b.title = ok ? "Desglose copiado" : "No se pudo copiar"; b.setAttribute("aria-label", b.title);
+      clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.title = "Copiar desglose"; b.setAttribute("aria-label", b.title) }, 1800)
+   });
    let sv = null; try { sv = JSON.parse(localStorage.getItem("estPermisoSPS2")) } catch (e) { }
    if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: +l.q || 0, t: +l.t || 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
    else lines = [{ c: "", q: 0 }];
