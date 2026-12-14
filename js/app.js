@@ -306,19 +306,25 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       y += P - 15;
       const o = document.createElement("canvas"); o.width = W * S; o.height = Math.ceil(y * S); o.getContext("2d").drawImage(c, 0, 0); return o
    }
+   // Compartir recibo como imagen: abre la lista de apps del dispositivo; si no se puede, copia o descarga
    $("copy").addEventListener("click", async () => {
-      const b = $("copy"); let msg = "Imagen del recibo copiada", ok = true;
+      const b = $("copy"), base = "Compartir recibo"; let msg = "Recibo compartido", ok = true;
       try {
-         const cv = recImg(), blob = () => new Promise(r => cv.toBlob(r, "image/png"));
-         try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]) }
-         catch (e) {
-            const f = new File([await blob()], "Estimacion-permiso.png", { type: "image/png" });
-            if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Estimación del permiso" }); msg = "Imagen lista para compartir" } catch (e2) { if (e2.name === "AbortError") return; throw e2 } }
-            else { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg = "Imagen del recibo descargada" }
+         const u = recImg().toDataURL("image/png"), bin = atob(u.split(",")[1]), arr = new Uint8Array(bin.length);
+         for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+         const blob = new Blob([arr], { type: "image/png" }), f = new File([blob], "Estimacion-permiso.png", { type: "image/png" });
+         let hecho = false;
+         if (navigator.canShare && navigator.canShare({ files: [f] })) {
+            try { await navigator.share({ files: [f], title: "Estimación del permiso" }); hecho = true }
+            catch (e) { if (e.name === "AbortError") return }
          }
-      } catch (e) { console.error(e); ok = false; msg = "No se pudo copiar" }
+         if (!hecho && navigator.clipboard && window.ClipboardItem) {
+            try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); hecho = true; msg = "Imagen del recibo copiada" } catch (e) { }
+         }
+         if (!hecho) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg = "Imagen del recibo descargada" }
+      } catch (e) { console.error(e); ok = false; msg = "No se pudo compartir" }
       b.classList.toggle("ok", ok); b.title = msg; b.setAttribute("aria-label", msg);
-      clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.title = "Copiar recibo como imagen"; b.setAttribute("aria-label", b.title) }, 2000)
+      clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.title = base; b.setAttribute("aria-label", base) }, 2000)
    });
    let sv = null; try { sv = JSON.parse(localStorage.getItem("estPermisoSPS2")) } catch (e) { }
    if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: +l.q || 0, t: +l.t || 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
