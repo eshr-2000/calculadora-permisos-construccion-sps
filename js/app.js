@@ -268,10 +268,57 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       lines = [{ c: "", q: 0 }]; mlines = []; rChk = {}; try { localStorage.removeItem("estPermisoReq") } catch (e) { }
       tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); proyReset(); window.scrollTo({ top: 0, behavior: "smooth" })
    });
+   // ===== Copiar el recibo como imagen =====
+   function recImg() {
+      const S = 2, W = 560, P = 28, c = document.createElement("canvas"), x = c.getContext("2d"); c.width = W * S; c.height = 3000 * S; x.scale(S, S);
+      const FF = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif", RED = "#c8371e", INK = "#141414", MUTE = "#6b665f", LINE = "#dcd7cf";
+      const font = (w, z) => x.font = `${w} ${z}px ${FF}`;
+      const wrap = (t, mw) => { const ws = String(t).split(/\s+/), out = []; let l = ""; ws.forEach(w => { const tt = l ? l + " " + w : w; if (x.measureText(tt).width > mw && l) { out.push(l); l = w } else l = tt }); if (l) out.push(l); return out };
+      x.fillStyle = "#fff"; x.fillRect(0, 0, W, 3000);
+      // Encabezado
+      x.fillStyle = RED; x.fillRect(0, 0, W, 86); x.fillStyle = "#fff"; font(700, 13); x.fillText("TRAMITA", P, 28);
+      font(700, 21); x.fillText("Estimación del permiso de construcción", P, 54); font(400, 13); x.fillText("San Pedro Sula · Plan de Arbitrios 2026", P, 74);
+      let y = 114; x.fillStyle = INK; font(700, 15);
+      wrap($("stat").textContent || "", W - 2 * P).forEach(l => { x.fillText(l, P, y); y += 20 });
+      const sumT = ($("pSumT") ? $("pSumT").textContent : "").split(" · ").slice(1).join(" · "); x.fillStyle = MUTE; font(400, 13);
+      if (sumT) wrap(sumT, W - 2 * P).forEach(l => { x.fillText(l, P, y); y += 18 });
+      x.fillText(new Date().toLocaleDateString("es-HN", { day: "numeric", month: "long", year: "numeric" }), P, y); y += 14;
+      // Filas del desglose (se leen del recibo en pantalla)
+      const rows = [...$("recBody").querySelectorAll("tr")];
+      if (!rows.length) { y += 16; x.fillStyle = INK; font(400, 14); const cl = $("recBody").cloneNode(true); cl.querySelectorAll("button, .ib, svg").forEach(e => e.remove()); cl.querySelectorAll("p, br, div").forEach(e => e.before(" ")); wrap(cl.textContent.replace(/\s+/g, " ").trim(), W - 2 * P).forEach(l => { x.fillText(l, P, y); y += 20 }) }
+      rows.forEach(r => {
+         const td = r.querySelectorAll("td");
+         if (r.classList.contains("t")) return;
+         if (r.classList.contains("sec")) { y += 26; font(700, 11); x.fillStyle = MUTE; x.fillText(td[0].textContent.toUpperCase(), P, y); y += 8; x.fillStyle = LINE; x.fillRect(P, y, W - 2 * P, 1); y += 4; return }
+         if (td.length < 2) { y += 18; font(400, 12); x.fillStyle = MUTE; wrap(td[0].innerText, W - 2 * P).forEach(l => { x.fillText(l, P, y); y += 16 }); return }
+         const sm = td[0].querySelector("small"), main = (sm ? td[0].innerText.replace(sm.innerText, "") : td[0].innerText).trim(), amt = td[1].textContent.trim();
+         font(700, 14); const aw = x.measureText(amt).width; y += 22; x.fillStyle = INK; x.textAlign = "right"; x.fillText(amt, W - P, y); x.textAlign = "left";
+         font(400, 14); wrap(main, W - 2 * P - aw - 16).forEach((l, i) => { if (i) y += 19; x.fillText(l, P, y) });
+         if (sm) { font(400, 12); x.fillStyle = MUTE; wrap(sm.innerText, W - 2 * P - aw - 16).forEach(l => { y += 16; x.fillText(l, P, y) }) }
+         y += 6
+      });
+      // Total
+      y += 18; x.fillStyle = INK; x.fillRect(P, y, W - 2 * P, 74); x.fillStyle = "#fff"; font(400, 13); x.fillText($("recLbl").textContent, P + 18, y + 26);
+      font(700, 28); x.fillText($("total").textContent, P + 18, y + 60); y += 74;
+      // Pie
+      y += 26; x.fillStyle = MUTE; font(400, 11);
+      wrap("Resultado referencial, no sustituye la orden de pago oficial. Calculado con la Calculadora de Permisos de Construcción de Tramita.", W - 2 * P).forEach(l => { x.fillText(l, P, y); y += 15 });
+      y += P - 15;
+      const o = document.createElement("canvas"); o.width = W * S; o.height = Math.ceil(y * S); o.getContext("2d").drawImage(c, 0, 0); return o
+   }
    $("copy").addEventListener("click", async () => {
-      const b = $("copy"); let ok = true; try { await navigator.clipboard.writeText(window._txt || "") } catch (e) { ok = false }
-      b.classList.toggle("ok", ok); b.title = ok ? "Desglose copiado" : "No se pudo copiar"; b.setAttribute("aria-label", b.title);
-      clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.title = "Copiar desglose"; b.setAttribute("aria-label", b.title) }, 1800)
+      const b = $("copy"); let msg = "Imagen del recibo copiada", ok = true;
+      try {
+         const cv = recImg(), blob = () => new Promise(r => cv.toBlob(r, "image/png"));
+         try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]) }
+         catch (e) {
+            const f = new File([await blob()], "Estimacion-permiso.png", { type: "image/png" });
+            if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: "Estimación del permiso" }); msg = "Imagen lista para compartir" } catch (e2) { if (e2.name === "AbortError") return; throw e2 } }
+            else { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); msg = "Imagen del recibo descargada" }
+         }
+      } catch (e) { console.error(e); ok = false; msg = "No se pudo copiar" }
+      b.classList.toggle("ok", ok); b.title = msg; b.setAttribute("aria-label", msg);
+      clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.title = "Copiar recibo como imagen"; b.setAttribute("aria-label", b.title) }, 2000)
    });
    let sv = null; try { sv = JSON.parse(localStorage.getItem("estPermisoSPS2")) } catch (e) { }
    if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: +l.q || 0, t: +l.t || 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
