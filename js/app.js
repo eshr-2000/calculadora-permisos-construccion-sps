@@ -612,7 +612,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       // polilínea bajo el cursor
       if (CV.tool === "pick" && CV.pickHov) { ctx.beginPath(); CV.pickHov.pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }); ctx.closePath(); ctx.fillStyle = "rgb(200 55 30/.25)"; ctx.fill(); ctx.strokeStyle = "#ff7a5c"; ctx.lineWidth = 2; ctx.stroke() }
       // mediciones
-      const pg = CV.mode === "pdf" ? CV.page : 0; CV.meas.forEach((m, i) => { if ((m.page || 0) === pg) drawMeas(m, i === CV.sel) });
+      const pg = CV.mode === "pdf" ? CV.page : 0; CV.meas.forEach((m, i) => { if ((m.fid || 0) === CV.fid && (m.page || 0) === pg) drawMeas(m, i === CV.sel) });
       // en curso
       if (CV.cur.length) {
          const pts = [...CV.cur, ...(CV.hov ? [CV.hov] : [])]; ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) });
@@ -628,8 +628,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       if (m.k === "area") { ctx.closePath(); ctx.fillStyle = sel ? "rgb(200 55 30/.38)" : "rgb(200 55 30/.22)"; ctx.fill() } ctx.strokeStyle = sel ? "#ff7a5c" : "#e4573a"; ctx.lineWidth = sel ? 3 : 2; ctx.stroke();
       let cx = 0, cy = 0; m.pts.forEach(p => { const s = W2S(p); cx += s[0]; cy += s[1] }); cx /= m.pts.length; cy /= m.pts.length; label(`${m.name}: ${valTxt(m)}`, cx, cy)
    }
-   const mArea = m => { const F = fOf(m); if (m.ea != null) return m.ea * F * F; let a = 0; for (let i = 0; i < m.pts.length; i++) { const p = m.pts[i], n = m.pts[(i + 1) % m.pts.length]; a += p[0] * n[1] - n[0] * p[1] } return Math.abs(a) / 2 * F * F };
-   const mLen = (m, cl) => { let d = 0; const n = m.pts.length; for (let i = 0; i < (cl ? n : n - 1); i++) { const p = m.pts[i], q = m.pts[(i + 1) % n]; d += Math.hypot(q[0] - p[0], q[1] - p[1]) } return d * fOf(m) };
+   const mArea = m => { if (m.fz) return m.fzA; const F = fOf(m); if (m.ea != null) return m.ea * F * F; let a = 0; for (let i = 0; i < m.pts.length; i++) { const p = m.pts[i], n = m.pts[(i + 1) % m.pts.length]; a += p[0] * n[1] - n[0] * p[1] } return Math.abs(a) / 2 * F * F };
+   const mLen = (m, cl) => { if (m.fz) return cl ? m.fzP : m.fzL; let d = 0; const n = m.pts.length; for (let i = 0; i < (cl ? n : n - 1); i++) { const p = m.pts[i], q = m.pts[(i + 1) % n]; d += Math.hypot(q[0] - p[0], q[1] - p[1]) } return d * fOf(m) };
    const valTxt = m => m.k === "area" ? `${fmt(mArea(m))} m²` : `${fmt(mLen(m, false))} m`;
 
    // --- Imán ---
@@ -656,8 +656,10 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("vHint").hidden = !HINT[t] || !CV.loaded; $("vHint").textContent = HINT[t]; $("vAct").hidden = true; $("vCal").hidden = true; vDraw()
    }
    document.querySelectorAll(".vbar [data-tool]").forEach(b => b.addEventListener("click", () => { if (!b.disabled) setTool(b.dataset.tool) }));
-   let mid = 0;
-   function addMeas(k, pts, ea) { const n = CV.meas.filter(m => m.k === k).length + 1; CV.meas.push({ id: ++mid, k, pts, ea, page: CV.mode === "pdf" ? CV.page : 0, sum: false, name: k === "area" ? `Área ${n}` : `Distancia ${n}` }); CV.sel = CV.meas.length - 1; vList(); vDraw() }
+   let mid = 0, fileNo = 0; CV.fid = 0;
+   // Al cambiar de archivo, las mediciones del anterior se conservan con su valor fijo (su escala ya no se puede cambiar)
+   function freezeMeas() { CV.meas.forEach(m => { if (!m.fz && (m.fid || 0) === CV.fid) { m.fzA = m.k === "area" ? mArea(m) : 0; m.fzP = mLen(m, true); m.fzL = mLen(m, false); m.fname = m.fname || CV.fname || "Plano"; m.fz = true } }); CV.sel = -1 }
+   function addMeas(k, pts, ea) { const n = CV.meas.filter(m => m.k === k).length + 1; CV.meas.push({ id: ++mid, fid: CV.fid, fname: CV.fname, k, pts, ea, page: CV.mode === "pdf" ? CV.page : 0, sum: false, name: k === "area" ? `Área ${n}` : `Distancia ${n}` }); CV.sel = CV.meas.length - 1; vList(); vDraw() }
    function finishArea() { if (CV.cur.length >= 3) addMeas("area", CV.cur.slice()); CV.cur = []; $("vAct").hidden = true; vDraw() }
    function vClick(sx, sy) {
       if (!CV.loaded) return; const t = CV.tool;
@@ -733,17 +735,20 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("vSum").innerHTML = `<div class="s">Suma de ${sel.length} área${sel.length > 1 ? "s" : ""}</div><div class="v">${fmt(t)} m²</div><div class="b"><button type="button" data-sumsend="1">Enviar suma a líneas de obra</button><button type="button" class="x" data-sumclr="1">Quitar selección</button></div>`
    }
    function vList() {
-      const pg = n => CV.mode === "pdf" && n ? ` · pág. ${n}` : "";
-      $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}" data-i="${i}"><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
-<div class="s">${m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m.page)}</div>${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}<div class="b">${m.k === "area" ? `<button type="button" data-send="${i}">Enviar a líneas de obra</button>` : ""}<button type="button" class="x" data-del="${i}">Quitar</button></div></div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
+      const multi = new Set(CV.meas.map(m => m.fid || 0)).size > 1;
+      const pg = m => (multi || m.fz ? ` · ${esc(m.fname || "Plano")}` : "") + (m.page ? ` · pág. ${m.page}` : "");
+      $("vClrAll").hidden = !CV.meas.length;
+      $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}${m.fz ? " otro" : ""}" data-i="${i}"><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
+<div class="s">${m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m)}</div>${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}<div class="b">${m.k === "area" ? `<button type="button" data-send="${i}">Enviar a líneas de obra</button>` : ""}<button type="button" class="x" data-del="${i}">Quitar</button></div></div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
    }
+   $("vClrAll").addEventListener("click", () => { const b = $("vClrAll"); if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "¿Quitar todas?"; setTimeout(() => { b.dataset.ok = ""; b.textContent = "Quitar todas" }, 3000); return } b.dataset.ok = ""; b.textContent = "Quitar todas"; CV.meas = []; CV.sel = -1; vList(); vDraw() });
    $("vList").addEventListener("input", e => { const i = e.target.dataset.n; if (i != null) { CV.meas[+i].name = e.target.value; vDraw() } });
    $("vList").addEventListener("change", e => { const i = e.target.dataset.sum; if (i != null) { CV.meas[+i].sum = e.target.checked; vSum() } });
    $("vList").addEventListener("click", e => {
       const d = e.target.dataset.del, s = e.target.dataset.send, box = e.target.closest(".mi");
       if (d != null) { CV.meas.splice(+d, 1); CV.sel = -1; vList(); vDraw(); return }
       if (s != null) { sendArea(mArea(CV.meas[+s])); return }
-      if (box && e.target.tagName !== "INPUT" && !e.target.closest(".ck")) { const m = CV.meas[+box.dataset.i]; CV.sel = +box.dataset.i; if (CV.mode === "pdf" && m.page && m.page !== CV.page) goPage(m.page); vList(); vDraw() }
+      if (box && e.target.tagName !== "INPUT" && !e.target.closest(".ck")) { const m = CV.meas[+box.dataset.i]; CV.sel = +box.dataset.i; if (!m.fz && CV.mode === "pdf" && m.page && m.page !== CV.page) goPage(m.page); vList(); vDraw() }
    });
    $("vSum").addEventListener("click", e => { if (e.target.dataset.sumsend) { sendArea(CV.meas.filter(m => m.k === "area" && m.sum).reduce((a, m) => a + mArea(m), 0)) } else if (e.target.dataset.sumclr) { CV.meas.forEach(m => m.sum = false); vList() } });
 
@@ -775,7 +780,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          let M; const buf = await file.arrayBuffer();
          if (ext === "pdf") {
             let P; try { P = await loadPdfjs() } catch (err) { const e2 = new Error("No se pudo cargar el lector de PDF. Revisa tu conexión e inténtalo de nuevo."); e2.det = err.message; throw e2 }
-            const doc = await P.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, isEvalSupported: false }).promise; CV.pdf = doc; CV.pages = doc.numPages; CV.ps = {}; CV.calP = {}; CV.meas = []; CV.sel = -1; CV.cur = []; CV.L = new Map(); CV.texts = []; CV.closed = []; CV.grid = new Map(); CV.fname = file.name;
+            const doc = await P.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, isEvalSupported: false }).promise; freezeMeas(); CV.fid = ++fileNo; CV.pdf = doc; CV.pages = doc.numPages; CV.ps = {}; CV.calP = {}; CV.sel = -1; CV.cur = []; CV.L = new Map(); CV.texts = []; CV.closed = []; CV.grid = new Map(); CV.fname = file.name;
             await renderPage(1); CV.loaded = true; setMode("pdf"); $("vEmpty").hidden = true; vResize(); vFit(); setTool("pan"); vList(); infoTxt(); return
          }
          if (ext === "dxf") { let txt = new TextDecoder("utf-8").decode(buf); if (txt.includes("\uFFFD")) txt = new TextDecoder("windows-1252").decode(buf); M = parseDXF(txt) }
@@ -787,7 +792,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
             try { L.lib.dwg_free(ptr0) } catch (x) { } M = fromLibre(db); if (!M.ents.length) { const e2 = new Error("El DWG se abrió pero no se encontraron elementos en el espacio modelo."); e2.det = `v${L.V}: entidades ${(db.entities || []).length}, claves ${Object.keys(db).join(",")}`; throw e2 }
          }
          else throw new Error("Formato no admitido. Usa un archivo .dwg, .dxf o .pdf.");
-         CV.pdf = null; CV.bmp = null; CV.pages = 0; build(M); CV.meas = []; CV.sel = -1; CV.cur = []; CV.calF = null; CV.fname = file.name; setMode("cad");
+         freezeMeas(); CV.fid = ++fileNo; CV.pdf = null; CV.bmp = null; CV.pages = 0; build(M); CV.sel = -1; CV.cur = []; CV.calF = null; CV.fname = file.name; setMode("cad");
          const u = UNITS[M.ins]; CV.uAuto = u || null; if (u) { $("vUnits").value = String(u); CV.f = u } else { $("vUnits").value = "1"; CV.f = 1 } uCb.refresh();
          $("vEmpty").hidden = true; vResize(); vFit(); setTool("pan"); vList();
          infoTxt()

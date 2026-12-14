@@ -2417,3 +2417,41 @@ body.noScroll {
 .tabs .tmlist a[aria-current=page] {
     color: var(--brick)
 }
+
+/* Mediciones de varios archivos */
+.vsh {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.vsh h3 {
+    margin: 0
+}
+
+#vClrAll {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mute);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 4px 9px;
+    cursor: pointer
+}
+
+#vClrAll[data-ok="1"] {
+    color: var(--brick);
+    border-color: var(--brick)
+}
+
+.vkeep {
+    margin: 4px 0 10px;
+    font-size: 12px
+}
+
+.mi.otro {
+    opacity: .8
+}
