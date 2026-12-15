@@ -248,11 +248,16 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    });
    function save() { try { localStorage.setItem("estPermisoSPS2", JSON.stringify({ lines, tipo: $("tipo").value, regTipo: $("regTipo").value, mlines, zona: zonaV, cat: $("cat").value, hab: $("hab").value, act: $("act").value, decl: $("decl").value, nvis: $("nvis").value, permAnt: $("permAnt").value, tarde: $("tarde").checked })) } catch (e) { } }
    function idxDraw(z, code) {
-      const r = IDX.filter(x => x[0] === z && (x[1] === code || x[1].includes(code) || x[1] === "No aplica"));
+      let r = IDX.filter(x => x[0] === z && (x[1] === code || x[1].includes(code) || x[1] === "No aplica")), nota = "";
+      // Usos no residenciales en zonas económicas: se usan los índices de la zona
+      if (!r.length && code[0] !== "H" && /-ECO-/.test(z)) { r = IDX.filter(x => x[0] === z).map(x => [x[0], code, ...x.slice(2, 12), ""]) }
+      // Nota 4 del cuadro: comercio C1-C2 y servicios S1-S2 fuera de su zona usan los índices de ECO-COM
+      if (!r.length && ["C1", "C2", "S1", "S2"].includes(code) && !/^(ZE|GASO)/.test(z)) { const ref = (z.startsWith("ZUE") ? "ZUE" : "ZUA") + "-ECO-COM"; r = IDX.filter(x => x[0] === ref).map(x => [x[0], code, ...x.slice(2, 12), ""]); if (r.length) nota = `Comercio o servicio fuera de su zona: según la nota 4 del cuadro de índices, se usan los índices de ${ref}.` }
       const lab = ["Frente mínimo", "Lote mínimo", "Retiros frontal / lateral / posterior", "COS (ocupación)", "Niveles (desarrollo óptimo)", "CUS", "Superficie máxima de construcción", "CUS desarrollo vertical máximo"];
       const lab2 = ["Frente mínimo", "Lote mínimo", "Retiros F / L / P", "COS (ocupación)", "Niveles", "CUS", "Construcción máx.", "CUS vertical máx."];
       $("idxSum").textContent = r.length ? `COS ${r[0][7]}% · CUS ${r[0][9]} · ${r[0][8]} niveles · lote mín. ${r[0][3].toLocaleString("en-US")} m²` : "Sin índices para esta zona y uso";
-      $("idxBody").innerHTML = r.length ? r.map(x => `${r.length > 1 || x[12] ? `<p style="margin:4px 0 6px;font-size:14px"><b>${esc(x[1])}</b>${x[12] ? ` <small style="color:var(--mute)">(${esc(x[12])})</small>` : ""}</p>` : ""}<div class="ixg">${[x[2] + " m", x[3].toLocaleString("en-US") + " m²", `${x[4]} / ${x[5]} / ${x[6]} m`, x[7] + "%", x[8], x[9], x[10].toLocaleString("en-US") + " m²", x[11] ?? "No aplica"].map((v, i) => `<div><span>${lab2[i]}</span><b>${v}</b></div>`).join("")}</div>`).join("") : '<p class="hint" style="margin:0">El cuadro no define índices para esta zona y uso (zona especial, R6, equipamiento o uso fuera de su zona).</p>'
+      $("idxBody").innerHTML = r.length ? r.map(x => `${r.length > 1 || x[12] ? `<p style="margin:4px 0 6px;font-size:14px"><b>${esc(x[1])}</b>${x[12] ? ` <small style="color:var(--mute)">(${esc(x[12])})</small>` : ""}</p>` : ""}<div class="ixg">${[x[2] + " m", x[3].toLocaleString("en-US") + " m²", `${x[4]} / ${x[5]} / ${x[6]} m`, x[7] + "%", x[8], x[9], x[10].toLocaleString("en-US") + " m²", x[11] ?? "No aplica"].map((v, i) => `<div><span>${lab2[i]}</span><b>${v}</b></div>`).join("")}</div>`).join("") : '<p class="hint" style="margin:0">El cuadro no define índices para esta zona y uso (zona especial, R6, equipamiento o uso fuera de su zona). Los casos no previstos los resuelve la Comisión Técnica de Urbanismo y Obra Pública (nota 5).</p>';
+      if (nota) $("idxBody").insertAdjacentHTML("afterbegin", `<p class="hint" style="margin:0 0 8px">${esc(nota)}</p>`)
    }
    ["tipo", "cat", "hab", "act", "regTipo"].forEach(id => $(id).addEventListener("input", drawLines));
    ["nvis", "antArea"].forEach(id => $(id).addEventListener("input", calc));
