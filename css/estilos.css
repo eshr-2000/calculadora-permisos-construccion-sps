@@ -2518,3 +2518,31 @@ body.noScroll {
 .lvolver:hover { color: var(--ink) }
 /* Mientras carga, no mostrar el mensaje de "Carga un plano" debajo */
 .vempty:has(~ .vload:not([hidden])) { visibility: hidden }
+
+/* Referencias a objetos (OSNAP) y Orto */
+.osn { position: relative; display: inline-flex }
+.vb.vi { padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; min-width: 44px }
+.osn .vb.vi { border-top-right-radius: 0; border-bottom-right-radius: 0 }
+.osn .vb.vcar { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; padding: 0 8px; min-width: 0; display: inline-flex; align-items: center }
+.osnp { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 250px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0/.18); padding: 8px 12px 10px }
+.osnh { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 4px; font-size: 14px }
+.osnh button { border: 0; background: none; color: var(--brick); font: inherit; font-weight: 700; cursor: pointer; padding: 4px }
+.osnp label { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; cursor: pointer; border-bottom: 1px solid var(--line) }
+.osnp label input { margin-left: auto; width: 18px; height: 18px; accent-color: var(--brick) }
+.osnp .oi { display: inline-flex; background: #141414; border-radius: 4px; padding: 2px }
+.osnf { display: flex; gap: 8px; margin-top: 10px }
+.osnf button { flex: 1; padding: 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: inherit }
+.osnd { display: none }
+@media(max-width:600px) {
+    .osnp { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; border-radius: 18px 18px 0 0; padding: 12px 18px max(18px, env(safe-area-inset-bottom)); z-index: 60 }
+    .osnp::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px }
+    .osnh { font-size: 17px }
+    .osnp label { padding: 12px 2px; font-size: 16px }
+    .osnp label input { width: 22px; height: 22px }
+    .osnd:not([hidden]) { display: block; position: fixed; inset: 0; background: rgb(0 0 0/.35); z-index: 55 }
+}
+/* Quitar medición: X en la esquina */
+.mi { position: relative }
+.mi input { padding-right: 30px }
+.mi .mx { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; background: none; color: var(--mute); font-size: 20px; line-height: 1; border-radius: 6px; cursor: pointer }
+.mi .mx:hover, .mi .mx:focus-visible { background: var(--line); color: var(--ink) }
