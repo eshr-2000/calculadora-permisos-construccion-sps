@@ -11,6 +11,7 @@ App web (PWA) que estima el valor de un permiso de construcción en **San Pedro 
 | `js/datos.js` | Tablas sin lógica: compatibilidad de usos (`COLS`, `CMP`), índices urbanísticos (`IDX`), actividades (`ACT`), zonas (`ZD`, `ZG`), cuadro 8 (`C8`), reducciones (`FAC`), multas (`MU`), requisitos (`REQ`, `REQ_REG`) y la lista de la pestaña Documentos (`DOCS`). Se carga antes de `app.js`. |
 | `js/app.js` | Lógica: cálculo, requisitos, guardado y visor de planos. Todo dentro de un bloque `{ }` para no crear variables globales. |
 | `docs/` | Archivos que se descargan desde la pestaña Documentos. No se guardan para uso sin conexión. Ver `docs/LEEME.md`. |
+| `terminos.html` | Términos de uso y privacidad (enlazado desde el pie). Usa `css/estilos.css`. |
 | `sw.js` | Service worker para uso sin conexión. |
 | `manifest.webmanifest`, `icons/` | Instalación como app en teléfonos. |
 | `netlify.toml` | Publicación anterior en Netlify (pausada por falta de créditos). |
@@ -33,6 +34,8 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
 - **Publicar:** después de probar, haz commit y súbelo a GitHub (`main`) sin preguntar; GitHub Pages publica solo (https://eshr-2000.github.io/calculadora-permisos-construccion-sps/). El dueño lo pidió así. Todas las rutas deben ser relativas (el sitio vive en una subcarpeta).
 - **Visor de planos:** las mediciones se conservan al abrir otro archivo. Las de archivos anteriores quedan con su valor fijo (su escala ya no cambia), muestran el nombre del archivo y no se dibujan sobre el plano abierto; se pueden sumar y enviar a líneas de obra. Botón "Quitar todas" con doble toque.
 - **Compartir recibo:** ícono discreto de compartir (tres puntos unidos) a la derecha de "Total estimado a pagar". Genera una **imagen** del recibo (dibujada en un canvas: encabezado Tramita, tipo, zona y uso, fecha, filas del desglose leídas de `#recBody`, total y aviso) y abre la lista de apps del dispositivo para elegir a dónde enviarla. Si el navegador no permite compartir archivos, copia la imagen; si tampoco, descarga el PNG. Al terminar muestra una marca de visto.
+- **Mensajes de carga:** los que terminan en "…" (abrir plano, cambiar de página, abrir o imprimir un PDF) se muestran con tres puntos animados, con la función `carga()`.
+- **Términos de uso:** si cambia lo que la app guarda, los servicios externos que usa o el tipo de resultado, actualiza `terminos.html` y su fecha.
 - **Pestañas:** Proyecto, Calculadora, Visor de planos, Documentos. En teléfono (≤ 600 px), Documentos va dentro del menú "Más" de la cinta; en computadora se ven todas. Sin dirección (#) la app abre en Proyecto.
 
 ## Ejemplo de referencia (debe dar siempre lo mismo)
@@ -128,6 +131,5 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Agregar o cambiar un archivo o enlace es un cambio menor (tercer número de versión).
 
 ## Pendientes conocidos
-- Términos de uso y aviso de privacidad (datos y archivos quedan en el dispositivo; resultado de referencia).
 - Verificar la lectura de DWG en el sitio publicado (en la vista de artifacts de Claude no funciona por seguridad).
 - Más adelante: mover el motor de cálculo y las tablas a un servidor (proteger el código), y definir la versión gratuita vs. Pro.

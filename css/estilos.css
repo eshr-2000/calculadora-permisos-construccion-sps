@@ -2498,3 +2498,23 @@ body.noScroll {
 .cpy.ok {
     opacity: 1
 }
+
+/* Tres puntos animados en mensajes de carga */
+.dots { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: middle }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: dotsB 1s infinite ease-in-out }
+.dots i:nth-child(2) { animation-delay: .15s }
+.dots i:nth-child(3) { animation-delay: .3s }
+@keyframes dotsB { 0%, 80%, 100% { opacity: .3; transform: translateY(0) } 40% { opacity: 1; transform: translateY(-4px) } }
+@media (prefers-reduced-motion: reduce) { .dots i { animation-duration: 2s; transform: none !important } }
+
+/* Página de términos de uso */
+.legal { max-width: 760px; margin: 0 auto; padding: 24px max(5vw, 16px) 40px; line-height: 1.6 }
+.legal h2 { margin: 12px 0 4px }
+.legal h3 { margin: 26px 0 6px; font-size: 17px }
+.legal p, .legal li { font-size: 15px }
+.legal ul { padding-left: 20px; margin: 6px 0 }
+.legal li { margin: 4px 0 }
+.lvolver { color: var(--mute); text-decoration: none; font-size: 14px }
+.lvolver:hover { color: var(--ink) }
+/* Mientras carga, no mostrar el mensaje de "Carga un plano" debajo */
+.vempty:has(~ .vload:not([hidden])) { visibility: hidden }

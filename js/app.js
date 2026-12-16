@@ -429,7 +429,9 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
 
    // ===== Llenar PDF dentro de la app (pdf.js con formularios) =====
    const PV = { V: null, viewer: null, doc: null, url: "", t: "" };
-   const pMsg = t => { $("pdfMsg").hidden = !t; $("pdfMsg").textContent = t || "" };
+   // Mensaje de espera: si termina en "…", muestra tres puntos animados
+   const carga = (el, t) => { t = t || ""; if (t.endsWith("…")) el.innerHTML = `${esc(t.slice(0, -1))}<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>`; else el.textContent = t };
+   const pMsg = t => { $("pdfMsg").hidden = !t; carga($("pdfMsg"), t) };
    async function pdfInit() {
       if (PV.V) return;
       const lib = await loadPdfjs(), B = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/web/";
@@ -460,7 +462,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("pdfLimpiar").addEventListener("click", async () => { if (!PV.doc) return; if ($("pdfLimpiar").dataset.ok !== "1") { $("pdfLimpiar").dataset.ok = "1"; $("pdfLimpiar").textContent = "¿Borrar todo?"; setTimeout(() => { $("pdfLimpiar").dataset.ok = ""; $("pdfLimpiar").textContent = "Limpiar" }, 3000); return } $("pdfLimpiar").dataset.ok = ""; $("pdfLimpiar").textContent = "Limpiar"; try { await pdfCargar() } catch (e) { pMsg("No se pudo limpiar el documento.") } });
    // Imprimir: cada página se dibuja como imagen con lo escrito, así el resultado ya no es editable.
    $("pdfImprimir").addEventListener("click", async () => {
-      if (!PV.doc) return; const b = $("pdfImprimir"), box = $("printBox"); b.disabled = true; b.textContent = "Preparando…";
+      if (!PV.doc) return; const b = $("pdfImprimir"), box = $("printBox"); b.disabled = true; carga(b, "Preparando…");
       try {
          box.innerHTML = ""; let w0 = 612, h0 = 792;
          for (let i = 1; i <= PV.doc.numPages; i++) {
@@ -823,7 +825,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       await page.render({ canvasContext: cx, viewport: vp, background: "#fff" }).promise; CV.bmp = c; CV.pw = v1.width; CV.ph = v1.height; CV.bb = [0, 0, v1.width, v1.height]; CV.ox = 0; CV.oy = 0; CV.page = n;
       if (!CV.ps[n]) CV.ps[n] = CV.ps[1] || PT * 100; $("vPgT").textContent = `Página ${n} de ${CV.pages}`; $("vPrev").disabled = n <= 1; $("vNext").disabled = n >= CV.pages; scSync()
    }
-   async function goPage(n) { if (!CV.pdf || n < 1 || n > CV.pages) return; $("vLoad").hidden = false; $("vLoad").textContent = `Cargando página ${n}…`; CV.cur = []; try { await renderPage(n); vFit(); vList() } finally { $("vLoad").hidden = true } }
+   async function goPage(n) { if (!CV.pdf || n < 1 || n > CV.pages) return; $("vLoad").hidden = false; carga($("vLoad"), `Cargando página ${n}…`); CV.cur = []; try { await renderPage(n); vFit(); vList() } finally { $("vLoad").hidden = true } }
    $("vPrev").addEventListener("click", () => goPage(CV.page - 1)); $("vNext").addEventListener("click", () => goPage(CV.page + 1));
    function setMode(m) {
       CV.mode = m; const pdf = m === "pdf"; $("vPg").hidden = !pdf || CV.pages < 2; $("vScaleBox").hidden = !pdf; $("vUnitsBox").hidden = pdf; $("vLayersBtn").disabled = pdf; $("vLayerPanel").hidden = true;
@@ -837,7 +839,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    // --- Cargar archivo ---
    $("cadFile").addEventListener("change", async e => {
       const file = e.target.files[0]; e.target.value = ""; if (!file) return; const ext = file.name.split(".").pop().toLowerCase();
-      $("vLoad").hidden = false; $("vLoad").textContent = ext === "dwg" ? "Abriendo DWG…" : ext === "pdf" ? "Abriendo PDF…" : "Abriendo plano…"; await new Promise(r => setTimeout(r, 30));
+      $("vLoad").hidden = false; carga($("vLoad"), ext === "dwg" ? "Abriendo DWG…" : ext === "pdf" ? "Abriendo PDF…" : "Abriendo plano…"); await new Promise(r => setTimeout(r, 30));
       try {
          let M; const buf = await file.arrayBuffer();
          if (ext === "pdf") {

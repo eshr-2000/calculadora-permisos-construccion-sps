@@ -1,7 +1,7 @@
 // Calculadora de Permisos de Construcción · funcionamiento sin conexión
 // Al publicar una versión nueva, cambia el número de CACHE para que los teléfonos la descarguen.
-const CACHE = "permisos-sps-v1.10.9";
-const FILES = ["./", "index.html", "css/estilos.css", "js/datos.js", "js/app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-48.png"];
+const CACHE = "permisos-sps-v1.11";
+const FILES = ["./", "index.html", "css/estilos.css", "js/datos.js", "js/app.js", "terminos.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-48.png"];
 
 self.addEventListener("install", e => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -17,8 +17,9 @@ self.addEventListener("fetch", e => {
     const url = new URL(req.url);
     // Página: primero la red (para recibir actualizaciones), si no hay conexión usa la copia guardada.
     if (req.mode === "navigate") {
+        const pag = url.pathname.endsWith("terminos.html") ? "terminos.html" : "index.html";
         e.respondWith(fetch(req).then(r => { const c = r.clone();
-            caches.open(CACHE).then(x => x.put("index.html", c)); return r; }).catch(() => caches.match("index.html")));
+            if (r.ok) caches.open(CACHE).then(x => x.put(pag, c)); return r; }).catch(() => caches.match(pag)));
         return;
     }
     // Archivos de la carpeta docs/: siempre desde la red, no se guardan (pueden pesar mucho).
