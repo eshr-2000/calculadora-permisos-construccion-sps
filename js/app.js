@@ -710,7 +710,6 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const OSN = { on: true, k: { ext: true, med: true, int: true, per: true, cer: false, cen: false }, orto: false };
    try { const o = JSON.parse(localStorage.getItem("tramitaOsnap")); if (o) { OSN.on = o.on !== false; OSN.orto = !!o.orto; Object.assign(OSN.k, o.k || {}) } } catch (e) { }
    const osnSave = () => { try { localStorage.setItem("tramitaOsnap", JSON.stringify(OSN)) } catch (e) { } };
-   const OSN_N = { ort: "Orto", ext: "Extremo", med: "Punto medio", int: "Intersección", per: "Perpendicular", cer: "Cercano", cen: "Centro" };
    let ptrT = "mouse"; const AIM = 64;
    function snapAt(sx, sy) {
       const w = S2W(sx, sy); if (!CV.loaded) return w;
@@ -782,8 +781,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          case "cen": ctx.arc(x, y, r, 0, Math.PI * 2); break;
          default: ctx.rect(x - r, y - r, 2 * r, 2 * r)
       }
-      ctx.stroke(); const t = OSN_N[p.k] || OSN_N.ext; ctx.font = "700 12px system-ui,sans-serif"; const w = ctx.measureText(t).width + 12, ly = ptrT === "mouse" ? y + 14 : y - 44, lx = ptrT === "mouse" ? x + 10 : x - 10 - w;
-      ctx.fillStyle = "#30d158"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, w, 20, 5) : ctx.rect(lx, ly, w, 20); ctx.fill(); ctx.fillStyle = "#06210f"; ctx.textBaseline = "middle"; ctx.fillText(t, lx + 6, ly + 10); ctx.restore()
+      ctx.stroke(); ctx.restore()
    }
    function pickAt(sx, sy) {
       const w = S2W(sx, sy); let best = null; for (const c of CV.closed) {
@@ -795,7 +793,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
 
    // --- Herramientas ---
    const HINT = { pan: "", dist: "Distancia: toca el punto inicial y el final. La marca verde indica la referencia usada.", area: "Área: toca cada vértice del recinto. Para cerrar, toca el primer punto o usa «Terminar área».", pick: "Área de polilínea: toca dentro de un recinto dibujado con una polilínea cerrada.", cal: "Calibrar: toca los dos extremos de una cota o medida conocida; luego escribe su longitud real." };
-   const TOQUE = matchMedia("(pointer: coarse)").matches, HINT_T = { dist: "Distancia: toca cada punto. Para apuntar con precisión, mantén presionado y mueve la mira.", area: "Área: toca cada vértice o mantén presionado para apuntar. Toca el primer punto o «Terminar área» para cerrar.", cal: "Calibrar: marca los dos extremos de una cota conocida (mantén presionado para apuntar) y escribe su longitud real." };
+   const TOQUE = matchMedia("(pointer: coarse)").matches, HINT_T = { dist: "Toca cada punto. Mantén presionado para apuntar.", area: "Toca cada vértice. Mantén presionado para apuntar. Cierra en el primer punto.", cal: "Marca los extremos de una cota conocida y escribe su medida." };
    function setTool(t) {
       CV.tool = t; CV.cur = []; CV.pickHov = null; CV.mk = null; document.querySelectorAll(".vbar [data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t)); $("vCan").classList.toggle("pan", t === "pan");
       $("vHint").hidden = !HINT[t] || !CV.loaded; $("vHint").textContent = (TOQUE && HINT_T[t]) || HINT[t]; $("vAct").hidden = true; $("vCal").hidden = true; vDraw()

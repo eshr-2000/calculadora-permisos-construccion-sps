@@ -2565,3 +2565,7 @@ body.noScroll {
     .vunits .cb { width: 100% }
     .vpg { flex-basis: 100%; justify-content: center }
 }
+
+/* Aviso del visor más discreto en teléfono */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+@media(max-width:600px) { .vhint { font-size: 11.5px; line-height: 1.35; padding: 4px 8px; left: 8px; right: auto; max-width: calc(100% - 16px); top: 8px } }
