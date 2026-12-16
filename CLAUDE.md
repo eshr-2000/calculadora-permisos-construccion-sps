@@ -25,7 +25,7 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
   - **Segundo número (1.8, 1.9…):** funciones nuevas (una multa, un tipo de obra, una herramienta del visor). El tercer número vuelve a 0 y se omite: 1.8, no 1.8.0.
   - **Primer número (2.0):** cambios grandes, como el lanzamiento con servidor o la versión Pro.
 - **Probar antes de commit:** abre `index.html` con Live Preview y revisa el caso modificado y el ejemplo de referencia (abajo).
-- **Textos:** español, frases cortas, en lenguaje del usuario final (no jerga técnica). Sin emojis.
+- **Textos:** español, frases cortas, en lenguaje del usuario final (no jerga técnica). Sin emojis. No repetir en un aviso lo que ya se ve en pantalla. Los comentarios de privacidad (los datos quedan en el dispositivo, no se suben a un servidor) no van en la interfaz: van en los términos de uso.
 - **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible.
 - **Casillas de cantidad:** aceptan operaciones (+ − × ÷ y paréntesis) con `calcExpr()`; al salir o con Enter quedan solo con el resultado.
 - **Cambios de reglas de cobro:** actualiza también este archivo.
@@ -128,5 +128,6 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Agregar o cambiar un archivo o enlace es un cambio menor (tercer número de versión).
 
 ## Pendientes conocidos
+- Términos de uso y aviso de privacidad (datos y archivos quedan en el dispositivo; resultado de referencia).
 - Verificar la lectura de DWG en el sitio publicado (en la vista de artifacts de Claude no funciona por seguridad).
 - Más adelante: mover el motor de cálculo y las tablas a un servidor (proteger el código), y definir la versión gratuita vs. Pro.

@@ -31,7 +31,7 @@
     </header>
     <nav class="tabs" aria-label="Secciones"><a href="#proyecto" data-p="proyecto" aria-current="page">Proyecto</a><a href="#calculadora" data-p="calculadora">Calculadora</a><a href="#visor" data-p="visor">Visor de planos</a><a href="#documentos" data-p="documentos" class="tm">Documentos</a><div class="tmenu"><button type="button" id="tmBtn" aria-haspopup="true" aria-expanded="false">Más<span aria-hidden="true"></span></button><div class="tmlist" id="tmList" hidden><a href="#documentos" data-p="documentos">Documentos</a></div></div></nav>
     <section class="pz" id="pgProyecto" hidden>
-        <div class="phead"><div><h2>Datos del proyecto</h2><p class="hint">Empieza con el tipo de solicitud y la zonificación. Lo que escribas se guarda en este dispositivo.</p></div></div>
+        <div class="phead"><div><h2>Datos del proyecto</h2></div></div>
         <section class="card">
             <h2 style="align-items:center;flex-wrap:wrap;row-gap:8px"><b>1</b> <span style="white-space:nowrap">Tipo de
               Solicitud</span><button type="button" class="reqBtn" id="reqBtn">Requisitos F-01</button></h2>
@@ -111,7 +111,7 @@
                 <summary><span>Índices urbanísticos</span><small id="idxSum"></small></summary>
                 <div class="in">
                     <div id="idxBody"></div>
-                    <p class="hint" style="margin:10px 0 0">Solo informativo: la app aún no verifica COS ni CUS.</p>
+                    <p class="hint" style="margin:10px 0 0">Solo de referencia.</p>
                 </div>
             </details>
         </section>
@@ -120,13 +120,12 @@
         <section class="card pdec" id="pDec" hidden>
             <h2>¿Cómo quieres seguir?</h2>
             <div class="pdb"><a class="pri" href="#calculadora" id="pIrCalc">Calcular ahora</a><button type="button" class="sec" id="pFull">Completar datos del proyecto</button></div>
-            <p class="hint">Con los datos del proyecto, el F-01 y las declaraciones juradas se podrán llenar solos.</p>
         </section>
         <p class="hint pwait" id="pWait">Completa las secciones 1 y 2 para continuar.</p>
         <button type="button" class="popt" id="pOpt" hidden><span>Datos del proyecto <small>(opcional)</small></span><b>Completar</b></button>
         <ol class="pnext" id="pNext"><li><b>3</b> Solicitante</li><li><b>4</b> Inmueble</li><li><b>5</b> Descripción del proyecto</li><li><b>6</b> Profesionales</li></ol>
         <div id="pExtra" hidden>
-            <p class="hint pnota">Los datos con <i class="pess">*</i> son los principales para el F-01. Con un teléfono basta. La razón social es principal solo para representantes legales.</p>
+            <p class="hint pnota">Los datos con <i class="pess">*</i> son los principales del F-01. Basta un teléfono.</p>
             <details class="card pcol" data-sec="3"><summary><h2><b>3</b> Solicitante</h2><span class="pfill" data-fill="3"></span></summary>
                 <div class="pcin">
                 <label>En calidad de <i class="pess" title="Dato principal">*</i></label>
@@ -185,14 +184,13 @@
                     <div id="declBox"><label for="decl">Costo global declarado en el F-01 (L.)</label><input id="decl" type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional, ej.: 1,250,000.00"></div>
                     <div id="antBox" hidden><label for="antArea">Área total del anteproyecto (m²)</label><input id="antArea" type="number" min="0" step="0.01"></div>
                 </div>
-                <p class="hint">Se usa el mayor entre este monto y el presupuesto según el plan de arbitrios.</p>
+                <p class="hint">Se cobra sobre el mayor entre este monto y el del plan de arbitrios.</p>
             </section>
 
             <section class="card" id="secLines">
                 <h2><b>2</b> Líneas de obra</h2>
-                <p class="hint" style="margin:0 0 12px">Agrega cada parte de tu obra (casa, cerco, piscina…) con su área o volumen. Usa el botón para sumar más.</p>
+                <p class="hint" style="margin:0 0 12px">Agrega cada parte de la obra (casa, cerco, piscina…) con su medida.</p>
                 <p class="hint" id="redHint" style="margin:-6px 0 12px;font-weight:600;color:var(--brick)"></p>
-                <div class="badge P" id="exeBox" hidden style="margin:0"><b>Obra exenta de permiso de construcción.</b> La remodelación interna de vivienda unifamiliar, sin cambio de uso, no requiere permiso según el artículo 286 del Plan de Arbitrios.</div>
                 <div class="lines" id="lines"></div>
                 <div class="lfoot"><button class="add" id="addLn" type="button">+ Agregar línea de obra</button>
                     <div class="lsum">Presupuesto según plan de arbitrios<b id="lSum">L 0.00</b></div>
@@ -201,7 +199,7 @@
 
             <section class="card" id="secMul">
                 <h2><b>3</b> Multas</h2>
-                <p class="hint" style="margin:0 0 12px">Agrega solo las multas que correspondan. Sin multas, se calcula como permiso normal.</p>
+                <p class="hint" style="margin:0 0 12px">Opcional. Agrega solo las que apliquen.</p>
                 <div class="lines" id="mlines"></div>
                 <div class="lfoot"><button class="add" id="addM" type="button">+ Agregar multa</button>
                     <div class="lsum">Total de multas<b id="mSum">L 0.00</b></div>
@@ -264,8 +262,7 @@
         </div>
         <div class="vmain">
             <div class="vcan pan" id="vCan"><canvas id="cv"></canvas>
-                <div class="vempty" id="vEmpty"><b>Carga un plano para empezar</b><span>Acepta archivos DWG, DXF y PDF (de
-                  una o varias páginas). El archivo se abre en tu dispositivo y no se sube a ningún servidor.</span>
+                <div class="vempty" id="vEmpty"><b>Carga un plano para empezar</b><span>Abre archivos DWG, DXF o PDF.</span>
                 </div>
                 <div class="vhint" id="vHint" hidden></div>
                 <div class="vcoord" id="vCoord"></div>
@@ -296,7 +293,7 @@
         </div>
         <div id="dList"></div>
         <p class="hint" id="dNada" hidden>No hay resultados para esa búsqueda.</p>
-        <p class="hint dnota">Los PDF editables se pueden llenar aquí mismo con el botón Llenar y luego imprimir, o guardar como PDF desde la ventana de impresión, para firmarlos a mano. Lo que escribes se queda en tu dispositivo: no se envía a ningún servidor.<br>Los documentos son copias de referencia. Verifica siempre la versión vigente con la Municipalidad.</p>
+        <p class="hint dnota">Los PDF con botón Llenar se completan aquí y se imprimen para firmar.<br>Copias de referencia: confirma la versión vigente con la Municipalidad.</p>
     </section>
 
     <div class="pov" id="pdfOv" hidden role="dialog" aria-modal="true" aria-labelledby="pdfT">
@@ -316,7 +313,7 @@
     <div id="printBox" aria-hidden="true"></div>
 
     <footer style="border-top:1px solid var(--line);padding:18px max(5vw,16px) 28px;text-align:center;font-size:13px;color:var(--mute)">
-        Resultado referencial, no sustituye la orden de pago oficial. Datos obtenidos de la Ordenanza municipal.<br><span style="display:inline-block;margin-top:6px">Versión 1.10.8 · © 2026 Tramita. Todos los derechos reservados.</span>
+        Resultado de referencia. El monto oficial lo da la orden de pago de la Municipalidad.<br><span style="display:inline-block;margin-top:6px">Versión 1.10.9 · © 2026 Tramita. Todos los derechos reservados.</span>
     </footer>
     <div class="ov" id="zOv" hidden role="dialog" aria-modal="true" aria-labelledby="zOvT">
         <div class="box">

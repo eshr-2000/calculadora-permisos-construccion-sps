@@ -930,7 +930,7 @@ const C8 = [
 const FAC = { remodelacion: 0.5, cambio: 0.5, modificacion: 0.5 };
 const TH = {
     nueva: "Construcción en un terreno sin edificar.",
-    regularizacion: "Obra ya construida sin permiso o distinta a lo aprobado. Se suma la multa del 4%.",
+    regularizacion: "Obra ya construida sin permiso o distinta a lo aprobado. Incluye multa del 4%.",
     ampliacion: "Agregar área a una construcción existente.",
     remodelacion: "Cambios en una construcción existente. Se cobra la mitad.",
     cambio: "Dar otro uso a una construcción existente. Se cobra la mitad.",
@@ -938,8 +938,8 @@ const TH = {
     especial: "Muros de contención, estructuras cimentadas, torres, tanques elevados.",
     demolicion: "Demoler total o parcialmente.",
     modificacion: "Ajustes a un proyecto ya aprobado. Se cobra la mitad.",
-    renovacion: "Se cobra el 25% del permiso aprobado; si ya está vencido, se suma una multa del 10%.",
-    anteproyecto: "Revisión previa del proyecto; cuota fija según el área.",
+    renovacion: "25% del permiso anterior. Si venció, se suma 10% de multa.",
+    anteproyecto: "Revisión previa. Cuota fija según el área.",
 };
 // Multas: id, descripción, unidad, tipo (pb=% presupuesto, pt=% tasa, f=monto por unidad, exc=según presupuesto), valor, máximo
 const MU = [
@@ -1344,17 +1344,17 @@ const DOCS = [
         { t: "Pago de recibos en línea", d: "Paga tasas e impuestos municipales.", tipo: "web", url: "https://www.sanpedrosula.hn/recibos/", fecha: "" },
     ]],
     ["Formulario", [
-        { t: "Formulario único para construcción F-01", d: "Una sola solicitud para todos los trámites. Incluye la lista de requisitos y la autorización para quien haga el trámite.", tipo: "pdf", url: "docs/F-01.pdf", editable: true, fecha: "Junio 2026" },
+        { t: "Formulario único para construcción F-01", d: "Solicitud única para todos los trámites, con requisitos y autorización para el gestor.", tipo: "pdf", url: "docs/F-01.pdf", editable: true, fecha: "Junio 2026" },
     ]],
     ["Declaraciones juradas y autorizaciones", [
-        { t: "Declaración jurada de responsabilidad de los profesionales", d: "La firma cada profesional a cargo: diseño, estructuras, instalaciones eléctricas, ejecución, supervisión o impacto vial. Se autentica ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Responsabilidad-Profesionales.pdf", editable: true, fecha: "Junio 2026" },
+        { t: "Declaración jurada de responsabilidad de los profesionales", d: "La firma cada profesional a cargo. Se autentica ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Responsabilidad-Profesionales.pdf", editable: true, fecha: "Junio 2026" },
         { t: "Declaración jurada de la Guía Ambiental de Construcción", d: "Propietario y constructor declaran conocer y cumplir la guía ambiental.", tipo: "pdf", url: "docs/Declaracion-Jurada-Guia-Ambiental.pdf", editable: true, fecha: "" },
-        { t: "Declaración jurada de promesa de venta", d: "Si el terreno se respalda con un contrato privado de promesa de venta. Incluye los datos de los comparecientes y del inmueble. Firmas autenticadas ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Promesa-Venta.pdf", editable: true, fecha: "" },
+        { t: "Declaración jurada de promesa de venta", d: "Cuando el terreno se respalda con promesa de venta. Firmas autenticadas ante notario.", tipo: "pdf", url: "docs/Declaracion-Jurada-Promesa-Venta.pdf", editable: true, fecha: "" },
         { t: "Autorización de vecinos", d: "Si la obra no respeta los retiros y queda pegada al límite del vecino. La firma el vecino y se autentica ante notario.", tipo: "pdf", url: "docs/Autorizacion-Vecinos.pdf", editable: true, fecha: "" },
     ]],
     ["Normativa", [
-        { t: "Plan de Arbitrios 2026", d: "Tasas, cuadro 8 de costos y multas. Archivo grande (22 MB).", tipo: "pdf", url: "docs/Plan-de-Arbitrios-2026.pdf", fecha: "Año 2026" },
-        { t: "Ordenanza de Zonificación y Urbanización", d: "Zonas, usos permitidos e índices urbanísticos, con sus reglamentos y mapas. Archivo muy grande (67 MB): mejor descargarlo con wifi.", tipo: "pdf", url: "docs/Ordenanza-de-Zonificacion.pdf", fecha: "La Gaceta, 28 de diciembre de 2019" },
+        { t: "Plan de Arbitrios 2026", d: "Tasas, costos del cuadro 8 y multas. 22 MB.", tipo: "pdf", url: "docs/Plan-de-Arbitrios-2026.pdf", fecha: "Año 2026" },
+        { t: "Ordenanza de Zonificación y Urbanización", d: "Zonas, usos e índices, con mapas. 67 MB: mejor con wifi.", tipo: "pdf", url: "docs/Ordenanza-de-Zonificacion.pdf", fecha: "La Gaceta, 28 de diciembre de 2019" },
         { t: "Cuadro de compatibilidad de usos", d: "Qué usos se permiten en cada zona y sus restricciones.", tipo: "pdf", url: "docs/Cuadro-Compatibilidad-Usos.pdf", fecha: "" },
         { t: "Cuadro de índices urbanísticos", d: "COS, CUS, retiros, niveles y lote mínimo por zona.", tipo: "pdf", url: "docs/Cuadro-Indices-Urbanisticos.pdf", fecha: "" },
     ]],

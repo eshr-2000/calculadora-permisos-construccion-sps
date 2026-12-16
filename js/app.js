@@ -95,7 +95,7 @@
 <div class="sub">${subHTML(l)}</div><button class="del" type="button" aria-label="Eliminar línea" data-del="${i}">×</button></div>`
       }).join("");
       lines.forEach((l, i) => combo($("lcb" + i), itemList, () => l.c, v => { l.c = v; drawLines(); const q = $("lq" + i); q && q.focus() }, "Escribe o elige, ej.: cerco"));
-      $("redHint").textContent = fac() < 1 ? `Valores al ${fac() * 100}% por tratarse de ${tTxt().toLowerCase()}.` : "";
+      $("redHint").textContent = fac() < 1 ? `Se cobra al ${fac() * 100}% por ser ${tTxt().toLowerCase()}.` : "";
       calc()
    }
    $("lines").addEventListener("input", e => {
@@ -144,19 +144,19 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("resBox").hidden = $("cat").value !== "res"; $("nresBox").hidden = $("cat").value !== "nores";
       const u = uso(); $("visBox").hidden = !(u && u.vis); $("antBox").hidden = tipo !== "anteproyecto"; const ren = tipo === "renovacion"; $("renBox").hidden = !ren; $("secLines").hidden = ren; $("secDecl").hidden = ren; $("declBox").hidden = tipo === "anteproyecto";
       if (!zonaV || !u) {
-         $("compat").innerHTML = '<p class="hint" style="margin:12px 0 0">Elige la zonificación y el uso de la obra para verificar la compatibilidad.</p>'; $("idxSum").textContent = "Elige zonificación y uso"; $("idxBody").innerHTML = "";
-         $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = isReg() ? "Regularización · " + tTxt() : tTxt(); $("recBody").innerHTML = '<div class="nv">Elige la zonificación y el uso en la pestaña Proyecto para calcular.</div>'; window._txt = ""; save(); return
+         $("compat").innerHTML = '<p class="hint" style="margin:12px 0 0">Elige zona y uso para saber si la obra es viable.</p>'; $("idxSum").textContent = "Elige zonificación y uso"; $("idxBody").innerHTML = "";
+         $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = isReg() ? "Regularización · " + tTxt() : tTxt(); $("recBody").innerHTML = '<div class="nv">Elige zona y uso en Proyecto para calcular.</div>'; window._txt = ""; save(); return
       }
       const zona = zonaV, s = CMP[zona][COLS.indexOf(u.code)];
       const h1reg = sit === "reg" && u.code === "H1";
       const st = h1reg ? "P" : s === "-" ? "E" : s;
-      const msg = { P: h1reg ? "Regularización de vivienda unifamiliar: no requiere compatibilidad de uso." : "Uso permitido en esta zona.", C: "Uso permitido con restricción: la aprobación depende de la Dirección de Urbanismo.", E: "Zona especial: el uso se evalúa con el reglamento de zonas especiales.", X: "Uso prohibido en esta zona: la obra no es viable." }[st];
-      $("compat").innerHTML = `<div class="badge ${st}"><b>${esc(u.name)}</b> en <b>${esc(zona)}</b>: ${msg}</div>`;
+      const msg = { P: h1reg ? "Regularización de vivienda: no se revisa el uso." : "Permitido en esta zona.", C: "Permitido con restricción: lo decide la Dirección de Urbanismo.", E: "Zona especial: se revisa con su propio reglamento.", X: "No permitido en esta zona. La obra no es viable." }[st];
+      $("compat").innerHTML = `<div class="badge ${st}">${msg}</div>`;
       idxDraw(zona, u.code);
-      const exe = tipo === "remodelacion" && u.code === "H1"; $("reqBtn").disabled = exe; $("reqBtn").title = exe ? "Obra exenta: no requiere permiso (art. 286)" : ""; $("exeBox").hidden = !exe; $("lines").hidden = exe; $("addLn").parentElement.hidden = exe; $("redHint").hidden = exe; if (exe) { $("secDecl").hidden = true; $("secMul").hidden = true }
+      const exe = tipo === "remodelacion" && u.code === "H1"; $("reqBtn").disabled = exe; $("reqBtn").title = exe ? "Obra exenta: no requiere permiso (art. 286)" : ""; $("lines").hidden = exe; $("addLn").parentElement.hidden = exe; $("redHint").hidden = exe; if (exe) { $("secDecl").hidden = true; $("secMul").hidden = true }
       if (exe) {
          $("total").textContent = $("miniT").textContent = "L 0.00"; $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = (isReg() ? "Regularización · " : "") + tTxt() + " · Vivienda unifamiliar";
-         $("recBody").innerHTML = '<div class="nv"><b>Exenta de permiso de construcción.</b><br>Según el artículo 286 del Plan de Arbitrios, la remodelación interna de vivienda unifamiliar sin cambio de uso no requiere permiso, por lo que no genera tasas.<button type="button" class="ib" id="aInfo" aria-label="Ver el texto del artículo 286">i</button><p class="hint" style="margin:10px 0 0">Debe cumplir los lineamientos para el manejo de los desechos que produzca la obra.</p></div>';
+         $("recBody").innerHTML = '<div class="nv"><b>No requiere permiso.</b><br>La remodelación interna de vivienda unifamiliar está exenta (art. 286). Solo debe cumplir el manejo de desechos.<button type="button" class="ib" id="aInfo" aria-label="Ver el texto del artículo 286">i</button></div>';
          window._txt = ["Calculadora de Permisos de Construcción · San Pedro Sula - Plan de Arbitrios 2026", $("stat").textContent, `Zona ${zona} · ${u.name}`, "Obra exenta de permiso de construcción (art. 286): remodelación interna de vivienda unifamiliar sin cambio de uso.", "TOTAL: L 0.00"].join("\n"); save(); return
       }
       let tab = 0, m2 = 0, exc = 0; const rows = [], fixed = [];
@@ -167,7 +167,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       if (tipo === "anteproyecto") $("antArea").placeholder = m2 ? String(m2) : "";
       $("lSum").textContent = L(lines.reduce((t, l) => t + (C8M[l.c] ? (l.q || 0) * rate(l) : 0), 0));
       const decl = declV(), base = Math.max(tab, decl);
-      if (st === "X") { $("total").textContent = $("miniT").textContent = "No viable"; $("recLbl").textContent = "Resultado"; $("stat").textContent = ""; $("recBody").innerHTML = `<div class="nv">${msg} No se calcula monto.</div>`; window._txt = ""; save(); return }
+      if (st === "X") { $("total").textContent = $("miniT").textContent = "No viable"; $("recLbl").textContent = "Resultado"; $("stat").textContent = ""; $("recBody").innerHTML = `<div class="nv">${msg}</div>`; window._txt = ""; save(); return }
       $("recLbl").textContent = "Total estimado a pagar";
       const info = [], pay = []; let cmp = "", cmpTxt = []; let total = 0; const add = (t, v) => { pay.push([t, v]); total += v };
       if (ren) {
@@ -252,11 +252,11 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       // Usos no residenciales en zonas económicas: se usan los índices de la zona
       if (!r.length && code[0] !== "H" && /-ECO-/.test(z)) { r = IDX.filter(x => x[0] === z).map(x => [x[0], code, ...x.slice(2, 12), ""]) }
       // Nota 4 del cuadro: comercio C1-C2 y servicios S1-S2 fuera de su zona usan los índices de ECO-COM
-      if (!r.length && ["C1", "C2", "S1", "S2"].includes(code) && !/^(ZE|GASO)/.test(z)) { const ref = (z.startsWith("ZUE") ? "ZUE" : "ZUA") + "-ECO-COM"; r = IDX.filter(x => x[0] === ref).map(x => [x[0], code, ...x.slice(2, 12), ""]); if (r.length) nota = `Comercio o servicio fuera de su zona: según la nota 4 del cuadro de índices, se usan los índices de ${ref}.` }
+      if (!r.length && ["C1", "C2", "S1", "S2"].includes(code) && !/^(ZE|GASO)/.test(z)) { const ref = (z.startsWith("ZUE") ? "ZUE" : "ZUA") + "-ECO-COM"; r = IDX.filter(x => x[0] === ref).map(x => [x[0], code, ...x.slice(2, 12), ""]); if (r.length) nota = `Se usan los índices de ${ref} (nota 4 del cuadro).` }
       const lab = ["Frente mínimo", "Lote mínimo", "Retiros frontal / lateral / posterior", "COS (ocupación)", "Niveles (desarrollo óptimo)", "CUS", "Superficie máxima de construcción", "CUS desarrollo vertical máximo"];
       const lab2 = ["Frente mínimo", "Lote mínimo", "Retiros F / L / P", "COS (ocupación)", "Niveles", "CUS", "Construcción máx.", "CUS vertical máx."];
       $("idxSum").textContent = r.length ? `COS ${r[0][7]}% · CUS ${r[0][9]} · ${r[0][8]} niveles · lote mín. ${r[0][3].toLocaleString("en-US")} m²` : "Sin índices para esta zona y uso";
-      $("idxBody").innerHTML = r.length ? r.map(x => `${r.length > 1 || x[12] ? `<p style="margin:4px 0 6px;font-size:14px"><b>${esc(x[1])}</b>${x[12] ? ` <small style="color:var(--mute)">(${esc(x[12])})</small>` : ""}</p>` : ""}<div class="ixg">${[x[2] + " m", x[3].toLocaleString("en-US") + " m²", `${x[4]} / ${x[5]} / ${x[6]} m`, x[7] + "%", x[8], x[9], x[10].toLocaleString("en-US") + " m²", x[11] ?? "No aplica"].map((v, i) => `<div><span>${lab2[i]}</span><b>${v}</b></div>`).join("")}</div>`).join("") : '<p class="hint" style="margin:0">El cuadro no define índices para esta zona y uso (zona especial, R6, equipamiento o uso fuera de su zona). Los casos no previstos los resuelve la Comisión Técnica de Urbanismo y Obra Pública (nota 5).</p>';
+      $("idxBody").innerHTML = r.length ? r.map(x => `${r.length > 1 || x[12] ? `<p style="margin:4px 0 6px;font-size:14px"><b>${esc(x[1])}</b>${x[12] ? ` <small style="color:var(--mute)">(${esc(x[12])})</small>` : ""}</p>` : ""}<div class="ixg">${[x[2] + " m", x[3].toLocaleString("en-US") + " m²", `${x[4]} / ${x[5]} / ${x[6]} m`, x[7] + "%", x[8], x[9], x[10].toLocaleString("en-US") + " m²", x[11] ?? "No aplica"].map((v, i) => `<div><span>${lab2[i]}</span><b>${v}</b></div>`).join("")}</div>`).join("") : '<p class="hint" style="margin:0">El cuadro no tiene índices para este caso. Los define la Comisión Técnica de Urbanismo.</p>';
       if (nota) $("idxBody").insertAdjacentHTML("afterbegin", `<p class="hint" style="margin:0 0 8px">${esc(nota)}</p>`)
    }
    ["tipo", "cat", "hab", "act", "regTipo"].forEach(id => $(id).addEventListener("input", drawLines));
@@ -307,7 +307,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       font(700, 28); x.fillText($("total").textContent, P + 18, y + 60); y += 74;
       // Pie
       y += 26; x.fillStyle = MUTE; font(400, 11);
-      wrap("Resultado referencial, no sustituye la orden de pago oficial. Calculado con la Calculadora de Permisos de Construcción de Tramita.", W - 2 * P).forEach(l => { x.fillText(l, P, y); y += 15 });
+      wrap("Resultado de referencia. El monto oficial lo da la orden de pago de la Municipalidad. Calculado con Tramita.", W - 2 * P).forEach(l => { x.fillText(l, P, y); y += 15 });
       y += P - 15;
       const o = document.createElement("canvas"); o.width = W * S; o.height = Math.ceil(y * S); o.getContext("2d").drawImage(c, 0, 0); return o
    }
@@ -831,7 +831,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    }
    function infoTxt() {
       const el = $("vFileInfo"); if (CV.mode === "pdf") { const n = Math.round(curF() / PT); el.textContent = `${CV.fname} · ${CV.pages} página${CV.pages > 1 ? "s" : ""}. Escala de esta página: 1:${n}${CV.calP && CV.calP[CV.page] ? " (calibrada)" : ""}. Comprueba la escala midiendo una cota conocida o usa «Calibrar escala».` }
-      else el.textContent = `${CV.fname} · ${CV.L.size} capas. ` + (CV.calF && $("vUnits").value === "cal" ? "Escala calibrada con una medida conocida." : CV.uAuto ? `Unidades del archivo: ${UNAME[String(CV.uAuto)]}.` : "El archivo no indica unidades: se asumen metros. Mide una cota conocida o usa «Calibrar escala».")
+      else el.textContent = `${CV.fname} · ${CV.L.size} capas. ` + (CV.calF && $("vUnits").value === "cal" ? "Escala calibrada con una medida conocida." : CV.uAuto ? `Unidades del archivo: ${UNAME[String(CV.uAuto)]}.` : "Sin unidades: se asumen metros. Si no cuadra, usa Calibrar escala.")
    }
 
    // --- Cargar archivo ---
