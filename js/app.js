@@ -710,12 +710,29 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const OSN = { on: true, k: { ext: true, med: true, int: true, per: true, cer: false, cen: false }, orto: false };
    try { const o = JSON.parse(localStorage.getItem("tramitaOsnap")); if (o) { OSN.on = o.on !== false; OSN.orto = !!o.orto; Object.assign(OSN.k, o.k || {}) } } catch (e) { }
    const osnSave = () => { try { localStorage.setItem("tramitaOsnap", JSON.stringify(OSN)) } catch (e) { } };
-   const OSN_N = { ext: "Extremo", med: "Punto medio", int: "Intersección", per: "Perpendicular", cer: "Cercano", cen: "Centro" };
+   const OSN_N = { ort: "Orto", ext: "Extremo", med: "Punto medio", int: "Intersección", per: "Perpendicular", cer: "Cercano", cen: "Centro" };
    let ptrT = "mouse"; const AIM = 64;
    function snapAt(sx, sy) {
       const w = S2W(sx, sy); if (!CV.loaded) return w;
       const R = (ptrT === "mouse" ? 12 : 24) / CV.s, R2 = R * R, base = CV.cur.length && CV.tool !== "pick" ? CV.cur[CV.cur.length - 1] : null;
       let best = null, bd = Infinity; const cand = (x, y, k, d) => { if (d < bd) { bd = d; best = [x, y]; best.k = k } };
+      // Orto: el punto queda siempre en horizontal o vertical desde el anterior; si esa línea cruza el dibujo cerca, se engancha en el cruce
+      if (OSN.orto && base && ["dist", "area", "cal"].includes(CV.tool)) {
+         const hz = Math.abs(w[0] - base[0]) >= Math.abs(w[1] - base[1]), q = hz ? [w[0], base[1]] : [base[0], w[1]];
+         if (CV.tool === "area" && CV.cur.length > 2) { const f = CV.cur[0]; if ((f[0] - w[0]) ** 2 + (f[1] - w[1]) ** 2 < R2) { const o = [f[0], f[1]]; o.snap = true; o.k = "ext"; return o } }
+         if (OSN.on && CV.mode === "cad") {
+            const i0 = Math.floor((q[0] - R) / CV.cell), i1 = Math.floor((q[0] + R) / CV.cell), j0 = Math.floor((q[1] - R) / CV.cell), j1 = Math.floor((q[1] + R) / CV.cell), S = CV.segs, seen = new Set();
+            if ((i1 - i0 + 1) * (j1 - j0 + 1) <= 2500) for (let i = i0; i <= i1; i++)for (let j = j0; j <= j1; j++) {
+               const a = CV.gs.get(i + "," + j); if (!a) continue;
+               for (const n of a) {
+                  if (seen.has(n)) continue; seen.add(n); const ax = S[n], ay = S[n + 1], bx = S[n + 2], by = S[n + 3];
+                  if (hz) { if (Math.abs(by - ay) < 1e-12) continue; const t = (base[1] - ay) / (by - ay); if (t < -1e-9 || t > 1 + 1e-9) continue; const x = ax + t * (bx - ax), d = (x - q[0]) ** 2; if (d < R2 && Math.abs(x - base[0]) > 1e-9) cand(x, base[1], "ort", d) }
+                  else { if (Math.abs(bx - ax) < 1e-12) continue; const t = (base[0] - ax) / (bx - ax); if (t < -1e-9 || t > 1 + 1e-9) continue; const y = ay + t * (by - ay), d = (y - q[1]) ** 2; if (d < R2 && Math.abs(y - base[1]) > 1e-9) cand(base[0], y, "ort", d) }
+               }
+            }
+         }
+         if (best) { best.snap = true; return best } q.orto = true; return q
+      }
       // Cerrar el área tocando el primer punto (siempre activo)
       if (CV.cur.length > 2 && CV.tool === "area") { const p = CV.cur[0], d = (p[0] - w[0]) ** 2 + (p[1] - w[1]) ** 2; if (d < R2) cand(p[0], p[1], "ext", d * .5) }
       if (OSN.on && CV.mode === "cad") {
@@ -752,22 +769,21 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          }
       }
       if (best) { best.snap = true; return best }
-      // Orto: solo horizontal o vertical desde el último punto
-      if (OSN.orto && base && CV.tool !== "pick" && CV.tool !== "pan") { const o = Math.abs(w[0] - base[0]) >= Math.abs(w[1] - base[1]) ? [w[0], base[1]] : [base[0], w[1]]; o.orto = true; return o }
       return w
    }
    function snapMark(p) {
       if (!p || !p.snap) return; const [x, y] = W2S(p), r = 7; ctx.save(); ctx.strokeStyle = "#30d158"; ctx.lineWidth = 2.2; ctx.beginPath();
       switch (p.k) {
          case "med": ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r * .8); ctx.lineTo(x - r, y + r * .8); ctx.closePath(); break;
+         case "ort": ctx.moveTo(x - r, y + r); ctx.lineTo(x + r, y + r); ctx.moveTo(x - r, y + r); ctx.lineTo(x - r, y - r); ctx.moveTo(x - r * .3, y - r * .3); ctx.lineTo(x + r * .3, y + r * .3); ctx.moveTo(x + r * .3, y - r * .3); ctx.lineTo(x - r * .3, y + r * .3); break;
          case "int": ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); break;
          case "per": ctx.moveTo(x - r, y - r); ctx.lineTo(x - r, y + r); ctx.lineTo(x + r, y + r); ctx.moveTo(x - r, y); ctx.lineTo(x, y); ctx.lineTo(x, y + r); break;
          case "cer": ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.lineTo(x + r, y + r); ctx.closePath(); break;
          case "cen": ctx.arc(x, y, r, 0, Math.PI * 2); break;
          default: ctx.rect(x - r, y - r, 2 * r, 2 * r)
       }
-      ctx.stroke(); const t = OSN_N[p.k] || OSN_N.ext; ctx.font = "700 12px system-ui,sans-serif"; const w = ctx.measureText(t).width + 12, ly = ptrT === "mouse" ? y + 14 : y - 44;
-      ctx.fillStyle = "#30d158"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + 10, ly, w, 20, 5) : ctx.rect(x + 10, ly, w, 20); ctx.fill(); ctx.fillStyle = "#06210f"; ctx.textBaseline = "middle"; ctx.fillText(t, x + 16, ly + 10); ctx.restore()
+      ctx.stroke(); const t = OSN_N[p.k] || OSN_N.ext; ctx.font = "700 12px system-ui,sans-serif"; const w = ctx.measureText(t).width + 12, ly = ptrT === "mouse" ? y + 14 : y - 44, lx = ptrT === "mouse" ? x + 10 : x - 10 - w;
+      ctx.fillStyle = "#30d158"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly, w, 20, 5) : ctx.rect(lx, ly, w, 20); ctx.fill(); ctx.fillStyle = "#06210f"; ctx.textBaseline = "middle"; ctx.fillText(t, lx + 6, ly + 10); ctx.restore()
    }
    function pickAt(sx, sy) {
       const w = S2W(sx, sy); let best = null; for (const c of CV.closed) {
@@ -779,7 +795,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
 
    // --- Herramientas ---
    const HINT = { pan: "", dist: "Distancia: toca el punto inicial y el final. La marca verde indica la referencia usada.", area: "Área: toca cada vértice del recinto. Para cerrar, toca el primer punto o usa «Terminar área».", pick: "Área de polilínea: toca dentro de un recinto dibujado con una polilínea cerrada.", cal: "Calibrar: toca los dos extremos de una cota o medida conocida; luego escribe su longitud real." };
-   const TOQUE = matchMedia("(pointer: coarse)").matches, HINT_T = { dist: "Distancia: toca cada punto, o arrastra un dedo para apuntar con la mira. Con dos dedos mueves el plano.", area: "Área: toca cada vértice, o arrastra un dedo para apuntar. Toca el primer punto o «Terminar área» para cerrar. Con dos dedos mueves el plano.", cal: "Calibrar: marca los dos extremos de una cota conocida (toca o arrastra para apuntar) y escribe su longitud real." };
+   const TOQUE = matchMedia("(pointer: coarse)").matches, HINT_T = { dist: "Distancia: toca cada punto. Para apuntar con precisión, mantén presionado y mueve la mira.", area: "Área: toca cada vértice o mantén presionado para apuntar. Toca el primer punto o «Terminar área» para cerrar.", cal: "Calibrar: marca los dos extremos de una cota conocida (mantén presionado para apuntar) y escribe su longitud real." };
    function setTool(t) {
       CV.tool = t; CV.cur = []; CV.pickHov = null; CV.mk = null; document.querySelectorAll(".vbar [data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t)); $("vCan").classList.toggle("pan", t === "pan");
       $("vHint").hidden = !HINT[t] || !CV.loaded; $("vHint").textContent = (TOQUE && HINT_T[t]) || HINT[t]; $("vAct").hidden = true; $("vCal").hidden = true; vDraw()
@@ -847,8 +863,12 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const rel = e => { const r = cvs.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
    cvs.addEventListener("pointerdown", e => {
       cvs.setPointerCapture(e.pointerId); const p = rel(e); ptr.set(e.pointerId, p); ptrT = e.pointerType || "mouse"; CV.mk = null;
-      if (ptr.size === 2) { CV.aimS = null; CV.hov = null; const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s: CV.s, tx: CV.tx, ty: CV.ty }; drag = null }
-      else drag = { x: p[0], y: p[1], tx: CV.tx, ty: CV.ty, moved: false, btn: e.button }
+      if (ptr.size === 2) { if (drag) clearTimeout(drag.lp); CV.aimS = null; CV.hov = null; const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s: CV.s, tx: CV.tx, ty: CV.ty }; drag = null }
+      else {
+         drag = { x: p[0], y: p[1], tx: CV.tx, ty: CV.ty, moved: false, btn: e.button };
+         // Teléfono: mantener presionado (sin mover) activa la mira para apuntar
+         if (e.pointerType !== "mouse" && CV.loaded && ["dist", "area", "cal"].includes(CV.tool)) { const d0 = drag; d0.lp = setTimeout(() => { if (drag === d0 && !d0.moved && ptr.size === 1) { d0.aim = true; const a = [d0.lx ?? d0.x, (d0.ly ?? d0.y) - AIM]; CV.aimS = a; CV.hov = snapAt(a[0], a[1]); try { navigator.vibrate && navigator.vibrate(12) } catch (x) { } vDraw() } }, 350) }
+      }
    });
    cvs.addEventListener("pointermove", e => {
       const p = rel(e); if (ptr.has(e.pointerId)) ptr.set(e.pointerId, p);
@@ -856,11 +876,12 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = d / pinch.d;
          CV.s = pinch.s * k; CV.tx = m[0] - (pinch.m[0] - pinch.tx) * k; CV.ty = m[1] - (pinch.m[1] - pinch.ty) * k; vDraw(); return
       }
-      if (drag && ptr.size === 1 && drag.aim !== false && e.pointerType !== "mouse" && CV.loaded && ["dist", "area", "cal"].includes(CV.tool)) {
-         // Teléfono: arrastrar con un dedo apunta (la mira va arriba del dedo para verla); dos dedos mueven y acercan
-         if (drag.aim || Math.hypot(p[0] - drag.x, p[1] - drag.y) > 6) { drag.aim = true; drag.moved = true; const a = [p[0], p[1] - AIM]; CV.aimS = a; CV.hov = snapAt(a[0], a[1]); const w = S2W(a[0], a[1]); $("vCoord").textContent = `X ${fmt(w[0])}  Y ${fmt(w[1])}`; vDraw(); return }
+      if (drag) { drag.lx = p[0]; drag.ly = p[1] }
+      if (drag && drag.aim && ptr.size === 1) {
+         // Teléfono, tras mantener presionado: el dedo mueve la mira (va arriba del dedo para verla)
+         { drag.moved = true; const a = [p[0], p[1] - AIM]; CV.aimS = a; CV.hov = snapAt(a[0], a[1]); const w = S2W(a[0], a[1]); $("vCoord").textContent = `X ${fmt(w[0])}  Y ${fmt(w[1])}`; vDraw(); return }
       }
-      if (drag && ptr.size === 1) { const dx = p[0] - drag.x, dy = p[1] - drag.y; if (drag.moved || Math.hypot(dx, dy) > 6) { drag.moved = true; CV.tx = drag.tx + dx; CV.ty = drag.ty + dy; vDraw(); return } }
+      if (drag && ptr.size === 1) { const dx = p[0] - drag.x, dy = p[1] - drag.y; if (drag.moved || Math.hypot(dx, dy) > 6) { clearTimeout(drag.lp); drag.moved = true; CV.tx = drag.tx + dx; CV.ty = drag.ty + dy; vDraw(); return } }
       if (CV.loaded) {
          const w = S2W(p[0], p[1]); $("vCoord").textContent = CV.mode === "pdf" ? `X ${fmt(w[0] * curF())} m  Y ${fmt(w[1] * curF())} m` : `X ${fmt(w[0])}  Y ${fmt(w[1])}`;
          if (CV.tool === "pick") CV.pickHov = pickAt(p[0], p[1]); else if (CV.tool !== "pan" && e.pointerType === "mouse") { ptrT = "mouse"; CV.hov = snapAt(p[0], p[1]) } vDraw()
@@ -868,6 +889,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    });
    const up = e => {
       const p = rel(e); ptr.delete(e.pointerId); if (pinch) { if (ptr.size < 2) pinch = null; drag = null; return }
+      if (drag) clearTimeout(drag.lp);
       if (drag && drag.aim) { const h = CV.hov; CV.aimS = null; CV.hov = null; if (h) vPlace(h); else vDraw() } else if (drag && !drag.moved && drag.btn === 0) vClick(p[0], p[1]); drag = null
    };
    cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", e => { ptr.delete(e.pointerId); pinch = null; drag = null; CV.aimS = null; CV.hov = null; vDraw() });
