@@ -2546,3 +2546,22 @@ body.noScroll {
 .mi input { padding-right: 30px }
 .mi .mx { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; background: none; color: var(--mute); font-size: 20px; line-height: 1; border-radius: 6px; cursor: pointer }
 .mi .mx:hover, .mi .mx:focus-visible { background: var(--line); color: var(--ink) }
+
+/* Barra del visor con íconos */
+.vb .vic { flex: none }
+.vbr { display: none }
+.vtip { position: fixed; z-index: 70; background: #141414; color: #fff; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 8px; white-space: nowrap; box-shadow: 0 6px 18px rgb(0 0 0/.25); pointer-events: none; transform: translate(-50%, -100%) }
+.vtip::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: #141414 }
+.vbar [data-tip] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none }
+@media(max-width:600px) {
+    .vbar { gap: 6px }
+    .vbar .vtl, .vbar .vsep, .vunits > span { display: none }
+    .vbr { display: block; flex-basis: 100%; height: 0 }
+    .vbar > .vb, .vbar > label.vb { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0; justify-content: center; border-radius: 8px }
+    .vbar > .osn { flex: 1.5 1 0; min-width: 0 }
+    .osn .vb.vi { flex: 1; min-height: 46px; border-radius: 8px 0 0 8px }
+    .osn .vb.vcar { min-height: 46px; border-radius: 0 8px 8px 0 }
+    .vbar > .vunits { flex: 1.7 1 0; min-width: 0; margin-left: 0 }
+    .vunits .cb { width: 100% }
+    .vpg { flex-basis: 100%; justify-content: center }
+}

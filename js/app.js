@@ -490,7 +490,9 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const aci = i => { i = Math.abs(+i || 7); return ACI[i] || `hsl(${(i * 137) % 360} 65% 62%)` };
    const UNITS = { 1: .0254, 2: .3048, 4: .001, 5: .01, 6: 1 };
    const UNAME = { "1": "metros", "0.01": "centímetros", "0.001": "milímetros", "0.3048": "pies", "0.0254": "pulgadas" };
-   const uCb = selCombo("vUnitsCb", "vUnits", "Metros"), scCb = selCombo("vScaleCb", "vScale", "1:100");
+   // En teléfono las unidades se muestran abreviadas (el nombre completo va debajo en la lista)
+   const UCORTO = matchMedia("(max-width:600px)").matches; if (UCORTO) { const C = { "1": "m", "0.01": "cm", "0.001": "mm", "0.3048": "pies", "0.0254": "pulg.", "cal": "Calibr." }; for (const o of $("vUnits").options) { o.dataset.l = o.text; o.text = C[o.value] || o.text } }
+   const uCb = selCombo("vUnitsCb", "vUnits", UCORTO ? "m" : "Metros", UCORTO ? v => { const o = [...$("vUnits").options].find(x => x.value === v); return o ? o.dataset.l : "" } : undefined), scCb = selCombo("vScaleCb", "vScale", "1:100");
    const PT = 0.0254 / 72;// metros por punto de PDF a escala 1:1
    const curF = () => CV.mode === "pdf" ? (CV.ps[CV.page] || PT * 100) : CV.f;
    const fOf = m => m.page ? (CV.ps[m.page] || PT * 100) : CV.f;
@@ -687,8 +689,9 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          const pts = [...CV.cur, ...(CV.hov ? [CV.hov] : [])]; ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) });
          if (CV.tool === "area" && pts.length > 2) { ctx.closePath(); ctx.fillStyle = "rgb(200 55 30/.18)"; ctx.fill() } ctx.strokeStyle = "#ffb199"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
          for (const p of CV.cur) { const [x, y] = W2S(p); ctx.fillStyle = "#ffb199"; ctx.fillRect(x - 3, y - 3, 6, 6) }
-         const lv = (CV.tool === "dist" || CV.tool === "cal") && CV.hov ? Math.hypot(CV.hov[0] - CV.cur[0][0], CV.hov[1] - CV.cur[0][1]) * curF() : null; if (lv != null) { const [x, y] = W2S(CV.hov); label(`${fmt(lv)} m`, x + 12, y - 12) }
+         const lv = (CV.tool === "dist" || CV.tool === "cal") && CV.hov ? Math.hypot(CV.hov[0] - CV.cur[0][0], CV.hov[1] - CV.cur[0][1]) * curF() : null; if (lv != null) { const [x, y] = W2S(CV.hov), [x0, y0] = W2S(CV.cur[0]); label(`${fmt(lv)} m`, (x + x0) / 2 + 30, (y + y0) / 2) }
       }
+      if (CV.aimS && !(CV.hov && CV.hov.snap)) { const [x, y] = CV.hov ? W2S(CV.hov) : CV.aimS; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.lineTo(x - 4, y); ctx.moveTo(x + 4, y); ctx.lineTo(x + 14, y); ctx.moveTo(x, y - 14); ctx.lineTo(x, y - 4); ctx.moveTo(x, y + 4); ctx.lineTo(x, y + 14); ctx.stroke() }
       if (CV.tool !== "pan" && CV.tool !== "pick") snapMark(CV.hov && CV.hov.snap ? CV.hov : CV.mk)
    }
    function label(t, x, y) { ctx.font = "600 13px system-ui,sans-serif"; const w = ctx.measureText(t).width + 12; ctx.fillStyle = "rgb(0 0 0/.75)"; ctx.fillRect(x - w / 2, y - 11, w, 22); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, x, y); ctx.textAlign = "start"; ctx.textBaseline = "alphabetic" }
@@ -708,7 +711,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    try { const o = JSON.parse(localStorage.getItem("tramitaOsnap")); if (o) { OSN.on = o.on !== false; OSN.orto = !!o.orto; Object.assign(OSN.k, o.k || {}) } } catch (e) { }
    const osnSave = () => { try { localStorage.setItem("tramitaOsnap", JSON.stringify(OSN)) } catch (e) { } };
    const OSN_N = { ext: "Extremo", med: "Punto medio", int: "Intersección", per: "Perpendicular", cer: "Cercano", cen: "Centro" };
-   let ptrT = "mouse";
+   let ptrT = "mouse"; const AIM = 64;
    function snapAt(sx, sy) {
       const w = S2W(sx, sy); if (!CV.loaded) return w;
       const R = (ptrT === "mouse" ? 12 : 24) / CV.s, R2 = R * R, base = CV.cur.length && CV.tool !== "pick" ? CV.cur[CV.cur.length - 1] : null;
@@ -727,10 +730,13 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
                if (K.int || K.per || K.cer) { const a = CV.gs.get(key); if (a) for (const n of a) if (!seen.has(n) && sg.length < 160) { seen.add(n); sg.push(n) } }
             }
             const S = CV.segs;
+            // Perpendicular (como AutoCAD): basta con que el cursor toque la línea; el punto es el pie de la perpendicular desde el punto anterior
+            let per = null, pd = R2;
             if (K.per && base) for (const n of sg) {
                const ax = S[n], ay = S[n + 1], bx = S[n + 2], by = S[n + 3], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy; if (L2 < 1e-18) continue;
+               const tc = Math.max(0, Math.min(1, ((w[0] - ax) * dx + (w[1] - ay) * dy) / L2)), dc = (ax + tc * dx - w[0]) ** 2 + (ay + tc * dy - w[1]) ** 2; if (dc >= pd) continue;
                const t = ((base[0] - ax) * dx + (base[1] - ay) * dy) / L2; if (t < -1e-9 || t > 1 + 1e-9) continue; const fx = ax + t * dx, fy = ay + t * dy;
-               if ((fx - base[0]) ** 2 + (fy - base[1]) ** 2 < 1e-18) continue; const d = (fx - w[0]) ** 2 + (fy - w[1]) ** 2; if (d < R2) cand(fx, fy, "per", d)
+               if ((fx - base[0]) ** 2 + (fy - base[1]) ** 2 < 1e-18) continue; pd = dc; per = [fx, fy]
             }
             if (K.int) for (let a = 0; a < sg.length; a++) {
                const n = sg[a], ax = S[n], ay = S[n + 1], rx = S[n + 2] - ax, ry = S[n + 3] - ay;
@@ -741,6 +747,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
                   const d = (x - w[0]) ** 2 + (y - w[1]) ** 2; if (d < R2) cand(x, y, "int", d * .8)
                }
             }
+            if (!best && per) { best = per; best.k = "per" }
             if (!best && K.cer) { let cd = R2; for (const n of sg) { const ax = S[n], ay = S[n + 1], dx = S[n + 2] - ax, dy = S[n + 3] - ay, L2 = dx * dx + dy * dy; const t = L2 < 1e-18 ? 0 : Math.max(0, Math.min(1, ((w[0] - ax) * dx + (w[1] - ay) * dy) / L2)), x = ax + t * dx, y = ay + t * dy, d = (x - w[0]) ** 2 + (y - w[1]) ** 2; if (d < cd) { cd = d; best = [x, y]; best.k = "cer" } } }
          }
       }
@@ -772,11 +779,22 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
 
    // --- Herramientas ---
    const HINT = { pan: "", dist: "Distancia: toca el punto inicial y el final. La marca verde indica la referencia usada.", area: "Área: toca cada vértice del recinto. Para cerrar, toca el primer punto o usa «Terminar área».", pick: "Área de polilínea: toca dentro de un recinto dibujado con una polilínea cerrada.", cal: "Calibrar: toca los dos extremos de una cota o medida conocida; luego escribe su longitud real." };
+   const TOQUE = matchMedia("(pointer: coarse)").matches, HINT_T = { dist: "Distancia: toca cada punto, o arrastra un dedo para apuntar con la mira. Con dos dedos mueves el plano.", area: "Área: toca cada vértice, o arrastra un dedo para apuntar. Toca el primer punto o «Terminar área» para cerrar. Con dos dedos mueves el plano.", cal: "Calibrar: marca los dos extremos de una cota conocida (toca o arrastra para apuntar) y escribe su longitud real." };
    function setTool(t) {
       CV.tool = t; CV.cur = []; CV.pickHov = null; CV.mk = null; document.querySelectorAll(".vbar [data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t)); $("vCan").classList.toggle("pan", t === "pan");
-      $("vHint").hidden = !HINT[t] || !CV.loaded; $("vHint").textContent = HINT[t]; $("vAct").hidden = true; $("vCal").hidden = true; vDraw()
+      $("vHint").hidden = !HINT[t] || !CV.loaded; $("vHint").textContent = (TOQUE && HINT_T[t]) || HINT[t]; $("vAct").hidden = true; $("vCal").hidden = true; vDraw()
    }
    document.querySelectorAll(".vbar [data-tool]").forEach(b => b.addEventListener("click", () => { if (!b.disabled) setTool(b.dataset.tool) }));
+   // Mantener presionado un botón de la barra muestra su nombre (teléfono)
+   { let lpT = 0, lpEl = null; const tip = $("vTip"), hide = () => { clearTimeout(lpT); tip.hidden = true };
+      $("pgVisor").querySelector(".vbar").addEventListener("pointerdown", e => {
+         if (e.pointerType === "mouse") return; const b = e.target.closest("[data-tip]"); if (!b) return; lpEl = b; b._lp = false; clearTimeout(lpT);
+         lpT = setTimeout(() => { const r = b.getBoundingClientRect(); tip.textContent = b.dataset.tip; tip.style.left = Math.min(innerWidth - 90, Math.max(90, r.left + r.width / 2)) + "px"; tip.style.top = (r.top - 10) + "px"; tip.hidden = false; b._lp = true }, 450)
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(ev => $("pgVisor").querySelector(".vbar").addEventListener(ev, () => { clearTimeout(lpT); if (!tip.hidden) setTimeout(hide, 700) }));
+      $("pgVisor").querySelector(".vbar").addEventListener("click", e => { const b = e.target.closest("[data-tip]"); if (b && b._lp) { b._lp = false; e.preventDefault(); e.stopImmediatePropagation() } }, true);
+      $("pgVisor").querySelector(".vbar").addEventListener("contextmenu", e => { if (e.target.closest("[data-tip]")) e.preventDefault() })
+   }
    // Botones de referencias (OSNAP) y Orto
    function osnDraw() {
       $("vOsnap").classList.toggle("on", OSN.on); $("vOsnap").setAttribute("aria-pressed", OSN.on); $("vOrto").classList.toggle("on", OSN.orto); $("vOrto").setAttribute("aria-pressed", OSN.orto);
@@ -801,7 +819,10 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       if (!CV.loaded) return; const t = CV.tool;
       if (t === "pick") { const c = pickAt(sx, sy); if (c) addMeas("area", c.pts.map(p => [p[0], p[1]]), c.area); return }
       if (t === "pan") { return }
-      const p = snapAt(sx, sy); if (ptrT !== "mouse") CV.mk = p.snap ? p : null;
+      vPlace(snapAt(sx, sy))
+   }
+   function vPlace(p) {
+      const t = CV.tool; if (ptrT !== "mouse") CV.mk = p.snap ? p : null;
       if (t === "dist") { CV.cur.push(p); if (CV.cur.length === 2) { addMeas("dist", CV.cur.slice()); CV.cur = [] } vDraw(); return }
       if (t === "cal") { if (CV.cur.length >= 2) CV.cur = []; CV.cur.push([p[0], p[1]]); if (CV.cur.length === 2) { $("vCal").hidden = false; $("vCalIn").value = ""; setTimeout(() => $("vCalIn").focus(), 30) } vDraw(); return }
       if (t === "area") { if (CV.cur.length > 2) { const f = CV.cur[0]; if (p[0] === f[0] && p[1] === f[1]) { finishArea(); return } } CV.cur.push([p[0], p[1]]); $("vAct").hidden = false; vDraw() }
@@ -826,7 +847,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const rel = e => { const r = cvs.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
    cvs.addEventListener("pointerdown", e => {
       cvs.setPointerCapture(e.pointerId); const p = rel(e); ptr.set(e.pointerId, p); ptrT = e.pointerType || "mouse"; CV.mk = null;
-      if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s: CV.s, tx: CV.tx, ty: CV.ty }; drag = null }
+      if (ptr.size === 2) { CV.aimS = null; CV.hov = null; const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s: CV.s, tx: CV.tx, ty: CV.ty }; drag = null }
       else drag = { x: p[0], y: p[1], tx: CV.tx, ty: CV.ty, moved: false, btn: e.button }
    });
    cvs.addEventListener("pointermove", e => {
@@ -834,6 +855,10 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       if (pinch && ptr.size === 2) {
          const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], k = d / pinch.d;
          CV.s = pinch.s * k; CV.tx = m[0] - (pinch.m[0] - pinch.tx) * k; CV.ty = m[1] - (pinch.m[1] - pinch.ty) * k; vDraw(); return
+      }
+      if (drag && ptr.size === 1 && drag.aim !== false && e.pointerType !== "mouse" && CV.loaded && ["dist", "area", "cal"].includes(CV.tool)) {
+         // Teléfono: arrastrar con un dedo apunta (la mira va arriba del dedo para verla); dos dedos mueven y acercan
+         if (drag.aim || Math.hypot(p[0] - drag.x, p[1] - drag.y) > 6) { drag.aim = true; drag.moved = true; const a = [p[0], p[1] - AIM]; CV.aimS = a; CV.hov = snapAt(a[0], a[1]); const w = S2W(a[0], a[1]); $("vCoord").textContent = `X ${fmt(w[0])}  Y ${fmt(w[1])}`; vDraw(); return }
       }
       if (drag && ptr.size === 1) { const dx = p[0] - drag.x, dy = p[1] - drag.y; if (drag.moved || Math.hypot(dx, dy) > 6) { drag.moved = true; CV.tx = drag.tx + dx; CV.ty = drag.ty + dy; vDraw(); return } }
       if (CV.loaded) {
@@ -843,9 +868,9 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    });
    const up = e => {
       const p = rel(e); ptr.delete(e.pointerId); if (pinch) { if (ptr.size < 2) pinch = null; drag = null; return }
-      if (drag && !drag.moved && drag.btn === 0) vClick(p[0], p[1]); drag = null
+      if (drag && drag.aim) { const h = CV.hov; CV.aimS = null; CV.hov = null; if (h) vPlace(h); else vDraw() } else if (drag && !drag.moved && drag.btn === 0) vClick(p[0], p[1]); drag = null
    };
-   cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", e => { ptr.delete(e.pointerId); pinch = null; drag = null });
+   cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", e => { ptr.delete(e.pointerId); pinch = null; drag = null; CV.aimS = null; CV.hov = null; vDraw() });
    cvs.addEventListener("pointerleave", () => { if (!ptr.size) { CV.hov = null; CV.pickHov = null; vDraw() } });
    cvs.addEventListener("wheel", e => { e.preventDefault(); const p = rel(e), k = Math.exp(-e.deltaY * .0015); CV.tx = p[0] - (p[0] - CV.tx) * k; CV.ty = p[1] - (p[1] - CV.ty) * k; CV.s *= k; vDraw() }, { passive: false });
    cvs.addEventListener("dblclick", e => { if (CV.tool === "area") { e.preventDefault(); finishArea() } });
