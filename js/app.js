@@ -5,6 +5,8 @@
     const zKey = z => z.startsWith("ZE-") ? z.slice(3) : z.split("-").pop();
     const C8M = Object.fromEntries(C8.map(c => [c[0], c]));
     const $ = id => document.getElementById(id);
+    // Teléfono o tableta: las casillas de cantidad usan el teclado tipo calculadora de la app
+    const KT = matchMedia("(pointer: coarse)").matches;
     const L = n => "L " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const norm = s => String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -97,7 +99,7 @@
       lines.forEach(l => { if (l.c && !okC(l.c)) l.c = "" });
       $("lines").innerHTML = lines.map((l, i) => {
          const c = C8M[l.c]; return `<div class="ln${(l.c === "vexc" && isUni()) || (l.c === "viv" && vAmp()) ? " tall" : ""}" data-i="${i}"><div class="c1"><label>Descripción</label><div class="cb" id="lcb${i}"></div></div>
-<div class="qbox"><div><label for="lq${i}">${l.c === "vexc" ? "Excedente (m²)" : l.c === "viv" && vAmp() ? "Ampliación (m²)" : `Cantidad${c ? ` (${c[2]})` : ""}`}</label><div class="exw"><input id="lq${i}" data-f="q" type="text" inputmode="text" autocomplete="off" value="${l.q || ""}"></div></div>${(l.c === "vexc" && isUni()) || (l.c === "viv" && vAmp()) ? `<div><label for="lt${i}">${l.c === "vexc" ? "Vivienda total (m²)" : "Existente (m²)"}</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="text" autocomplete="off" value="${l.t || ""}"></div></div>` : ""}</div>
+<div class="qbox"><div><label for="lq${i}">${l.c === "vexc" ? "Excedente (m²)" : l.c === "viv" && vAmp() ? "Ampliación (m²)" : `Cantidad${c ? ` (${c[2]})` : ""}`}</label><div class="exw"><input id="lq${i}" data-f="q" type="text" inputmode="${KT ? "none" : "text"}" autocomplete="off" value="${l.q || ""}"></div></div>${(l.c === "vexc" && isUni()) || (l.c === "viv" && vAmp()) ? `<div><label for="lt${i}">${l.c === "vexc" ? "Vivienda total (m²)" : "Existente (m²)"}</label><div class="exw"><input id="lt${i}" data-f="t" type="text" inputmode="${KT ? "none" : "text"}" autocomplete="off" value="${l.t || ""}"></div></div>` : ""}</div>
 <div class="sub">${subHTML(l)}</div><button class="del" type="button" aria-label="Eliminar línea" data-del="${i}">×</button></div>`
       }).join("");
       lines.forEach((l, i) => combo($("lcb" + i), itemList, () => l.c, v => { l.c = v; drawLines(); const q = $("lq" + i); q && q.focus() }, "Escribe o elige, ej.: cerco"));
@@ -989,6 +991,47 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       catch (err) { console.error(err); $("vFileInfo").textContent = err.message || "No se pudo abrir el archivo."; $("vEmpty").hidden = false; $("vEmpty").innerHTML = `<b>No se pudo abrir el plano</b><span>${esc(err.message || "Error desconocido")}</span>${err.det ? `<small style="opacity:.7;font:12px ui-monospace,monospace;max-width:90%;word-break:break-word">Detalle técnico: ${esc(err.det)}</small>` : ""}` }
       finally { $("vLoad").hidden = true }
    });
+   // ===== Teclado tipo calculadora (solo en pantallas táctiles) =====
+   // Casillas de cantidad de las líneas de obra y medida real al calibrar en el visor.
+   {
+      const okInp = el => el && el.tagName === "INPUT" && (el.dataset.f === "q" || el.dataset.f === "t" || el.id === "vCalIn");
+      if (KT) $("vCalIn").setAttribute("inputmode", "none");
+      const SV = (d, w, h) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const IC = { bs: SV('<path d="M8 2h15a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8L2 10z"/><path d="M12 7l6 6M18 7l-6 6"/>', 26, 20), ok: SV('<path d="M5 12.5l4.5 4.5L19 7" stroke-width="2.4"/>', 24, 24), kb: SV('<rect x="1" y="2" width="24" height="16" rx="2" stroke-width="1.6"/><path d="M5 7h1M9 7h1M13 7h1M17 7h1M5 11h1M9 11h1M13 11h1M17 11h1M8 15h10" stroke-width="2"/>', 26, 20), nx: SV('<path d="M3 11h16M14 6l5 5-5 5M22 4v14"/>', 24, 22) };
+      const K = [["(", "("], [")", ")"], ["÷", "÷"], ["7", "7", "n"], ["8", "8", "n"], ["9", "9", "n"], ["bs", IC.bs, "", "Borrar un carácter"],
+         ["izq", "‹", "", "Mover a la izquierda"], ["der", "›", "", "Mover a la derecha"], ["×", "×"], ["4", "4", "n"], ["5", "5", "n"], ["6", "6", "n"], ["clr", "Borrar", "s", "Borrar todo"],
+         ["eq", "=", "", "Resolver"], ["sig", IC.nx, "", "Siguiente casilla"], ["-", "−"], ["1", "1", "n"], ["2", "2", "n"], ["3", "3", "n"], ["ok", IC.ok, "ok", "Listo"],
+         ["kb", IC.kb, "w", "Usar el teclado del teléfono"], ["+", "+"], ["0", "0", "n z"], [".", ".", "n"]];
+      const kp = document.createElement("div"); kp.className = "kp"; kp.id = "kp"; kp.hidden = true;
+      kp.innerHTML = `<div class="kpb"><span class="e" id="kpE"></span><span class="r" id="kpR"></span></div><div class="kpg">${K.map(([k, t, c, a]) => `<button type="button" data-k="${esc(k)}"${c ? ` class="${c}"` : ""}${a ? ` aria-label="${a}"` : ""}>${t}</button>`).join("")}</div>`;
+      document.body.appendChild(kp);
+      let cur = null;
+      const bar = () => { if (!cur) return; const v = cur.value, r = calcExpr(v); $("kpE").textContent = v; $("kpR").textContent = !v.trim() ? "" : r == null ? "No válida" : hasOp(v) ? "= " + r.toLocaleString("en-US", { maximumFractionDigits: 2 }) : ""; $("kpR").classList.toggle("bad", !!v.trim() && r == null) };
+      const show = el => { cur = el; kp.hidden = false; document.body.classList.add("kpOn"); document.body.style.paddingBottom = kp.offsetHeight + "px"; bar(); setTimeout(() => { const r = (el.closest(".ln") || el).getBoundingClientRect(), lim = innerHeight - kp.offsetHeight - 16; const d = r.bottom > lim ? r.bottom - lim : r.top < 70 ? r.top - 70 : 0; if (d) scrollBy({ top: d, behavior: "smooth" }) }, 30) };
+      const hide = () => { cur = null; kp.hidden = true; document.body.classList.remove("kpOn"); document.body.style.paddingBottom = "" };
+      const fire = () => { cur.dispatchEvent(new Event("input", { bubbles: true })); bar() };
+      const put = t => { const a = cur.selectionStart ?? cur.value.length, b = cur.selectionEnd ?? a; cur.setRangeText(t, a, b, "end"); fire() };
+      const lista = () => [...document.querySelectorAll('input[data-f="q"], input[data-f="t"]')].filter(e => e.offsetParent);
+      document.addEventListener("focusin", e => { if (!KT || !okInp(e.target)) return; if (e.target.dataset.kb === "1") { hide(); return } show(e.target) });
+      document.addEventListener("focusout", e => { if (!okInp(e.target)) return; const el = e.target; if (el.dataset.kb === "1" && !el._kbSwitch) { el.dataset.kb = ""; el.setAttribute("inputmode", "none") } setTimeout(() => { if (!okInp(document.activeElement)) hide() }, 0) });
+      document.addEventListener("input", e => { if (e.target === cur) bar() });
+      // Las teclas no quitan el foco de la casilla
+      kp.addEventListener("mousedown", e => e.preventDefault());
+      kp.addEventListener("click", e => {
+         const b = e.target.closest("button[data-k]"); if (!b || !cur) return; const k = b.dataset.k, el = cur;
+         if (k.length === 1 || k === "÷" || k === "×") return put(k);
+         const a = el.selectionStart ?? el.value.length, z = el.selectionEnd ?? a;
+         if (k === "bs") { if (a !== z) el.setRangeText("", a, z, "end"); else if (a > 0) el.setRangeText("", a - 1, a, "end"); fire() }
+         else if (k === "clr") { el.value = ""; fire() }
+         else if (k === "izq") { const p = Math.max(0, a - 1); el.setSelectionRange(p, p) }
+         else if (k === "der") { const p = Math.min(el.value.length, z + 1); el.setSelectionRange(p, p) }
+         else if (k === "eq") { const r = calcExpr(el.value); if (r != null && el.value.trim()) { el.value = String(Math.round(r * 100) / 100); fire() } }
+         else if (k === "sig") { const L = lista(), i = L.indexOf(el); if (i >= 0 && i < L.length - 1) L[i + 1].focus(); else el.blur() }
+         else if (k === "ok") { if (el.id === "vCalIn") $("vCalOk").click(); else el.blur() }
+         else if (k === "kb") { el.dataset.kb = "1"; el.setAttribute("inputmode", el.id === "vCalIn" ? "decimal" : "text"); el._kbSwitch = true; el.blur(); el._kbSwitch = false; hide(); el.focus() }
+      });
+   }
+
    route();
 
 }
