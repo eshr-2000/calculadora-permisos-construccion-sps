@@ -2583,12 +2583,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 .cb .cbv.ph { color: var(--mute) }
 
 /* Teclado tipo calculadora (pantallas táctiles) */
-.kp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); background: light-dark(#e4e1dc, #202124); border-top: 1px solid light-dark(#d3cfc8, #3a3b40); box-shadow: 0 -6px 20px rgb(0 0 0/.18); user-select: none; -webkit-user-select: none; touch-action: manipulation }
+.kp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; padding: 0 6px calc(8px + env(safe-area-inset-bottom)); background: light-dark(#e4e1dc, #202124); border-top: 1px solid light-dark(#d3cfc8, #3a3b40); box-shadow: 0 -6px 20px rgb(0 0 0/.18); user-select: none; -webkit-user-select: none; touch-action: manipulation }
 .kpb { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; padding: 4px 8px 8px; color: light-dark(#141414, #fff); font-size: 15px }
 .kpb .e { opacity: .75; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .kpb .r { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap }
 .kpb .r.bad { color: var(--brick); font-size: 15px }
-.kpg { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 52px; gap: 5px; max-width: 560px; margin: 0 auto }
+.kpg { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: var(--kpr, 52px); gap: 5px; max-width: 560px; margin: 0 auto }
 .kpg button { border: 0; border-radius: 8px; padding: 0; background: light-dark(#cfcbc4, #3a3b40); color: light-dark(#141414, #fff); box-shadow: 0 1px 0 rgb(0 0 0/.12); font: inherit; font-size: 21px; font-weight: 500; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent }
 .kpg button:active { filter: brightness(.88) }
 .kpg .n { background: light-dark(#fff, #55575d); font-size: 24px }
@@ -2596,3 +2596,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 .kpg .ok { background: #c8371e; color: #fff; grid-row: span 2 }
 .kpg .z, .kpg .w { grid-column: span 2 }
 @media print { .kp { display: none !important } }
+.kph { display: flex; justify-content: center; align-items: center; height: 22px; cursor: ns-resize; touch-action: none }
+.kph i { width: 44px; height: 5px; border-radius: 3px; background: light-dark(#a9a39a, #6b6d73) }
+.kp.drag .kph i { background: var(--brick) }
+.kpg .kpv { border-radius: 8px; background: light-dark(#cfcbc4, #3a3b40); box-shadow: 0 1px 0 rgb(0 0 0/.12) }
