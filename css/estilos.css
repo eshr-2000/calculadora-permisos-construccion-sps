@@ -2583,7 +2583,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 .cb .cbv.ph { color: var(--mute) }
 
 /* Teclado tipo calculadora (pantallas táctiles) */
-.kp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; padding: 0 6px calc(8px + env(safe-area-inset-bottom)); background: light-dark(#e4e1dc, #202124); border-top: 1px solid light-dark(#d3cfc8, #3a3b40); box-shadow: 0 -6px 20px rgb(0 0 0/.18); user-select: none; -webkit-user-select: none; touch-action: manipulation }
+.kp { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; padding: 0 6px calc(8px + env(safe-area-inset-bottom)); background: light-dark(#e4e1dc, #202124); border-top: 1px solid light-dark(#d3cfc8, #3a3b40); box-shadow: 0 -6px 20px rgb(0 0 0/.18); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation }
 .kpb { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; padding: 4px 8px 8px; color: light-dark(#141414, #fff); font-size: 15px }
 .kpb .e { opacity: .75; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .kpb .r { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap }

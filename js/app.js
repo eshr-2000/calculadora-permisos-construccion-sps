@@ -1029,9 +1029,20 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       document.addEventListener("focusout", e => { if (!okInp(e.target)) return; setTimeout(() => { if (!okInp(document.activeElement)) hide() }, 0) });
       document.addEventListener("input", e => { if (e.target === cur) bar() });
       // Las teclas no quitan el foco de la casilla
+      // Las teclas actúan al tocarlas (no al soltar) y no quitan el foco de la casilla.
+      // Bloquear el toque largo del sistema evita que al mantener presionado se cierre el teclado.
       kp.addEventListener("mousedown", e => e.preventDefault());
-      kp.addEventListener("click", e => {
-         const b = e.target.closest("button[data-k]"); if (!b || !cur) return; const k = b.dataset.k, el = cur;
+      kp.addEventListener("touchstart", e => { if (!e.target.closest(".kph")) e.preventDefault() }, { passive: false });
+      kp.addEventListener("contextmenu", e => e.preventDefault());
+      // Mantener presionado borrar (o ‹ ›) repite la acción, como en el teclado del teléfono
+      let rep = 0; const stop = () => { clearTimeout(rep); clearInterval(rep); rep = 0 };
+      kp.addEventListener("pointerdown", e => {
+         const b = e.target.closest("button[data-k]"); if (!b || !cur) return; e.preventDefault(); stop(); tecla(b.dataset.k);
+         if (["bs", "izq", "der"].includes(b.dataset.k)) rep = setTimeout(() => { rep = setInterval(() => cur ? tecla(b.dataset.k) : stop(), 70) }, 400)
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(t => kp.addEventListener(t, stop));
+      const tecla = k => {
+         const el = cur; if (!el) return;
          if (k.length === 1 || k === "÷" || k === "×") return put(k);
          const a = el.selectionStart ?? el.value.length, z = el.selectionEnd ?? a;
          if (k === "bs") { if (a !== z) el.setRangeText("", a, z, "end"); else if (a > 0) el.setRangeText("", a - 1, a, "end"); fire() }
@@ -1041,7 +1052,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          else if (k === "eq") { const r = calcExpr(el.value); if (r != null && el.value.trim()) { el.value = String(Math.round(r * 100) / 100); fire() } }
          else if (k === "sig") { const L = lista(), i = L.indexOf(el); if (i >= 0 && i < L.length - 1) L[i + 1].focus(); else el.blur() }
          else if (k === "ok") { if (el.id === "vCalIn") $("vCalOk").click(); else el.blur() }
-      });
+      };
    }
 
    route();
