@@ -1026,7 +1026,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const put = t => { const a = cur.selectionStart ?? cur.value.length, b = cur.selectionEnd ?? a; cur.setRangeText(t, a, b, "end"); fire() };
       const lista = () => [...document.querySelectorAll('input[data-f="q"], input[data-f="t"]')].filter(e => e.offsetParent);
       document.addEventListener("focusin", e => { if (KT && okInp(e.target)) show(e.target) });
-      document.addEventListener("focusout", e => { if (!okInp(e.target)) return; setTimeout(() => { if (!okInp(document.activeElement)) hide() }, 0) });
+      document.addEventListener("focusout", e => { if (!okInp(e.target)) return; setTimeout(() => { if (okInp(document.activeElement)) return; if (dedo && cur) { cur.focus(); return } hide() }, 0) });
       document.addEventListener("input", e => { if (e.target === cur) bar() });
       // Las teclas no quitan el foco de la casilla
       // Las teclas actúan al tocarlas (no al soltar) y no quitan el foco de la casilla.
@@ -1035,9 +1035,9 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       kp.addEventListener("touchstart", e => { if (!e.target.closest(".kph")) e.preventDefault() }, { passive: false });
       kp.addEventListener("contextmenu", e => e.preventDefault());
       // Mantener presionado borrar (o ‹ ›) repite la acción, como en el teclado del teléfono
-      let rep = 0; const stop = () => { clearTimeout(rep); clearInterval(rep); rep = 0 };
+      let rep = 0, dedo = false; const stop = () => { clearTimeout(rep); clearInterval(rep); rep = 0; dedo = false };
       kp.addEventListener("pointerdown", e => {
-         const b = e.target.closest("button[data-k]"); if (!b || !cur) return; e.preventDefault(); stop(); tecla(b.dataset.k);
+         const b = e.target.closest("button[data-k]"); if (!b || !cur) return; e.preventDefault(); stop(); dedo = b.dataset.k !== "ok" && b.dataset.k !== "sig"; tecla(b.dataset.k);
          if (["bs", "izq", "der"].includes(b.dataset.k)) rep = setTimeout(() => { rep = setInterval(() => cur ? tecla(b.dataset.k) : stop(), 70) }, 400)
       });
       ["pointerup", "pointercancel", "pointerleave"].forEach(t => kp.addEventListener(t, stop));
