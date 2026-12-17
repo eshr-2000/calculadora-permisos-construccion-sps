@@ -2615,3 +2615,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 /* Ningún contenido debe ensanchar la página (clip no rompe los elementos fijos ni los "sticky") */
 html, body { overflow-x: clip }
 .kpb .r { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+
+/* Aviso breve cuando se intenta pasar del máximo */
+.lim { animation: qLim .35s }
+@keyframes qLim { 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }

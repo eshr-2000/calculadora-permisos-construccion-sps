@@ -93,6 +93,9 @@
    };
    // Máximo que acepta una casilla de cantidad (m², m³, ml o unidades): el resultado de la operación, no lo que se teclea
    const QMAX = 9999999, qOk = v => v != null && v >= 0 && v <= QMAX;
+   // ¿Este texto pasa del máximo? (un número escrito o el resultado de la operación). Se usa para no dejar escribir de más.
+   const excede = t => { t = String(t).replace(/,/g, ""); if ((t.match(/\d+(\.\d*)?/g) || []).some(n => +n > QMAX)) return true; const v = calcExpr(t); return v != null && v > QMAX };
+   const sacude = el => { el.classList.remove("lim"); void el.offsetWidth; el.classList.add("lim") };
    const hasOp = s => /[-+*/x×÷()]/i.test(String(s || "").replace(/^\s*-/, ""));
    const exHTML = v => v == null ? '<span class="res bad">No válida</span>' : v > QMAX ? '<span class="res bad">Máximo 9,999,999</span>' : `<span class="res">= ${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>`;
    let lines = [];
@@ -112,6 +115,11 @@
       const fd = e.target.dataset.f; if (fd !== "q" && fd !== "t") return; const r = e.target.closest(".ln"), l = lines[+r.dataset.i]; const raw = e.target.value, v = calcExpr(raw), ok = qOk(v); l[fd] = ok ? v : 0; l[fd === "q" ? "e" : "te"] = raw;
       const w = e.target.parentElement, sp = w.querySelector(".res"); if (sp) sp.remove(); if (!ok && raw.trim() !== "" && (v > QMAX || !/[-+*/x×÷(]\s*$/i.test(raw))) w.insertAdjacentHTML("beforeend", exHTML(v > QMAX ? v : null)); e.target.classList.remove("bad");
       r.querySelector(".sub").innerHTML = subHTML(l); calc()
+   });
+   $("lines").addEventListener("beforeinput", e => {
+      const el = e.target, fd = el.dataset.f; if ((fd !== "q" && fd !== "t") || !e.data || !/^insert/.test(e.inputType)) return;
+      const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a, nv = el.value.slice(0, a) + e.data + el.value.slice(b);
+      if (excede(nv)) { e.preventDefault(); sacude(el) }
    });
    $("lines").addEventListener("focusout", e => {
       const fd = e.target.dataset.f; if (fd !== "q" && fd !== "t") return; const raw = e.target.value, v = calcExpr(raw), w = e.target.parentElement, sp = w.querySelector(".res");
@@ -1027,6 +1035,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const hide = () => { cur = null; kp.hidden = true; document.body.classList.remove("kpOn"); document.body.style.paddingBottom = "" };
       const fire = () => { cur.dispatchEvent(new Event("input", { bubbles: true })); bar() };
       const put = t => { const a = cur.selectionStart ?? cur.value.length, b = cur.selectionEnd ?? a;
+         if (cur.id !== "vCalIn" && excede(cur.value.slice(0, a) + t + cur.value.slice(b))) { sacude(kp.querySelector(".kpb")); sacude(cur); $("kpR").textContent = "Máximo 9,999,999"; $("kpR").classList.add("bad"); clearTimeout(put.t); put.t = setTimeout(bar, 1200); return }
          cur.setRangeText(t, a, b, "end"); fire() };
       const lista = () => [...document.querySelectorAll('input[data-f="q"], input[data-f="t"]')].filter(e => e.offsetParent);
       document.addEventListener("focusin", e => { if (KT && okInp(e.target)) show(e.target) });
