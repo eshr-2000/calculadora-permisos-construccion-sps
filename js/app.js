@@ -9,10 +9,12 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const norm = s => String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
-    function combo(host, items, getVal, onPick, ph, hd) {
+    // nk: lista corta sin búsqueda (no abre el teclado en teléfono)
+   function combo(host, items, getVal, onPick, ph, hd, nk) {
         host.innerHTML = `<input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="${esc(ph)}"><ul role="listbox" hidden></ul>`;
         const inp = host.querySelector("input"),
             ul = host.querySelector("ul");
+        if (nk) { inp.readOnly = true; inp.setAttribute("inputmode", "none"); host.classList.add("nk") }
         let act = -1,
             shown = [];
         const its = () => typeof items === "function" ? items() : items;
@@ -44,8 +46,8 @@
    }
    const tCb = combo($("tipoCb"), () => [...$("tipo").options].map(o => ({ v: o.value, t: o.text, s: TH[o.value] })), () => $("tipo").value, v => { rOver = null; $("tipo").value = v; $("tipo").dispatchEvent(new Event("input")) }, "Escribe o elige, ej.: remodelación");
    let zonaV = "";
-   const selCombo = (host, id, ph, sub) => combo($(host), () => [...$(id).options].filter(o => o.value).map(o => ({ v: o.value, t: o.text, s: sub ? sub(o.value) : "" })), () => $(id).value, v => { $(id).value = v; $(id).dispatchEvent(new Event("input")) }, ph);
-   const cCb = selCombo("catCb", "cat", "Selecciona…"), hCb = selCombo("habCb", "hab", "Selecciona…"), gCb = selCombo("regCb", "regTipo", "Selecciona…", v => TH[v]);
+   const selCombo = (host, id, ph, sub, nk) => combo($(host), () => [...$(id).options].filter(o => o.value).map(o => ({ v: o.value, t: o.text, s: sub ? sub(o.value) : "" })), () => $(id).value, v => { $(id).value = v; $(id).dispatchEvent(new Event("input")) }, ph, "", nk);
+   const cCb = selCombo("catCb", "cat", "Selecciona…", null, true), hCb = selCombo("habCb", "hab", "Selecciona…", null, true), gCb = selCombo("regCb", "regTipo", "Selecciona…", v => TH[v], true);
    const zCb = combo($("zonaCb"), Object.keys(CMP).map(z => ({ v: z, t: z })), () => zonaV, v => { zonaV = v; calc() }, "Selecciona…");
    $("zList").innerHTML = ZG.map(([g, n]) => `<h4>${n}</h4><table class="zl"><tbody>${Object.keys(CMP).filter(z => z.split("-")[0] === g).map(z => `<tr data-z="${z}" tabindex="0"><td>${z}</td><td>${esc(ZD[zKey(z)] || "")}</td></tr>`).join("")}</tbody></table>`).join("");
    const ovClose = () => { $("zOv").hidden = true; $("zHelp").focus() };
@@ -494,7 +496,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const UNITS = { 1: .0254, 2: .3048, 4: .001, 5: .01, 6: 1 };
    const UNAME = { "1": "metros", "0.01": "centímetros", "0.001": "milímetros", "0.3048": "pies", "0.0254": "pulgadas" };
    // Unidades del dibujo: en qué unidad se dibujó el plano (los resultados siempre salen en metros)
-   const uCb = combo($("vUnitsCb"), () => [...$("vUnits").options].map(o => ({ v: o.value, t: o.text })), () => $("vUnits").value, v => { $("vUnits").value = v; $("vUnits").dispatchEvent(new Event("input")) }, "m", "¿En qué unidad está dibujado el plano?"), scCb = selCombo("vScaleCb", "vScale", "1:100");
+   const uCb = combo($("vUnitsCb"), () => [...$("vUnits").options].map(o => ({ v: o.value, t: o.text })), () => $("vUnits").value, v => { $("vUnits").value = v; $("vUnits").dispatchEvent(new Event("input")) }, "m", "¿En qué unidad está dibujado el plano?", true), scCb = selCombo("vScaleCb", "vScale", "1:100", null, true);
    const PT = 0.0254 / 72;// metros por punto de PDF a escala 1:1
    const curF = () => CV.mode === "pdf" ? (CV.ps[CV.page] || PT * 100) : CV.f;
    const fOf = m => m.page ? (CV.ps[m.page] || PT * 100) : CV.f;

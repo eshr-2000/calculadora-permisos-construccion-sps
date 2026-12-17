@@ -27,7 +27,7 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
   - **Primer número (2.0):** cambios grandes, como el lanzamiento con servidor o la versión Pro.
 - **Probar antes de commit:** abre `index.html` con Live Preview y revisa el caso modificado y el ejemplo de referencia (abajo).
 - **Textos:** español, frases cortas, en lenguaje del usuario final (no jerga técnica). Sin emojis. No repetir en un aviso lo que ya se ve en pantalla. Los comentarios de privacidad (los datos quedan en el dispositivo, no se suben a un servidor) no van en la interfaz: van en los términos de uso.
-- **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible.
+- **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible. Las listas cortas (Uso, Tipo de vivienda, ¿Qué se regulariza?, Unidades del dibujo, Escala) van **sin búsqueda** (parámetro `nk` de `combo()`: casilla de solo lectura con `inputmode="none"`), para que el teléfono no abra el teclado. Las largas (tipo de solicitud, zonificación, actividad, líneas de obra, multas) conservan la búsqueda.
 - **Casillas de cantidad:** aceptan operaciones (+ − × ÷ y paréntesis) con `calcExpr()`; al salir o con Enter quedan solo con el resultado.
 - **Cambios de reglas de cobro:** actualiza también este archivo.
 - Commits pequeños, con mensaje que diga qué cambió y por qué.

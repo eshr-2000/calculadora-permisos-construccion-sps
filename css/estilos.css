@@ -2577,3 +2577,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 /* Encabezado dentro de una lista (ej.: unidades del dibujo) */
 .cb li.hd { font-size: 12px; line-height: 1.35; color: var(--mute); cursor: default; pointer-events: none; border-bottom: 1px solid var(--line); white-space: normal; background: none }
 .vunits .cb ul { min-width: 190px; left: auto; right: 0 }
+
+/* Listas cortas sin búsqueda: no abren el teclado */
+.cb.nk input { cursor: pointer; caret-color: transparent }
