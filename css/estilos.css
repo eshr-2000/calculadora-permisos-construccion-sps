@@ -1573,7 +1573,7 @@ body.onProy .mini {
     font-weight: 600
 }
 /* ===== Documentos y enlaces ===== */
-.dz {
+section.dz {
     padding: 18px max(5vw, 16px) 28px;
     max-width: 1240px;
     margin: 0 auto
@@ -2600,3 +2600,18 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 .kph i { width: 44px; height: 5px; border-radius: 3px; background: light-dark(#a9a39a, #6b6d73) }
 .kp.drag .kph i { background: var(--brick) }
 .kpg .kpv { border-radius: 8px; background: light-dark(#cfcbc4, #3a3b40); box-shadow: 0 1px 0 rgb(0 0 0/.12) }
+
+/* Números muy largos: no deben ensanchar la página (en teléfono movía el teclado) */
+#recBody { overflow-x: auto; max-width: 100% }
+#total, #miniT, #lSum, #mSum, .ln .sub { overflow-wrap: anywhere; min-width: 0 }
+.kpb .e { min-width: 0; flex: 1 }
+.kp { max-width: 100vw; overflow: hidden }
+.mini { max-width: 100vw; overflow: hidden }
+.mini > span { min-width: 0 }
+#miniT { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.lsum { min-width: 0; max-width: 100% }
+#lSum, #mSum, .rec #total { white-space: normal }
+.dz .sec td { text-align: left; white-space: normal }
+/* Aviso breve cuando un número ya tiene el máximo de cifras */
+.kp.lim .kpb { animation: kpLim .35s }
+@keyframes kpLim { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }

@@ -1017,13 +1017,17 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          const fin = () => { if (y0 == null) return; y0 = null; kp.classList.remove("drag"); ver(); try { localStorage.setItem("tramitaKpAlto", rowH) } catch (x) { } };
          hd.addEventListener("pointerup", fin); hd.addEventListener("pointercancel", fin) }
       addEventListener("resize", () => { if (!kp.hidden) setRow(rowH) });
-      const bar = () => { if (!cur) return; const v = cur.value, r = calcExpr(v); $("kpE").textContent = v; $("kpR").textContent = !v.trim() ? "" : r == null ? "No válida" : hasOp(v) ? "= " + r.toLocaleString("en-US", { maximumFractionDigits: 2 }) : ""; $("kpR").classList.toggle("bad", !!v.trim() && r == null) };
+      const bar = () => { if (!cur) return; const v = cur.value, r = calcExpr(v); $("kpE").textContent = v; $("kpE").scrollLeft = 1e6; $("kpR").textContent = !v.trim() ? "" : r == null ? "No válida" : hasOp(v) ? "= " + r.toLocaleString("en-US", { maximumFractionDigits: 2 }) : ""; $("kpR").classList.toggle("bad", !!v.trim() && r == null) };
       const show = el => { cur = el; kp.hidden = false; document.body.classList.add("kpOn"); setRow(rowH); document.body.style.paddingBottom = kp.offsetHeight + "px"; bar(); setTimeout(ver, 30) };
       // Desplaza la página para que la casilla (y su línea) quede visible sobre el teclado
       const ver = () => { if (!cur) return; const r = (cur.closest(".ln") || cur).getBoundingClientRect(), lim = innerHeight - kp.offsetHeight - 16; const d = r.bottom > lim ? r.bottom - lim : r.top < 70 ? r.top - 70 : 0; if (d) scrollBy({ top: d, behavior: "smooth" }) };
       const hide = () => { cur = null; kp.hidden = true; document.body.classList.remove("kpOn"); document.body.style.paddingBottom = "" };
       const fire = () => { cur.dispatchEvent(new Event("input", { bubbles: true })); bar() };
-      const put = t => { const a = cur.selectionStart ?? cur.value.length, b = cur.selectionEnd ?? a; cur.setRangeText(t, a, b, "end"); fire() };
+      // Cada número admite hasta 7 cifras enteras (9,999,999): evita cantidades absurdas que desbordan la pantalla
+      const MAXD = 7;
+      const put = t => { const a = cur.selectionStart ?? cur.value.length, b = cur.selectionEnd ?? a;
+         if (/\d/.test(t)) { const v = cur.value, ini = v.slice(0, a).match(/[\d.]*$/)[0], fin = v.slice(b).match(/^[\d.]*/)[0], n = ini + t + fin; if (!n.includes(".") && n.length > MAXD || n.includes(".") && n.split(".")[0].length > MAXD) { kp.classList.remove("lim"); void kp.offsetWidth; kp.classList.add("lim"); return } }
+         cur.setRangeText(t, a, b, "end"); fire() };
       const lista = () => [...document.querySelectorAll('input[data-f="q"], input[data-f="t"]')].filter(e => e.offsetParent);
       document.addEventListener("focusin", e => { if (KT && okInp(e.target)) show(e.target) });
       document.addEventListener("focusout", e => { if (!okInp(e.target)) return; setTimeout(() => { if (okInp(document.activeElement)) return; if (dedo && cur) { cur.focus(); return } hide() }, 0) });
