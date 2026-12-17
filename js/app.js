@@ -23,10 +23,10 @@
          if (n) shown.sort((x, y) => (norm(y.t).includes(n) ? 1 : 0) - (norm(x.t).includes(n) ? 1 : 0));
          act = shown.length ? (nk ? Math.max(0, shown.findIndex(i => i.v === getVal())) : 0) : -1;
          ul.innerHTML = (hd ? `<li class="hd" aria-hidden="true">${esc(hd)}</li>` : "") + (shown.length ? shown.map((i, k) => `<li role="option" data-k="${k}" aria-selected="${k === act}">${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ""}</li>`).join("") : '<li class="none">Sin coincidencias</li>'); ul.hidden = false; inp.setAttribute("aria-expanded", "true")
-         // Cada vez que se abre, la lista empieza arriba (o en la opción elegida, en las listas cortas)
-         ul.scrollTop = 0; if (nk && act > 0) { const li = ul.querySelectorAll("li[data-k]")[act]; if (li) ul.scrollTop = Math.max(0, li.offsetTop - ul.clientHeight / 2 + li.offsetHeight / 2) }
+         // Cada vez que se abre, la lista empieza desde el inicio
+         ul.scrollTop = 0
       };
-      const close = () => { ul.hidden = true; inp.setAttribute("aria-expanded", "false") };
+      const close = () => { ul.scrollTop = 0; ul.hidden = true; inp.setAttribute("aria-expanded", "false") };
       const reset = () => { close(); lab(); if (!nk) inp.placeholder = ph };
       const pick = k => { const it = shown[k]; if (!it) return; reset(); onPick(it.v); lab(); if (document.activeElement === inp) inp.blur() };
       const start = () => { const it = its().find(i => i.v === getVal()); inp.placeholder = it ? it.t : ph; inp.value = ""; open("") };
