@@ -177,8 +177,9 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          if ($("tarde").checked) add("Multa: permiso vencido <small>10% del permiso aprobado</small>", pa * .10)
       }
       else if (tipo === "anteproyecto") {
-         const a = parseFloat($("antArea").value) || m2; add(`Revisión de anteproyecto <small>${a.toLocaleString("en-US")} m²</small>`, a <= 0 ? 0 : a <= 1500 ? 1500 : a <= 3000 ? 2000 : 2500);
-         if (u.code === "H1") info.push(["<small>La revisión de anteproyecto no aplica a vivienda unifamiliar.</small>", null])
+         const a = parseFloat($("antArea").value) || m2;
+         if (u.code === "H1") add("Revisión de anteproyecto <small>no aplica a vivienda unifamiliar (cuadro 8)</small>", 0);
+         else add(`Revisión de anteproyecto <small>${a.toLocaleString("en-US")} m²</small>`, a <= 0 ? 0 : a <= 1500 ? 1500 : a <= 3000 ? 2000 : 2500)
       }
       else {
          const fx = fixed.reduce((t, x) => t + x[1], 0);
@@ -194,12 +195,13 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
             cmp = `<tr class="sec"><td colspan="2">Monto a cobrar</td></tr><tr><td>Presupuesto declarado</td><td>${decl ? L(decl) : '<small>Sin declarar</small>'}</td></tr><tr><td>Presupuesto según plan de arbitrios</td><td>${L(tab)}</td></tr><tr class="k"><td><b>Monto a cobrar</b> <small>(el mayor de los dos)</small></td><td>${L(base)}</td></tr>`;
             cmpTxt = [decl ? `Presupuesto declarado: ${L(decl)}` : "", `Monto a cobrar (el mayor): ${L(base)}`].filter(Boolean)
          }
-         let tasa, tVial, tTot; if (u.vis && ["nueva", "renovacion"].includes(tipo)) { tasa = tVial = tTot = +$("nvis").value || 1; add("Tasa de permiso <small>vivienda de interés social, L 1.00 por vivienda</small>", tasa) }
+         let tasa, tVial, tTot; const visF = u.vis && tipo === "nueva";
+         if (visF) { tasa = tTot = vp = Math.max(1, Math.floor(+$("nvis").value || 1)); tVial = 0; add(`Tasa de permiso <small>vivienda de interés social, L 1.00 por vivienda${tasa > 1 ? ` (${tasa} viviendas)` : ""}</small>`, tasa) }
          else if (useD) { tasa = (decl - exc) * .01; add(`Tasa de permiso <small>1% de ${L(decl - exc)}${fx ? " (presupuesto declarado)" : ""}</small>`, tasa); if (exc) add(`Tasa por área excedente <small>2% de ${L(exc)}</small>`, exc * .02); tVial = Math.max(0, tasa - fx); tTot = tDecl }
          else { tasa = (tab - exc) * .01; if (tab - exc > 0 || !fx) add(`Tasa de permiso <small>1% de ${L(tab - exc)}</small>`, tasa); if (exc) add(`Tasa por área excedente <small>2% de ${L(exc)}</small>`, exc * .02); fixed.forEach(x => add(x[0].replace(" <small>", " <small>cargo fijo · "), x[1])); tVial = tasa; tTot = tPlan }
          if (["nueva", "ampliacion", "cambio"].includes(tipo) && !(tipo === "ampliacion" && u.code === "H1") && tVial > 0) add(`Revisión vial <small>25% de la tasa${fx ? " (no aplica a cargos fijos)" : ""}</small>`, tVial * .25);
-         if (isReg()) add(`Multa: regularización <small>${fx ? "4 veces el valor del permiso" : "4% del monto a cobrar"}</small>`, vp * 4);
-         ML.forEach(l => { const m = MUM[l.c], v = mVal(l, base, tTot, vp); add(`Multa: ${m[1].charAt(0).toLowerCase() + m[1].slice(1)} <small>${l.c === "exc" ? `monto a cobrar ${base <= 250000 ? "hasta" : "mayor a"} L 250,000` : fx && m[3] === "pb" ? `${m[4] * 100} veces el valor del permiso` : m[2] === "aplica" ? m[6].replace(/ \(.*\)$/, "") : `${l.q} ${m[2]} × ${L(m[4])}`}</small>`, v) });
+         if (isReg()) add(`Multa: regularización <small>${fx || visF ? "4 veces el valor del permiso" : "4% del monto a cobrar"}</small>`, vp * 4);
+         ML.forEach(l => { const m = MUM[l.c], v = mVal(l, base, tTot, vp); add(`Multa: ${m[1].charAt(0).toLowerCase() + m[1].slice(1)} <small>${l.c === "exc" ? `monto a cobrar ${base <= 250000 ? "hasta" : "mayor a"} L 250,000` : (fx || visF) && m[3] === "pb" ? `${m[4] * 100} veces el valor del permiso` : m[2] === "aplica" ? m[6].replace(/ \(.*\)$/, "") : `${l.q} ${m[2]} × ${L(m[4])}`}</small>`, v) });
          $("mSum").textContent = L(ML.reduce((t, l) => t + mVal(l, base, tTot, vp), 0) + (isReg() ? vp * 4 : 0));
          mlines.forEach((l, i) => { const e = $("ms" + i); if (e) e.innerHTML = MUM[l.c] ? `${L(mVal(l, base, tTot, vp))}<small>${esc(MUM[l.c][6].replace(/ \(.*\)$/, ""))}</small>` : `L 0.00<small>Elige una multa</small>` })
       }

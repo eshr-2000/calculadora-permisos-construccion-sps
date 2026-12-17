@@ -64,7 +64,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Edificio de uno o más niveles, cualquier uso: L 11,000/m². Nivel de estacionamiento L 8,500/m², sótano L 9,500/m².
 - Vivienda unifamiliar (H1): un solo costo según el rango del área total: hasta 50 m² L 6,000; 50.01–100 L 7,500; 100.01–300 L 8,000; más de 300 L 9,500. **En H2–H5 la vivienda usa L 11,000/m².**
 - **Ampliación de vivienda unifamiliar (H1)** (también regularización de una ampliación): el rango se elige con el **área total = existente + ampliación**, y el costo se cobra solo sobre los m² de la ampliación. La línea "Vivienda" muestra dos casillas lado a lado, "Ampliación (m²)" y "Existente (m²)", y debajo del subtotal la vivienda total. Ej.: 150 m² existentes + 40 m² → rango 100.01–300 (L 8,000) × 40 m² = L 320,000; permiso L 3,200 (sin revisión vial).
-- Vivienda de interés social (CONVIVIENDA): L 1.00 por vivienda.
+- Vivienda de interés social (CONVIVIENDA), obra nueva: L 1.00 por vivienda (cuota fija, sin el 1% y sin revisión vial). Ese es el valor del permiso: la regularización cobra 4 veces ese valor (L 4.00 por vivienda, total L 5.00) y la obra sin permiso 2 veces.
 - Bodega o industria L 8,500 (con mezzanine L 9,000); gasolinera (canopy) L 8,500.
 - Cerco hasta 3 m L 750/m²; mayor a 3 m L 1,500/m². Muro de contención L 2,000/m³.
 - Techo de lámina L 1,200/m²; concreto o lámina a losa L 2,500/m²; lámina a lámina L 500/m².
@@ -77,12 +77,12 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Remodelación, cambio de uso y modificación de proyecto: las líneas de obra se valoran al **50%**. El presupuesto declarado **no** se reduce.
 - **Remodelación de vivienda unifamiliar (H1): exenta** de permiso (art. 286, remodelación interna sin cambio de uso). Total L 0; requisitos bloqueados; el ícono "i" muestra el texto de las obras exentas del art. 286.
 - **Renovación:** 25% del valor del permiso aprobado anteriormente; si el permiso está vencido, multa adicional del 10% de ese valor. VIS: L 1.00.
-- **Anteproyecto:** cuota fija según área total: hasta 1,500 m² L 1,500; 1,501–3,000 m² L 2,000; más de 3,000 m² L 2,500. No aplica a vivienda unifamiliar.
+- **Anteproyecto:** cuota fija según área total: hasta 1,500 m² L 1,500; 1,501–3,000 m² L 2,000; más de 3,000 m² L 2,500. No aplica a vivienda unifamiliar (cuadro 8): se muestra en L 0 con ese aviso. Según el cuadro 8 aplica a obra nueva de cualquier uso y a ampliaciones y remodelaciones mayores de 100 m²; la app todavía no distingue este último caso.
 
 ### Revisión vial (art. 232)
 - 25% de la tasa de permiso (la parte del 1%).
 - Aplica a obra nueva (incluida vivienda unifamiliar), ampliación y cambio de uso.
-- No aplica a demolición, ampliación o remodelación de vivienda unifamiliar, obra complementaria, obra especial ni modificación de proyecto. Tampoco sobre cargos fijos (vallas, torres).
+- No aplica a demolición, ampliación o remodelación de vivienda unifamiliar, obra complementaria, obra especial ni modificación de proyecto. Tampoco sobre cargos fijos (vallas, torres) ni sobre la cuota fija de vivienda de interés social (el art. 232 no la menciona).
 
 ### Regularización
 - Tipo de solicitud propio, con subtipo "¿Qué se regulariza?" (obra nueva, ampliación, remodelación, cambio de uso, complementaria, especial, demolición). No aplica a modificación, renovación ni anteproyecto.
@@ -134,6 +134,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Agregar o cambiar un archivo o enlace es un cambio menor (tercer número de versión).
 
 ## Pendientes conocidos
+- Anteproyecto de ampliaciones y remodelaciones mayores de 100 m² (cuadro 8): preguntar si es obra nueva o ampliación/remodelación y verificar el área.
 - Visor: resta de áreas con etiquetas Aprobada/Actual y envío del excedente (vista previa aprobada; siguiente entrega). Referencias en PDF vectoriales.
 - Verificar la lectura de DWG en el sitio publicado (en la vista de artifacts de Claude no funciona por seguridad).
 - Más adelante: mover el motor de cálculo y las tablas a un servidor (proteger el código), y definir la versión gratuita vs. Pro.
