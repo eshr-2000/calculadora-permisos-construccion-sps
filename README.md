@@ -16,11 +16,10 @@ Página web estática: no necesita servidor, base de datos ni instalación. Func
 | `sw.js` | Guarda la app en el dispositivo para que funcione sin internet. |
 | `icons/` | Íconos de la app y del navegador. |
 | `CLAUDE.md` | Reglas del proyecto y de cálculo para Claude Code. |
-| `netlify.toml` | Configuración de publicación en Netlify. |
 
 ## Flujo de trabajo
 
-El código vive en este repositorio privado de GitHub. Se edita en VS Code con Claude Code y Netlify publica cada cambio que se sube a la rama `main`. Las reglas del proyecto y de cálculo para Claude están en `CLAUDE.md`.
+El código vive en este repositorio privado de GitHub. Se edita en VS Code con Claude Code y GitHub Pages publica cada cambio que se sube a la rama `main` (https://eshr-2000.github.io/calculadora-permisos-construccion-sps/). Las reglas del proyecto y de cálculo para Claude están en `CLAUDE.md`.
 
 Para probar en tu computadora: abre `index.html` con la extensión Live Preview de VS Code.
 

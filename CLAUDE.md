@@ -14,8 +14,7 @@ App web (PWA) que estima el valor de un permiso de construcción en **San Pedro 
 | `terminos.html` | Términos de uso y privacidad (enlazado desde el pie). Usa `css/estilos.css`. |
 | `sw.js` | Service worker para uso sin conexión. |
 | `manifest.webmanifest`, `icons/` | Instalación como app en teléfonos. |
-| `netlify.toml` | Publicación anterior en Netlify (pausada por falta de créditos). |
-| `.nojekyll` | Publicación en GitHub Pages desde `main`, carpeta raíz, sin procesar con Jekyll. |
+| `.nojekyll` | Publicación en GitHub Pages desde `main`, carpeta raíz, sin procesar con Jekyll. Es la única publicación: Netlify quedó desconectado (dic. 2026) y su `netlify.toml` se borró. |
 
 No hay build ni dependencias locales. Las librerías externas se cargan desde CDN con versión fija: lector de DWG `@mlightcad/libredwg-web` y lector de PDF `pdfjs-dist@6.2.108` (jsdelivr, **versión `legacy/`**: la normal falla en teléfonos con navegador no tan reciente; también `legacy/web/pdf_viewer.mjs` y `pdf_viewer.css` para llenar PDF).
 
