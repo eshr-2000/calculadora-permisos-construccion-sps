@@ -1068,6 +1068,19 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       };
    }
 
+   // ===== Montos en una sola línea =====
+   // Si un monto no cabe en su espacio, se achica la letra lo necesario (nunca se parte en dos líneas)
+   {
+      const ajusta = el => { if (!el.clientWidth) return; el.style.fontSize = ""; const w = el.clientWidth, sw = el.scrollWidth; if (sw > w + 1) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * w / sw * 0.97).toFixed(1) + "px" };
+      const els = ["total", "miniT", "lSum", "mSum"].map($).filter(Boolean);
+      const mo = new MutationObserver(ms => ms.forEach(m => ajusta(m.target.nodeType === 1 ? m.target : m.target.parentElement)));
+      const ro = new ResizeObserver(() => els.forEach(ajusta));
+      els.forEach(el => { mo.observe(el, { childList: true, characterData: true, subtree: true }); ro.observe(el.parentElement); ro.observe(el); ajusta(el) });
+      // Desglose: si un monto no cabe, se achica la letra de la tabla (hasta 10 px) para que los montos sigan en una línea
+      const rb = $("recBody"), ajustaTabla = () => { const t = rb.querySelector("table"); if (!t || !rb.clientWidth) return; t.style.fontSize = ""; let f = parseFloat(getComputedStyle(t).fontSize); while (t.scrollWidth > rb.clientWidth + 1 && f > 10) { f -= 0.5; t.style.fontSize = f + "px" } };
+      new MutationObserver(ajustaTabla).observe(rb, { childList: true }); new ResizeObserver(ajustaTabla).observe(rb);
+   }
+
    route();
 
 }

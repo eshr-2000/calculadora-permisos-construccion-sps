@@ -893,7 +893,7 @@ aside {
 .dz .sec td {
     background: color-mix(in srgb, var(--ink) 6%, transparent);
     font-weight: 700;
-    font-size: 13px
+    font-size: .93em
 }
 
 .dz .k td {
@@ -901,7 +901,7 @@ aside {
 }
 
 .dz .t td {
-    font-size: 17px;
+    font-size: 1.215em;
     font-weight: 700;
     border-top: 2px solid var(--ink);
     color: var(--brick)
@@ -2603,14 +2603,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 
 /* Números muy largos: no deben ensanchar la página (en teléfono movía el teclado) */
 #recBody { overflow-x: auto; max-width: 100% }
-#total, #miniT, #lSum, #mSum, .ln .sub { overflow-wrap: anywhere; min-width: 0 }
+.ln .sub { overflow-wrap: anywhere; min-width: 0 }
 .kpb .e { min-width: 0; flex: 1 }
 .kp { max-width: 100vw; overflow: hidden }
 .mini { max-width: 100vw; overflow: hidden }
 .mini > span { min-width: 0 }
-#miniT { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#miniT { white-space: nowrap; overflow: hidden }
 .lsum { min-width: 0; max-width: 100% }
-#lSum, #mSum, .rec #total { white-space: normal }
 .dz .sec td { text-align: left; white-space: normal }
 /* Ningún contenido debe ensanchar la página (clip no rompe los elementos fijos ni los "sticky") */
 html, body { overflow-x: clip }
@@ -2619,3 +2618,6 @@ html, body { overflow-x: clip }
 /* Aviso breve cuando se intenta pasar del máximo */
 .lim { animation: qLim .35s }
 @keyframes qLim { 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }
+/* Montos grandes en una sola línea: la letra se achica para que quepan (ajustaMonto en app.js) */
+#total, #miniT, #lSum, #mSum { white-space: nowrap; overflow: hidden; max-width: 100% }
+.lsum b#lSum { display: block }
