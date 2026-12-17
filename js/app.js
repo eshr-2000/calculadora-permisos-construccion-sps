@@ -91,8 +91,10 @@
       const add = () => { let v = mulx(); while (t[i] === "+" || t[i] === "-") { const o = t[i++], w = mulx(); v = o === "+" ? v + w : v - w } return v };
       try { const v = add(); return i === t.length && isFinite(v) ? v : null } catch (e) { return null }
    };
+   // Máximo que acepta una casilla de cantidad (m², m³, ml o unidades): el resultado de la operación, no lo que se teclea
+   const QMAX = 9999999, qOk = v => v != null && v >= 0 && v <= QMAX;
    const hasOp = s => /[-+*/x×÷()]/i.test(String(s || "").replace(/^\s*-/, ""));
-   const exHTML = v => v == null ? '<span class="res bad">No válida</span>' : `<span class="res">= ${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>`;
+   const exHTML = v => v == null ? '<span class="res bad">No válida</span>' : v > QMAX ? '<span class="res bad">Máximo 9,999,999</span>' : `<span class="res">= ${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>`;
    let lines = [];
    const subHTML = l => { const c = C8M[l.c]; if (!c) return `L 0.00<small>Elige una descripción</small>`; const r = rate(l), fmt = n => (Math.round(n * 100) / 100).toLocaleString("en-US"); const tot = l.c === "viv" && vAmp() && l.t ? ` · vivienda total ${fmt((l.q || 0) + l.t)} m²` : l.c === "vexc" && isUni() && l.t ? ` · vivienda de ${fmt(l.t)} m²` : ""; return `${L((l.q || 0) * r)}<small>${L(r)} / ${c[2]}${c[4] ? "" : pct()}${tot}</small>` };
    function drawLines() {
@@ -107,20 +109,21 @@
       calc()
    }
    $("lines").addEventListener("input", e => {
-      const fd = e.target.dataset.f; if (fd !== "q" && fd !== "t") return; const r = e.target.closest(".ln"), l = lines[+r.dataset.i]; const raw = e.target.value, v = calcExpr(raw), ok = v != null && v >= 0; l[fd] = ok ? v : 0; l[fd === "q" ? "e" : "te"] = raw;
-      const w = e.target.parentElement; let sp = w.querySelector(".res"); if (!ok && raw.trim() !== "" && !/[-+*/x×÷(]\s*$/i.test(raw)) { if (!sp) w.insertAdjacentHTML("beforeend", exHTML(null)) } else if (sp) sp.remove(); e.target.classList.remove("bad");
+      const fd = e.target.dataset.f; if (fd !== "q" && fd !== "t") return; const r = e.target.closest(".ln"), l = lines[+r.dataset.i]; const raw = e.target.value, v = calcExpr(raw), ok = qOk(v); l[fd] = ok ? v : 0; l[fd === "q" ? "e" : "te"] = raw;
+      const w = e.target.parentElement, sp = w.querySelector(".res"); if (sp) sp.remove(); if (!ok && raw.trim() !== "" && (v > QMAX || !/[-+*/x×÷(]\s*$/i.test(raw))) w.insertAdjacentHTML("beforeend", exHTML(v > QMAX ? v : null)); e.target.classList.remove("bad");
       r.querySelector(".sub").innerHTML = subHTML(l); calc()
    });
    $("lines").addEventListener("focusout", e => {
       const fd = e.target.dataset.f; if (fd !== "q" && fd !== "t") return; const raw = e.target.value, v = calcExpr(raw), w = e.target.parentElement, sp = w.querySelector(".res");
-      if (raw.trim() === "") return; if (v != null && v >= 0) { const r = Math.round(v * 100) / 100; e.target.value = String(r); if (sp) sp.remove(); e.target.classList.remove("bad") } else { e.target.classList.add("bad"); if (!sp) w.insertAdjacentHTML("beforeend", exHTML(null)) }
+      if (raw.trim() === "") return; if (qOk(v)) { const r = Math.round(v * 100) / 100; e.target.value = String(r); if (sp) sp.remove(); e.target.classList.remove("bad") } else { e.target.classList.add("bad"); if (sp) sp.remove(); w.insertAdjacentHTML("beforeend", exHTML(v != null && v > QMAX ? v : null)) }
    });
    $("lines").addEventListener("keydown", e => { const fd = e.target.dataset.f; if ((fd === "q" || fd === "t") && e.key === "Enter") { e.preventDefault(); e.target.blur() } });
    $("lines").addEventListener("click", e => { const d = e.target.dataset.del; if (d !== undefined) { lines.splice(+d, 1); if (!lines.length) lines.push({ c: "", q: 0 }); drawLines() } });
    $("addLn").addEventListener("click", () => { lines.push({ c: "", q: 0 }); drawLines(); const s = $("lcb" + (lines.length - 1)).querySelector("input"); s && s.focus() });
    const num = id => parseFloat($(id).value.replace(/,/g, "")) || 0; const declV = () => num("decl");
    ["decl", "permAnt"].forEach(id => {
-      $(id).addEventListener("input", e => { const v = e.target.value, c = v.replace(/[^\d.,]/g, ""); if (c !== v) e.target.value = c; calc() });
+      // Montos en lempiras: hasta 11 cifras enteras (L 99,999,999,999.99)
+      $(id).addEventListener("input", e => { const v = e.target.value; let c = v.replace(/[^\d.,]/g, ""); const [ent, ...dec] = c.split("."); if (ent.replace(/,/g, "").length > 11) { let n = 0; c = [...ent].filter(ch => ch === "," || ++n <= 11).join("") + (dec.length ? "." + dec.join("") : "") } if (c !== v) e.target.value = c; calc() });
       $(id).addEventListener("blur", e => { const n = num(id); e.target.value = n ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "" })
    });
    $("tarde").addEventListener("change", calc);
@@ -343,7 +346,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.title = base; b.setAttribute("aria-label", base) }, 2000)
    });
    let sv = null; try { sv = JSON.parse(localStorage.getItem("estPermisoSPS2")) } catch (e) { }
-   if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: +l.q || 0, t: +l.t || 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "antArea", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
+   if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: qOk(+l.q) ? +l.q : 0, t: qOk(+l.t) ? +l.t : 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "antArea", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
    else lines = [{ c: "", q: 0 }];
    drawM(); drawLines();
 
@@ -1017,16 +1020,13 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          const fin = () => { if (y0 == null) return; y0 = null; kp.classList.remove("drag"); ver(); try { localStorage.setItem("tramitaKpAlto", rowH) } catch (x) { } };
          hd.addEventListener("pointerup", fin); hd.addEventListener("pointercancel", fin) }
       addEventListener("resize", () => { if (!kp.hidden) setRow(rowH) });
-      const bar = () => { if (!cur) return; const v = cur.value, r = calcExpr(v); $("kpE").textContent = v; $("kpE").scrollLeft = 1e6; $("kpR").textContent = !v.trim() ? "" : r == null ? "No válida" : hasOp(v) ? "= " + r.toLocaleString("en-US", { maximumFractionDigits: 2 }) : ""; $("kpR").classList.toggle("bad", !!v.trim() && r == null) };
+      const bar = () => { if (!cur) return; const v = cur.value, r = calcExpr(v); $("kpE").textContent = v; $("kpE").scrollLeft = 1e6; const big = r != null && r > QMAX; $("kpR").textContent = !v.trim() ? "" : r == null ? "No válida" : big ? "Máximo 9,999,999" : hasOp(v) ? "= " + r.toLocaleString("en-US", { maximumFractionDigits: 2 }) : ""; $("kpR").classList.toggle("bad", !!v.trim() && (r == null || big)) };
       const show = el => { cur = el; kp.hidden = false; document.body.classList.add("kpOn"); setRow(rowH); document.body.style.paddingBottom = kp.offsetHeight + "px"; bar(); setTimeout(ver, 30) };
       // Desplaza la página para que la casilla (y su línea) quede visible sobre el teclado
       const ver = () => { if (!cur) return; const r = (cur.closest(".ln") || cur).getBoundingClientRect(), lim = innerHeight - kp.offsetHeight - 16; const d = r.bottom > lim ? r.bottom - lim : r.top < 70 ? r.top - 70 : 0; if (d) scrollBy({ top: d, behavior: "smooth" }) };
       const hide = () => { cur = null; kp.hidden = true; document.body.classList.remove("kpOn"); document.body.style.paddingBottom = "" };
       const fire = () => { cur.dispatchEvent(new Event("input", { bubbles: true })); bar() };
-      // Cada número admite hasta 7 cifras enteras (9,999,999): evita cantidades absurdas que desbordan la pantalla
-      const MAXD = 7;
       const put = t => { const a = cur.selectionStart ?? cur.value.length, b = cur.selectionEnd ?? a;
-         if (/\d/.test(t)) { const v = cur.value, ini = v.slice(0, a).match(/[\d.]*$/)[0], fin = v.slice(b).match(/^[\d.]*/)[0], n = ini + t + fin; if (!n.includes(".") && n.length > MAXD || n.includes(".") && n.split(".")[0].length > MAXD) { kp.classList.remove("lim"); void kp.offsetWidth; kp.classList.add("lim"); return } }
          cur.setRangeText(t, a, b, "end"); fire() };
       const lista = () => [...document.querySelectorAll('input[data-f="q"], input[data-f="t"]')].filter(e => e.offsetParent);
       document.addEventListener("focusin", e => { if (KT && okInp(e.target)) show(e.target) });
@@ -1053,7 +1053,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          else if (k === "clr") { el.value = ""; fire() }
          else if (k === "izq") { const p = Math.max(0, a - 1); el.setSelectionRange(p, p) }
          else if (k === "der") { const p = Math.min(el.value.length, z + 1); el.setSelectionRange(p, p) }
-         else if (k === "eq") { const r = calcExpr(el.value); if (r != null && el.value.trim()) { el.value = String(Math.round(r * 100) / 100); fire() } }
+         else if (k === "eq") { const r = calcExpr(el.value); if (qOk(r) && el.value.trim()) { el.value = String(Math.round(r * 100) / 100); fire() } }
          else if (k === "sig") { const L = lista(), i = L.indexOf(el); if (i >= 0 && i < L.length - 1) L[i + 1].focus(); else el.blur() }
          else if (k === "ok") { if (el.id === "vCalIn") $("vCalOk").click(); else el.blur() }
       };

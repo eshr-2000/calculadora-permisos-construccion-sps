@@ -2612,6 +2612,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 .lsum { min-width: 0; max-width: 100% }
 #lSum, #mSum, .rec #total { white-space: normal }
 .dz .sec td { text-align: left; white-space: normal }
-/* Aviso breve cuando un número ya tiene el máximo de cifras */
-.kp.lim .kpb { animation: kpLim .35s }
-@keyframes kpLim { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+/* Ningún contenido debe ensanchar la página (clip no rompe los elementos fijos ni los "sticky") */
+html, body { overflow-x: clip }
+.kpb .r { min-width: 0; overflow: hidden; text-overflow: ellipsis }
