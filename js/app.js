@@ -9,39 +9,41 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const norm = s => String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
-    // nk: lista corta sin búsqueda (no abre el teclado en teléfono)
+   // nk: lista corta sin búsqueda. Usa un botón en lugar de una casilla de texto, así el teléfono nunca abre el teclado.
    function combo(host, items, getVal, onPick, ph, hd, nk) {
-        host.innerHTML = `<input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="${esc(ph)}"><ul role="listbox" hidden></ul>`;
-        const inp = host.querySelector("input"),
-            ul = host.querySelector("ul");
-        if (nk) { inp.readOnly = true; inp.setAttribute("inputmode", "none"); host.classList.add("nk") }
-        let act = -1,
-            shown = [];
-        const its = () => typeof items === "function" ? items() : items;
-        const lab = () => {
-            const it = its().find(i => i.v === getVal());
-            inp.value = it ? it.t : ""
-        };
-        const open = q => {
-                const n = norm(q || "");
-                shown = its().filter(i => !n || norm(i.t + " " + (i.s || "")).includes(n));
-                if (n) shown.sort((x, y) => (norm(y.t).includes(n) ? 1 : 0) - (norm(x.t).includes(n) ? 1 : 0));
-                act = shown.length ? 0 : -1;
-                ul.innerHTML = (hd ? `<li class="hd" aria-hidden="true">${esc(hd)}</li>` : "") + (shown.length ? shown.map((i, k) => `<li role="option" data-k="${k}" aria-selected="${k === act}">${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ""}</li>`).join("") : '<li class="none">Sin coincidencias</li>'); ul.hidden = false; inp.setAttribute("aria-expanded", "true")
+      host.innerHTML = (nk ? `<button type="button" class="cbv" role="combobox" aria-haspopup="listbox" aria-expanded="false"></button>` : `<input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="${esc(ph)}">`) + `<ul role="listbox" hidden></ul>`;
+      const inp = host.querySelector(nk ? "button" : "input"), ul = host.querySelector("ul");
+      if (nk) host.classList.add("nk");
+      let act = -1, shown = [];
+      const its = () => typeof items === "function" ? items() : items;
+      const lab = () => { const it = its().find(i => i.v === getVal()); if (nk) { inp.textContent = it ? it.t : ph; inp.classList.toggle("ph", !it) } else inp.value = it ? it.t : "" };
+      const open = q => {
+         const n = norm(q || "");
+         shown = its().filter(i => !n || norm(i.t + " " + (i.s || "")).includes(n));
+         if (n) shown.sort((x, y) => (norm(y.t).includes(n) ? 1 : 0) - (norm(x.t).includes(n) ? 1 : 0));
+         act = shown.length ? (nk ? Math.max(0, shown.findIndex(i => i.v === getVal())) : 0) : -1;
+         ul.innerHTML = (hd ? `<li class="hd" aria-hidden="true">${esc(hd)}</li>` : "") + (shown.length ? shown.map((i, k) => `<li role="option" data-k="${k}" aria-selected="${k === act}">${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ""}</li>`).join("") : '<li class="none">Sin coincidencias</li>'); ul.hidden = false; inp.setAttribute("aria-expanded", "true")
       };
       const close = () => { ul.hidden = true; inp.setAttribute("aria-expanded", "false") };
-      const pick = k => { const it = shown[k]; if (!it) return; close(); onPick(it.v); lab(); inp.placeholder = ph; if (document.activeElement === inp) inp.blur() };
+      const reset = () => { close(); lab(); if (!nk) inp.placeholder = ph };
+      const pick = k => { const it = shown[k]; if (!it) return; reset(); onPick(it.v); lab(); if (document.activeElement === inp) inp.blur() };
       const start = () => { const it = its().find(i => i.v === getVal()); inp.placeholder = it ? it.t : ph; inp.value = ""; open("") };
-      inp.addEventListener("focus", start);
-      inp.addEventListener("click", () => { if (ul.hidden) start() });
-      inp.addEventListener("input", () => open(inp.value));
+      if (nk) {
+         inp.addEventListener("click", () => { if (ul.hidden) open(""); else close() });
+         // Tocar fuera cierra la lista (en iPhone el botón no siempre recibe el foco)
+         document.addEventListener("click", e => { if (!ul.hidden && !host.contains(e.target)) close() });
+      } else {
+         inp.addEventListener("focus", start);
+         inp.addEventListener("click", () => { if (ul.hidden) start() });
+         inp.addEventListener("input", () => open(inp.value));
+      }
       inp.addEventListener("keydown", e => {
-         if (ul.hidden && e.key === "ArrowDown") { open(""); return }
-         if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!shown.length) return; act = (act + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;const ops = ul.querySelectorAll("li[data-k]"); ops.forEach((li, k) => li.setAttribute("aria-selected", k === act)); ops[act].scrollIntoView({ block: "nearest" }) }
-         else if (e.key === "Enter") { e.preventDefault(); pick(act) } else if (e.key === "Escape") { close(); lab(); inp.placeholder = ph }
+         if (ul.hidden && e.key === "ArrowDown") { e.preventDefault(); open(""); return }
+         if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!shown.length) return; act = (act + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length; const ops = ul.querySelectorAll("li[data-k]"); ops.forEach((li, k) => li.setAttribute("aria-selected", k === act)); ops[act].scrollIntoView({ block: "nearest" }) }
+         else if (e.key === "Enter" && !ul.hidden) { e.preventDefault(); pick(act) } else if (e.key === "Escape") reset()
       });
       ul.addEventListener("mousedown", e => { e.preventDefault(); const li = e.target.closest("li[data-k]"); if (li) pick(+li.dataset.k) });
-      inp.addEventListener("blur", () => { close(); lab(); inp.placeholder = ph });
+      inp.addEventListener("blur", reset);
       lab(); return { refresh: lab }
    }
    const tCb = combo($("tipoCb"), () => [...$("tipo").options].map(o => ({ v: o.value, t: o.text, s: TH[o.value] })), () => $("tipo").value, v => { rOver = null; $("tipo").value = v; $("tipo").dispatchEvent(new Event("input")) }, "Escribe o elige, ej.: remodelación");

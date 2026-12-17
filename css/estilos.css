@@ -2579,4 +2579,5 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 .vunits .cb ul { min-width: 190px; left: auto; right: 0 }
 
 /* Listas cortas sin búsqueda: no abren el teclado */
-.cb.nk input { cursor: pointer; caret-color: transparent }
+.cb .cbv { display: block; width: 100%; min-height: 44px; padding: 8px 34px 8px 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 16px; color: var(--ink); text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 stroke=%27%23888%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E") no-repeat right 12px center }
+.cb .cbv.ph { color: var(--mute) }
