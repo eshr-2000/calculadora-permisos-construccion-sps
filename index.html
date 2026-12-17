@@ -239,14 +239,14 @@
             <span class="vsep"></span>
             <button type="button" class="vb" id="vFit" data-tip="Ajustar" aria-label="Ajustar"><svg class="vic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span class="vtl">Ajustar</span></button>
             <button type="button" class="vb" id="vLayersBtn" data-tip="Capas" aria-label="Capas"><svg class="vic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span class="vtl">Capas</span></button>
-            <div class="vpg" id="vPg" hidden><button type="button" class="vb" id="vPrev" aria-label="Página anterior">‹</button><span id="vPgT">Página 1 de 1</span><button type="button" class="vb" id="vNext" aria-label="Página siguiente">›</button></div>
-            <div class="vunits" id="vUnitsBox"><span>Unidades</span>
+            <span class="vbr vbr2"></span><div class="vpg" id="vPg" hidden><button type="button" class="vb" id="vPrev" aria-label="Página anterior">‹</button><span id="vPgT">Página 1 de 1</span><button type="button" class="vb" id="vNext" aria-label="Página siguiente">›</button></div>
+            <div class="vunits" id="vUnitsBox" data-tip="Unidades del dibujo"><span>Unidades del dibujo</span>
                 <div class="cb" id="vUnitsCb"></div><select id="vUnits" hidden aria-hidden="true">
-               <option value="1">Metros</option>
-               <option value="0.01">Centímetros</option>
-               <option value="0.001">Milímetros</option>
-               <option value="0.3048">Pies</option>
-               <option value="0.0254">Pulgadas</option>
+               <option value="1">m</option>
+               <option value="0.01">cm</option>
+               <option value="0.001">mm</option>
+               <option value="0.3048">pies</option>
+               <option value="0.0254">pulg</option>
                <option value="cal">Calibrada</option>
             </select>
             </div>
@@ -319,7 +319,7 @@
     <div id="printBox" aria-hidden="true"></div>
 
     <footer style="border-top:1px solid var(--line);padding:18px max(5vw,16px) 28px;text-align:center;font-size:13px;color:var(--mute)">
-        Resultado de referencia. El monto oficial lo da la orden de pago de la Municipalidad.<br><span style="display:inline-block;margin-top:6px"><a href="terminos.html" style="color:inherit">Términos de uso</a> · Versión 1.13.4 · © 2026 Tramita. Todos los derechos reservados.</span>
+        Resultado de referencia. El monto oficial lo da la orden de pago de la Municipalidad.<br><span style="display:inline-block;margin-top:6px"><a href="terminos.html" style="color:inherit">Términos de uso</a> · Versión 1.13.5 · © 2026 Tramita. Todos los derechos reservados.</span>
     </footer>
     <div class="ov" id="zOv" hidden role="dialog" aria-modal="true" aria-labelledby="zOvT">
         <div class="box">

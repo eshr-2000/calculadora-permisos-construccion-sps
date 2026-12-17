@@ -2563,9 +2563,17 @@ body.noScroll {
     .osn .vb.vcar { min-height: 46px; border-radius: 0 8px 8px 0 }
     .vbar > .vunits { flex: 1.7 1 0; min-width: 0; margin-left: 0 }
     .vunits .cb { width: 100% }
-    .vpg { flex-basis: 100%; justify-content: center }
+    .vpg { flex: 0 0 auto; justify-content: center }
+    /* PDF de varias páginas: paginación y escala en la misma fila */
+    .vbar .vbr2 { display: none }
+    .vbar.dos .vbr2 { display: block }
+    .vbar.dos > .vunits { flex: 1 1 0 }
 }
 
 /* Aviso del visor más discreto en teléfono */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
 @media(max-width:600px) { .vhint { font-size: 11.5px; line-height: 1.35; padding: 4px 8px; left: 8px; right: auto; max-width: calc(100% - 16px); top: 8px } }
+
+/* Encabezado dentro de una lista (ej.: unidades del dibujo) */
+.cb li.hd { font-size: 12px; line-height: 1.35; color: var(--mute); cursor: default; pointer-events: none; border-bottom: 1px solid var(--line); white-space: normal; background: none }
+.vunits .cb ul { min-width: 190px; left: auto; right: 0 }

@@ -9,7 +9,7 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const norm = s => String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
-    function combo(host, items, getVal, onPick, ph) {
+    function combo(host, items, getVal, onPick, ph, hd) {
         host.innerHTML = `<input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" placeholder="${esc(ph)}"><ul role="listbox" hidden></ul>`;
         const inp = host.querySelector("input"),
             ul = host.querySelector("ul");
@@ -25,7 +25,7 @@
                 shown = its().filter(i => !n || norm(i.t + " " + (i.s || "")).includes(n));
                 if (n) shown.sort((x, y) => (norm(y.t).includes(n) ? 1 : 0) - (norm(x.t).includes(n) ? 1 : 0));
                 act = shown.length ? 0 : -1;
-                ul.innerHTML = shown.length ? shown.map((i, k) => `<li role="option" data-k="${k}" aria-selected="${k === act}">${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ""}</li>`).join("") : '<li class="none">Sin coincidencias</li>'; ul.hidden = false; inp.setAttribute("aria-expanded", "true")
+                ul.innerHTML = (hd ? `<li class="hd" aria-hidden="true">${esc(hd)}</li>` : "") + (shown.length ? shown.map((i, k) => `<li role="option" data-k="${k}" aria-selected="${k === act}">${esc(i.t)}${i.s ? `<small>${esc(i.s)}</small>` : ""}</li>`).join("") : '<li class="none">Sin coincidencias</li>'); ul.hidden = false; inp.setAttribute("aria-expanded", "true")
       };
       const close = () => { ul.hidden = true; inp.setAttribute("aria-expanded", "false") };
       const pick = k => { const it = shown[k]; if (!it) return; close(); onPick(it.v); lab(); inp.placeholder = ph; if (document.activeElement === inp) inp.blur() };
@@ -35,7 +35,7 @@
       inp.addEventListener("input", () => open(inp.value));
       inp.addEventListener("keydown", e => {
          if (ul.hidden && e.key === "ArrowDown") { open(""); return }
-         if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!shown.length) return; act = (act + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;[...ul.children].forEach((li, k) => li.setAttribute("aria-selected", k === act)); ul.children[act].scrollIntoView({ block: "nearest" }) }
+         if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!shown.length) return; act = (act + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;const ops = ul.querySelectorAll("li[data-k]"); ops.forEach((li, k) => li.setAttribute("aria-selected", k === act)); ops[act].scrollIntoView({ block: "nearest" }) }
          else if (e.key === "Enter") { e.preventDefault(); pick(act) } else if (e.key === "Escape") { close(); lab(); inp.placeholder = ph }
       });
       ul.addEventListener("mousedown", e => { e.preventDefault(); const li = e.target.closest("li[data-k]"); if (li) pick(+li.dataset.k) });
@@ -493,9 +493,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const aci = i => { i = Math.abs(+i || 7); return ACI[i] || `hsl(${(i * 137) % 360} 65% 62%)` };
    const UNITS = { 1: .0254, 2: .3048, 4: .001, 5: .01, 6: 1 };
    const UNAME = { "1": "metros", "0.01": "centímetros", "0.001": "milímetros", "0.3048": "pies", "0.0254": "pulgadas" };
-   // En teléfono las unidades se muestran abreviadas (el nombre completo va debajo en la lista)
-   const UCORTO = matchMedia("(max-width:600px)").matches; if (UCORTO) { const C = { "1": "m", "0.01": "cm", "0.001": "mm", "0.3048": "pies", "0.0254": "pulg.", "cal": "Calibr." }; for (const o of $("vUnits").options) { o.dataset.l = o.text; o.text = C[o.value] || o.text } }
-   const uCb = selCombo("vUnitsCb", "vUnits", UCORTO ? "m" : "Metros", UCORTO ? v => { const o = [...$("vUnits").options].find(x => x.value === v); return o ? o.dataset.l : "" } : undefined), scCb = selCombo("vScaleCb", "vScale", "1:100");
+   // Unidades del dibujo: en qué unidad se dibujó el plano (los resultados siempre salen en metros)
+   const uCb = combo($("vUnitsCb"), () => [...$("vUnits").options].map(o => ({ v: o.value, t: o.text })), () => $("vUnits").value, v => { $("vUnits").value = v; $("vUnits").dispatchEvent(new Event("input")) }, "m", "¿En qué unidad está dibujado el plano?"), scCb = selCombo("vScaleCb", "vScale", "1:100");
    const PT = 0.0254 / 72;// metros por punto de PDF a escala 1:1
    const curF = () => CV.mode === "pdf" ? (CV.ps[CV.page] || PT * 100) : CV.f;
    const fOf = m => m.page ? (CV.ps[m.page] || PT * 100) : CV.f;
@@ -948,7 +947,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    async function goPage(n) { if (!CV.pdf || n < 1 || n > CV.pages) return; $("vLoad").hidden = false; carga($("vLoad"), `Cargando página ${n}…`); CV.cur = []; try { await renderPage(n); vFit(); vList() } finally { $("vLoad").hidden = true } }
    $("vPrev").addEventListener("click", () => goPage(CV.page - 1)); $("vNext").addEventListener("click", () => goPage(CV.page + 1));
    function setMode(m) {
-      CV.mode = m; const pdf = m === "pdf"; $("vPg").hidden = !pdf || CV.pages < 2; $("vScaleBox").hidden = !pdf; $("vUnitsBox").hidden = pdf; $("vLayersBtn").disabled = pdf; $("vLayerPanel").hidden = true;
+      CV.mode = m; const pdf = m === "pdf"; $("vPg").hidden = !pdf || CV.pages < 2; document.querySelector("#pgVisor .vbar").classList.toggle("dos", !$("vPg").hidden); $("vScaleBox").hidden = !pdf; $("vUnitsBox").hidden = pdf; $("vLayersBtn").disabled = pdf; $("vLayerPanel").hidden = true;
       document.querySelector('[data-tool="pick"]').disabled = pdf; if (pdf && CV.tool === "pick") setTool("area")
    }
    function infoTxt() {
