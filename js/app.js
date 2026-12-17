@@ -143,6 +143,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const noM = ["renovacion", "anteproyecto"].includes(tipo); $("secMul").hidden = noM; const ML = noM ? [] : mlines.filter(l => MUM[l.c] && !(isReg() && l.c === "reg")); const sit = isReg() || ML.some(l => l.c === "reg") ? "reg" : ML.length ? "mul" : "normal";
       $("resBox").hidden = $("cat").value !== "res"; $("nresBox").hidden = $("cat").value !== "nores";
       const u = uso(); $("visBox").hidden = !(u && u.vis); $("antBox").hidden = tipo !== "anteproyecto"; const ren = tipo === "renovacion"; $("renBox").hidden = !ren; $("secLines").hidden = ren; $("secDecl").hidden = ren; $("declBox").hidden = tipo === "anteproyecto";
+      $("lines").hidden = false; $("addLn").parentElement.hidden = false; $("redHint").hidden = false;
       if (!zonaV || !u) {
          $("compat").innerHTML = '<p class="hint" style="margin:12px 0 0">Elige zona y uso para saber si la obra es viable.</p>'; $("idxSum").textContent = "Elige zonificación y uso"; $("idxBody").innerHTML = "";
          $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = isReg() ? "Regularización · " + tTxt() : tTxt(); $("recBody").innerHTML = '<div class="nv">Elige zona y uso en Proyecto para calcular.</div>'; window._txt = ""; save(); return
@@ -246,7 +247,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const txt = [isReg() ? `Requisitos de regularización (art. 231) · ${tTxt()}` : `Requisitos F-01 · ${RCOL[rCol()]}`, ...rItems().flatMap(([g, its]) => ["", g.toUpperCase(), ...its.map(i => `${rChk[i.n] ? "☑" : "☐"} ${i.t}${i.a ? " (si aplica)" : ""}`)])].join("\n");
       try { await navigator.clipboard.writeText(txt); $("rMsg").textContent = "Lista copiada." } catch (e) { $("rMsg").textContent = "No se pudo copiar." }
    });
-   function save() { try { localStorage.setItem("estPermisoSPS2", JSON.stringify({ lines, tipo: $("tipo").value, regTipo: $("regTipo").value, mlines, zona: zonaV, cat: $("cat").value, hab: $("hab").value, act: $("act").value, decl: $("decl").value, nvis: $("nvis").value, permAnt: $("permAnt").value, tarde: $("tarde").checked })) } catch (e) { } }
+   function save() { try { localStorage.setItem("estPermisoSPS2", JSON.stringify({ lines, tipo: $("tipo").value, regTipo: $("regTipo").value, mlines, zona: zonaV, cat: $("cat").value, hab: $("hab").value, act: $("act").value, decl: $("decl").value, nvis: $("nvis").value, antArea: $("antArea").value, permAnt: $("permAnt").value, tarde: $("tarde").checked })) } catch (e) { } }
    function idxDraw(z, code) {
       let r = IDX.filter(x => x[0] === z && (x[1] === code || x[1].includes(code) || x[1] === "No aplica")), nota = "";
       // Usos no residenciales en zonas económicas: se usan los índices de la zona
@@ -332,7 +333,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.title = base; b.setAttribute("aria-label", base) }, 2000)
    });
    let sv = null; try { sv = JSON.parse(localStorage.getItem("estPermisoSPS2")) } catch (e) { }
-   if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: +l.q || 0, t: +l.t || 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
+   if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: +l.q || 0, t: +l.t || 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "antArea", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
    else lines = [{ c: "", q: 0 }];
    drawM(); drawLines();
 
@@ -390,8 +391,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("pNext").hidden = e === "full" || e === "calc";
       $("pGo").hidden = !(l === "si" && e);
       // Resumen en la calculadora
-      const b = $("compat").querySelector(".badge"), bs = b ? b.querySelectorAll("b") : [];
-      $("pSumT").textContent = bs.length >= 2 ? [tTxt(), bs[1].textContent, bs[0].textContent].join(" · ") + (l === "no" ? " · No viable" : "") : "Falta elegir la zonificación y el uso";
+      const u = uso();
+      $("pSumT").textContent = l && u ? [isReg() ? "Regularización de " + tTxt().toLowerCase() : tTxt(), zonaV, u.name].join(" · ") + (l === "no" ? " · No viable" : "") : "Falta elegir la zonificación y el uso";
       $("pSum").classList.toggle("nv", l === "no");
       $("pCompletar").hidden = e === "full" && Object.values(PJ.f).some(v => v);
    }
@@ -853,7 +854,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("vCancel").addEventListener("click", () => { CV.cur = []; $("vAct").hidden = true; vDraw() });
    addEventListener("keydown", e => {
       if ($("pgVisor").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-      if (e.key === "Escape") { CV.cur = []; $("vAct").hidden = true; $("vLayerPanel").hidden = true; vDraw() } else if (e.key === "Enter" && CV.tool === "area") finishArea(); else if (e.key === "Backspace" && CV.cur.length) { e.preventDefault(); CV.cur.pop(); vDraw() }
+      if (e.key === "Escape") { CV.cur = []; $("vAct").hidden = true; $("vLayerPanel").hidden = true; vDraw() } else if (e.key === "Enter" && CV.tool === "area") finishArea(); else if (e.key === "Backspace" && CV.cur.length) { e.preventDefault(); CV.cur.pop(); if (!CV.cur.length) $("vAct").hidden = true; vDraw() }
    });
 
    // --- Puntero: arrastrar mueve, tocar mide, pellizcar o rueda acerca ---
