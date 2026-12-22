@@ -2621,3 +2621,29 @@ html, body { overflow-x: clip }
 /* Montos grandes en una sola línea: la letra se achica para que quepan (ajustaMonto en app.js) */
 #total, #miniT, #lSum, #mSum { white-space: nowrap; overflow: hidden; max-width: 100% }
 .lsum b#lSum { display: block }
+
+/* Sumar y restar áreas (1.16) */
+.vops { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 18px rgb(0 0 0/.35); background: var(--bg) }
+.vops button { border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 12px; padding: 6px 10px; color: var(--mute); white-space: nowrap; min-width: 82px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer }
+.vops button span { font-size: 15px; line-height: 1 }
+.vops button + button { border-top: 1.5px solid var(--line) }
+.vops .mas.on { background: var(--ink); color: var(--bg) }
+.vops .men.on { background: var(--brick); color: #fff }
+.vcan.ops .vhint { right: 106px }
+.vcomp { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--bg) 95%, transparent); box-shadow: 0 4px 18px rgb(0 0 0/.35); font-size: 13px }
+.vcomp .ec { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--mute) }
+.vcomp .ec b { color: var(--ink); font-size: 15px }
+.vcomp button { border-radius: 4px; font: inherit; font-weight: 700; font-size: 13px; padding: 7px 12px; cursor: pointer }
+.vcomp .fin { border: 0; background: var(--brick); color: #fff }
+.vcomp .fin:disabled { opacity: .45; cursor: default }
+.vcomp .can { border: 1.5px solid var(--line); background: transparent; color: var(--mute) }
+.vcomp .k { font-size: 11px; color: var(--mute); font-weight: 600 }
+@media (pointer: coarse) { .vcomp .k { display: none } }
+@media (max-width: 600px) { .vcomp .ec { order: -1; flex-basis: 100%; font-size: 13px } .vcomp .ec b { font-size: 17px } .vcan.ops .vhint { max-width: calc(100% - 110px) } }
+.mi { padding-left: 28px }
+.mi .mh { position: absolute; left: 4px; top: 8px; width: 20px; cursor: grab; touch-action: none; border-radius: 4px; background: radial-gradient(circle, var(--mute) 1.3px, transparent 1.6px) 3px 4px / 7px 7px; background-repeat: repeat; height: 30px; opacity: .7 }
+.mi .mh:hover { background-color: var(--line) }
+.mi.drag { position: relative; z-index: 5; box-shadow: 0 10px 26px rgb(0 0 0/.22); border-color: var(--brick); background: var(--bg); cursor: grabbing }
+.mi .pt { margin: 6px 0 2px; border-left: 2px solid var(--line); padding-left: 8px; font-size: 12.5px; font-variant-numeric: tabular-nums }
+.mi .pt div { display: flex; justify-content: space-between; gap: 8px }
+.mi .pt .m { color: var(--brick) }

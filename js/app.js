@@ -751,13 +751,14 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          ctx.save(); ctx.translate(x, y); ctx.rotate(-t.rot); ctx.fillStyle = aci(t.c == null || t.c === 256 ? L.color : t.c); ctx.font = `${px}px system-ui,sans-serif`; ctx.fillText(t.s, 0, 0); ctx.restore()
       }
       // polilínea bajo el cursor
-      if (CV.tool === "pick" && CV.pickHov) { ctx.beginPath(); CV.pickHov.pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }); ctx.closePath(); ctx.fillStyle = "rgb(200 55 30/.25)"; ctx.fill(); ctx.strokeStyle = "#ff7a5c"; ctx.lineWidth = 2; ctx.stroke() }
+      if (CV.tool === "pick" && CV.pickHov) { ctx.beginPath(); CV.pickHov.pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }); ctx.closePath(); ctx.fillStyle = CV.comp && CV.comp.op < 0 ? hatch() : "rgb(200 55 30/.25)"; ctx.fill(); ctx.strokeStyle = "#ff7a5c"; ctx.lineWidth = 2; ctx.stroke() }
       // mediciones
       const pg = CV.mode === "pdf" ? CV.page : 0; CV.meas.forEach((m, i) => { if ((m.fid || 0) === CV.fid && (m.page || 0) === pg) drawMeas(m, i === CV.sel) });
+      if (CV.comp) { const o = [...CV.comp.parts].sort((a, b) => b.op - a.op); o.forEach(q => drawPart(q, false)); o.forEach(q => partLab(q)) }
       // en curso
       if (CV.cur.length) {
          const pts = [...CV.cur, ...(CV.hov ? [CV.hov] : [])]; ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) });
-         if (CV.tool === "area" && pts.length > 2) { ctx.closePath(); ctx.fillStyle = "rgb(200 55 30/.18)"; ctx.fill() } ctx.strokeStyle = "#ffb199"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+         if (CV.tool === "area" && pts.length > 2) { ctx.closePath(); ctx.fillStyle = CV.comp && CV.comp.op < 0 ? hatch() : "rgb(200 55 30/.18)"; ctx.fill() } ctx.strokeStyle = "#ffb199"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
          for (const p of CV.cur) { const [x, y] = W2S(p); ctx.fillStyle = "#ffb199"; ctx.fillRect(x - 3, y - 3, 6, 6) }
          const lv = (CV.tool === "dist" || CV.tool === "cal") && CV.hov ? Math.hypot(CV.hov[0] - CV.cur[0][0], CV.hov[1] - CV.cur[0][1]) * curF() : null; if (lv != null) { const [x, y] = W2S(CV.hov), [x0, y0] = W2S(CV.cur[0]); label(`${fmt(lv)} m`, (x + x0) / 2 + 30, (y + y0) / 2) }
       }
@@ -765,12 +766,23 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       if (CV.tool !== "pan" && CV.tool !== "pick") snapMark(CV.hov && CV.hov.snap ? CV.hov : CV.mk)
    }
    function label(t, x, y) { ctx.font = "600 13px system-ui,sans-serif"; const w = ctx.measureText(t).width + 12; ctx.fillStyle = "rgb(0 0 0/.75)"; ctx.fillRect(x - w / 2, y - 11, w, 22); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, x, y); ctx.textAlign = "start"; ctx.textBaseline = "alphabetic" }
+   let HATCH = null; const hatch = () => { if (HATCH) return HATCH; const c = document.createElement("canvas"); c.width = c.height = 10; const x = c.getContext("2d"); x.strokeStyle = "rgb(255 90 70/.85)"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-2, 12); x.lineTo(12, -2); x.moveTo(-2, 2); x.lineTo(2, -2); x.moveTo(8, 12); x.lineTo(12, 8); x.stroke(); return HATCH = ctx.createPattern(c, "repeat") };
+   const cen = pts => { let cx = 0, cy = 0; pts.forEach(p => { const s = W2S(p); cx += s[0]; cy += s[1] }); return [cx / pts.length, cy / pts.length] };
+   function drawPart(q, sel) {
+      ctx.beginPath(); q.pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }); ctx.closePath();
+      if (q.op < 0) { ctx.fillStyle = "rgb(21 23 26/.75)"; ctx.fill(); ctx.fillStyle = hatch(); ctx.fill(); ctx.strokeStyle = "#ff5a46" } else { ctx.fillStyle = sel ? "rgb(200 55 30/.38)" : "rgb(200 55 30/.22)"; ctx.fill(); ctx.strokeStyle = sel ? "#ff7a5c" : "#e4573a" }
+      ctx.lineWidth = sel ? 3 : 2; ctx.stroke()
+   }
+   function partLab(q) { let [x, y] = cen(q.pts); if (q.op < 0) y = Math.max(...q.pts.map(p => W2S(p)[1])) + 16; label(`${q.op < 0 ? "−" : "+"} ${fmt(pA(q.pts, q.ea) * curF() * curF())}`, x, y) }
    function drawMeas(m, sel) {
+      if (m.parts) { [...m.parts].sort((a, b) => b.op - a.op).forEach(q => drawPart(q, sel)); const [x, y] = cen(m.parts[0].pts); label(`${m.name}: ${valTxt(m)}`, x, y); return }
       ctx.beginPath(); m.pts.forEach((p, i) => { const [x, y] = W2S(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) });
       if (m.k === "area") { ctx.closePath(); ctx.fillStyle = sel ? "rgb(200 55 30/.38)" : "rgb(200 55 30/.22)"; ctx.fill() } ctx.strokeStyle = sel ? "#ff7a5c" : "#e4573a"; ctx.lineWidth = sel ? 3 : 2; ctx.stroke();
       let cx = 0, cy = 0; m.pts.forEach(p => { const s = W2S(p); cx += s[0]; cy += s[1] }); cx /= m.pts.length; cy /= m.pts.length; label(`${m.name}: ${valTxt(m)}`, cx, cy)
    }
-   const mArea = m => { if (m.fz) return m.fzA; const F = fOf(m); if (m.ea != null) return m.ea * F * F; let a = 0; for (let i = 0; i < m.pts.length; i++) { const p = m.pts[i], n = m.pts[(i + 1) % m.pts.length]; a += p[0] * n[1] - n[0] * p[1] } return Math.abs(a) / 2 * F * F };
+   const pA = (pts, ea) => { if (ea != null) return ea; let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], n = pts[(i + 1) % pts.length]; a += p[0] * n[1] - n[0] * p[1] } return Math.abs(a) / 2 };
+   // Área compuesta: suma y resta de partes (como el comando ÁREA de AutoCAD)
+   const mArea = m => { if (m.fz) return m.fzA; const F = fOf(m); if (m.parts) return m.parts.reduce((a, q) => a + q.op * pA(q.pts, q.ea), 0) * F * F; return pA(m.pts, m.ea) * F * F };
    const mLen = (m, cl) => { if (m.fz) return cl ? m.fzP : m.fzL; let d = 0; const n = m.pts.length; for (let i = 0; i < (cl ? n : n - 1); i++) { const p = m.pts[i], q = m.pts[(i + 1) % n]; d += Math.hypot(q[0] - p[0], q[1] - p[1]) } return d * fOf(m) };
    const valTxt = m => m.k === "area" ? `${fmt(mArea(m))} m²` : `${fmt(mLen(m, false))} m`;
 
@@ -866,7 +878,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const TOQUE = matchMedia("(pointer: coarse)").matches, HINT_T = { dist: "Toca cada punto. Mantén presionado para apuntar.", area: "Toca cada vértice. Mantén presionado para apuntar. Cierra en el primer punto.", cal: "Marca los extremos de una cota conocida y escribe su medida." };
    function setTool(t) {
       CV.tool = t; CV.cur = []; CV.pickHov = null; CV.mk = null; document.querySelectorAll(".vbar [data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t)); $("vCan").classList.toggle("pan", t === "pan");
-      $("vHint").hidden = !HINT[t] || !CV.loaded; $("vHint").textContent = (TOQUE && HINT_T[t]) || HINT[t]; $("vAct").hidden = true; $("vCal").hidden = true; vDraw()
+      $("vHint").hidden = !HINT[t] || !CV.loaded; $("vHint").textContent = (TOQUE && HINT_T[t]) || HINT[t]; $("vAct").hidden = true; $("vCal").hidden = true; compUI(); vDraw()
    }
    document.querySelectorAll(".vbar [data-tool]").forEach(b => b.addEventListener("click", () => { if (!b.disabled) setTool(b.dataset.tool) }));
    // Mantener presionado un botón de la barra muestra su nombre (teléfono)
@@ -896,8 +908,23 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    osnDraw();
    let mid = 0, fileNo = 0; CV.fid = 0;
    // Al cambiar de archivo, las mediciones del anterior se conservan con su valor fijo (su escala ya no se puede cambiar)
-   function freezeMeas() { CV.meas.forEach(m => { if (!m.fz && (m.fid || 0) === CV.fid) { m.fzA = m.k === "area" ? mArea(m) : 0; m.fzP = mLen(m, true); m.fzL = mLen(m, false); m.fname = m.fname || CV.fname || "Plano"; m.fz = true } }); CV.sel = -1 }
-   function addMeas(k, pts, ea) { const n = CV.meas.filter(m => m.k === k).length + 1; CV.meas.push({ id: ++mid, fid: CV.fid, fname: CV.fname, k, pts, ea, page: CV.mode === "pdf" ? CV.page : 0, sum: false, name: k === "area" ? `Área ${n}` : `Distancia ${n}` }); CV.sel = CV.meas.length - 1; vList(); vDraw() }
+   function freezeMeas() { compFin(); CV.meas.forEach(m => { if (!m.fz && (m.fid || 0) === CV.fid) { m.fzA = m.k === "area" ? mArea(m) : 0; if (m.parts) m.parts.forEach(q => q.fa = pA(q.pts, q.ea) * fOf(m) ** 2); m.fzP = mLen(m, true); m.fzL = mLen(m, false); m.fname = m.fname || CV.fname || "Plano"; m.fz = true } }); CV.sel = -1 }
+   function addMeas(k, pts, ea) { if (k === "area" && CV.comp) { CV.comp.parts.push({ op: CV.comp.op, pts, ea }); compUI(); vDraw(); return } const n = CV.meas.filter(m => m.k === k).length + 1; CV.meas.push({ id: ++mid, fid: CV.fid, fname: CV.fname, k, pts, ea, page: CV.mode === "pdf" ? CV.page : 0, sum: false, name: k === "area" ? `Área ${n}` : `Distancia ${n}` }); CV.sel = CV.meas.length - 1; vList(); vDraw() }
+   // Sumar y restar áreas: cada área que se mide pasa a ser una parte; Terminar la envía como una sola medición
+   CV.comp = null;
+   function compUI() {
+      const on = CV.loaded && (CV.tool === "area" || CV.tool === "pick"), c = CV.comp; $("vOps").hidden = !on && !c; $("vCan").classList.toggle("ops", !$("vOps").hidden);
+      $("vOps").querySelectorAll("[data-op]").forEach(b => b.classList.toggle("on", !!c && +b.dataset.op === c.op)); $("vComp").hidden = !c;
+      if (c) { const F = curF() ** 2, v = c.parts.map(q => pA(q.pts, q.ea) * F), t = v.reduce((a, x, i) => a + c.parts[i].op * x, 0);
+         $("vCompT").innerHTML = c.parts.length ? (c.parts.length > 1 || c.parts[0].op < 0 ? v.map((x, i) => (i ? (c.parts[i].op < 0 ? " − " : " + ") : (c.parts[i].op < 0 ? "−" : "")) + fmt(x)).join("") + " = " : "") + `<b>${fmt(t)} m²</b>` : (c.op < 0 ? "Mide el área que se resta" : "Mide el área que se suma");
+         $("vCompOk").disabled = !c.parts.length }
+      requestAnimationFrame(() => { $("vAct").style.bottom = c ? ($("vComp").offsetHeight + 18) + "px" : "" })
+   }
+   function compOp(op) { if (!CV.loaded) return; if (CV.tool !== "area" && CV.tool !== "pick") setTool("area"); if (!CV.comp) CV.comp = { op, parts: [], page: CV.mode === "pdf" ? CV.page : 0 }; else CV.comp.op = op; compUI(); vDraw() }
+   function compFin() { const c = CV.comp; if (!c) return; CV.comp = null; if (c.parts.length) { const n = CV.meas.filter(m => m.k === "area").length + 1; CV.meas.push({ id: ++mid, fid: CV.fid, fname: CV.fname, k: "area", parts: c.parts, pts: c.parts[0].pts, page: c.page ?? (CV.mode === "pdf" ? CV.page : 0), sum: false, name: `Área ${n}` }); CV.sel = CV.meas.length - 1; vList() } compUI(); vDraw() }
+   const compNo = () => { CV.comp = null; compUI(); vDraw() };
+   $("vOps").addEventListener("click", e => { const b = e.target.closest("[data-op]"); if (b) compOp(+b.dataset.op) });
+   $("vCompOk").addEventListener("click", () => { if (CV.cur.length >= 3) finishArea(); compFin() }); $("vCompNo").addEventListener("click", () => { CV.cur = []; $("vAct").hidden = true; compNo() });
    function finishArea() { if (CV.cur.length >= 3) addMeas("area", CV.cur.slice()); CV.cur = []; $("vAct").hidden = true; vDraw() }
    function vClick(sx, sy) {
       if (!CV.loaded) return; const t = CV.tool;
@@ -923,7 +950,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("vCancel").addEventListener("click", () => { CV.cur = []; $("vAct").hidden = true; vDraw() });
    addEventListener("keydown", e => {
       if ($("pgVisor").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-      if (e.key === "Escape") { CV.cur = []; $("vAct").hidden = true; $("vLayerPanel").hidden = true; vDraw() } else if (e.key === "Enter" && CV.tool === "area") finishArea(); else if (e.key === "Backspace" && CV.cur.length) { e.preventDefault(); CV.cur.pop(); if (!CV.cur.length) $("vAct").hidden = true; vDraw() }
+      if (e.key === "Escape") { if (!CV.cur.length && CV.comp) compNo(); CV.cur = []; $("vAct").hidden = true; $("vLayerPanel").hidden = true; vDraw() } else if (e.key === "Enter" && CV.tool === "area" && CV.cur.length) finishArea(); else if (e.key === "Enter" && CV.comp) compFin();
+      else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A" || e.key === "r" || e.key === "R") && CV.loaded) compOp(/a/i.test(e.key) ? 1 : -1); else if (e.key === "Backspace" && CV.cur.length) { e.preventDefault(); CV.cur.pop(); if (!CV.cur.length) $("vAct").hidden = true; vDraw() }
    });
 
    // --- Puntero: arrastrar mueve, tocar mide, pellizcar o rueda acerca ---
@@ -989,8 +1017,19 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const multi = new Set(CV.meas.map(m => m.fid || 0)).size > 1;
       const pg = m => (multi || m.fz ? ` · ${esc(m.fname || "Plano")}` : "") + (m.page ? ` · pág. ${m.page}` : "");
       $("vClrAll").hidden = !CV.meas.length;
-      $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}${m.fz ? " otro" : ""}" data-i="${i}"><button type="button" class="mx" data-del="${i}" aria-label="Quitar medición" title="Quitar">×</button><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
-<div class="s">${m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m)}</div>${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}${m.k === "area" ? `<div class="b"><button type="button" data-send="${i}">Enviar a líneas de obra</button></div>` : ""}</div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
+      $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}${m.fz ? " otro" : ""}" data-i="${i}"><span class="mh" aria-label="Arrastrar para ordenar" title="Arrastrar para ordenar"></span><button type="button" class="mx" data-del="${i}" aria-label="Quitar medición" title="Quitar">×</button><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
+<div class="s">${m.parts ? `Área compuesta · ${m.parts.length} ${m.parts.length === 1 ? "parte" : "partes"}` : m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m)}</div>${m.parts ? `<div class="pt">${m.parts.map((q, j) => `<div${q.op < 0 ? ' class="m"' : ""}><span>${q.op < 0 ? "−" : "+"} Parte ${j + 1}</span><span>${fmt(m.fz ? q.fa : pA(q.pts, q.ea) * fOf(m) ** 2)}</span></div>`).join("")}</div>` : ""}${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}${m.k === "area" ? `<div class="b"><button type="button" data-send="${i}">Enviar a líneas de obra</button></div>` : ""}</div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
+   }
+   // Arrastrar la marca ⋮⋮ de una tarjeta cambia el orden de las mediciones
+   { let dg = null; const L = $("vList");
+      L.addEventListener("pointerdown", e => { const h = e.target.closest(".mh"); if (!h) return; e.preventDefault(); const el = h.closest(".mi"); h.setPointerCapture(e.pointerId); dg = { el, y: e.clientY, h }; el.classList.add("drag") });
+      L.addEventListener("pointermove", e => {
+         if (!dg) return; const el = dg.el; el.style.transform = `translateY(${e.clientY - dg.y}px)`;
+         const cards = [...L.querySelectorAll(".mi")].filter(c => c !== el); let before = null; for (const c of cards) { const r = c.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { before = c; break } }
+         const r0 = el.getBoundingClientRect(); if (before !== el.nextElementSibling) { L.insertBefore(el, before); const r1 = el.getBoundingClientRect(); dg.y += r1.top - r0.top; el.style.transform = `translateY(${e.clientY - dg.y}px)` }
+      });
+      const fin = () => { if (!dg) return; const sel = CV.meas[CV.sel], ord = [...L.querySelectorAll(".mi")].map(c => CV.meas[+c.dataset.i]); dg = null; CV.meas = ord; CV.sel = sel ? ord.indexOf(sel) : -1; vList(); vDraw() };
+      L.addEventListener("pointerup", fin); L.addEventListener("pointercancel", fin)
    }
    $("vClrAll").addEventListener("click", () => { const b = $("vClrAll"); if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "¿Quitar todas?"; setTimeout(() => { b.dataset.ok = ""; b.textContent = "Quitar todas" }, 3000); return } b.dataset.ok = ""; b.textContent = "Quitar todas"; CV.meas = []; CV.sel = -1; vList(); vDraw() });
    $("vList").addEventListener("input", e => { const i = e.target.dataset.n; if (i != null) { CV.meas[+i].name = e.target.value; vDraw() } });
@@ -1012,7 +1051,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       await page.render({ canvasContext: cx, viewport: vp, background: "#fff" }).promise; CV.bmp = c; CV.pw = v1.width; CV.ph = v1.height; CV.bb = [0, 0, v1.width, v1.height]; CV.ox = 0; CV.oy = 0; CV.page = n;
       if (!CV.ps[n]) CV.ps[n] = CV.ps[1] || PT * 100; $("vPgT").textContent = `Página ${n} de ${CV.pages}`; $("vPrev").disabled = n <= 1; $("vNext").disabled = n >= CV.pages; scSync()
    }
-   async function goPage(n) { if (!CV.pdf || n < 1 || n > CV.pages) return; $("vLoad").hidden = false; carga($("vLoad"), `Cargando página ${n}…`); CV.cur = []; try { await renderPage(n); vFit(); vList() } finally { $("vLoad").hidden = true } }
+   async function goPage(n) { if (!CV.pdf || n < 1 || n > CV.pages) return; compFin(); $("vLoad").hidden = false; carga($("vLoad"), `Cargando página ${n}…`); CV.cur = []; try { await renderPage(n); vFit(); vList() } finally { $("vLoad").hidden = true } }
    $("vPrev").addEventListener("click", () => goPage(CV.page - 1)); $("vNext").addEventListener("click", () => goPage(CV.page + 1));
    function setMode(m) {
       CV.mode = m; const pdf = m === "pdf"; $("vPg").hidden = !pdf || CV.pages < 2; document.querySelector("#pgVisor .vbar").classList.toggle("dos", !$("vPg").hidden); $("vScaleBox").hidden = !pdf; $("vUnitsBox").hidden = pdf; $("vLayersBtn").disabled = pdf; $("vLayerPanel").hidden = true;
