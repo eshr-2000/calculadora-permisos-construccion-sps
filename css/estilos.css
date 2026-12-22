@@ -2652,3 +2652,6 @@ html, body { overflow-x: clip }
 .vcomp .ec .ex { min-width: 0; overflow: hidden; text-overflow: ellipsis }
 .vcomp .ec b { flex: none; margin-left: auto }
 .vops button { transition: background .15s, color .15s }
+.mi .dt { display: block; border: 0; background: none; padding: 2px 0; margin-top: 2px; font: inherit; font-size: 12px; font-weight: 700; color: var(--brick); cursor: pointer }
+.mi .dt:hover { text-decoration: underline }
+.mi .pt[hidden] { display: none }

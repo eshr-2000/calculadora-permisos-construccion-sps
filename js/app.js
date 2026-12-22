@@ -1042,7 +1042,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const pg = m => (multi || m.fz ? ` · ${esc(m.fname || "Plano")}` : "") + (m.page ? ` · pág. ${m.page}` : "");
       $("vClrAll").hidden = !CV.meas.length;
       vGuardar(); $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}${m.fz ? " otro" : ""}" data-i="${i}"><span class="mh" aria-label="Arrastrar para ordenar" title="Arrastrar para ordenar"></span><button type="button" class="mx" data-del="${i}" aria-label="Quitar medición" title="Quitar">×</button><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
-<div class="s">${m.parts ? `Área compuesta · ${m.parts.length} ${m.parts.length === 1 ? "parte" : "partes"}` : m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m)}</div>${m.parts ? `<div class="pt">${m.parts.map((q, j) => `<div${q.op < 0 ? ' class="m"' : ""}><span>${q.op < 0 ? "−" : "+"} Parte ${j + 1}</span><span>${fmt(m.fz ? q.fa : pA(q.pts, q.ea) * fOf(m) ** 2)}</span></div>`).join("")}</div>` : ""}${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}${m.k === "area" ? `<div class="b"><button type="button" data-send="${i}">Enviar a líneas de obra</button></div>` : ""}</div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
+<div class="s">${m.parts ? `Área compuesta · ${m.parts.length} ${m.parts.length === 1 ? "parte" : "partes"}` : m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m)}</div>${m.parts ? `<button type="button" class="dt" data-dt="${i}" aria-expanded="${!!m.ab}">${m.ab ? "− detalles" : "+ detalles"}</button><div class="pt"${m.ab ? "" : " hidden"}>${m.parts.map((q, j) => `<div${q.op < 0 ? ' class="m"' : ""}><span>${q.op < 0 ? "−" : "+"} Parte ${j + 1}</span><span>${fmt(m.fz ? q.fa : pA(q.pts, q.ea) * fOf(m) ** 2)}</span></div>`).join("")}</div>` : ""}${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}${m.k === "area" ? `<div class="b"><button type="button" data-send="${i}">Enviar a líneas de obra</button></div>` : ""}</div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
    }
    // Arrastrar la marca ⋮⋮ de una tarjeta cambia el orden de las mediciones
    { let dg = null; const L = $("vList");
@@ -1059,7 +1059,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("vList").addEventListener("input", e => { const i = e.target.dataset.n; if (i != null) { CV.meas[+i].name = e.target.value; vDraw(); vGuardar() } });
    $("vList").addEventListener("change", e => { const i = e.target.dataset.sum; if (i != null) { CV.meas[+i].sum = e.target.checked; vSum(); vGuardar() } });
    $("vList").addEventListener("click", e => {
-      const d = e.target.dataset.del, s = e.target.dataset.send, box = e.target.closest(".mi");
+      const d = e.target.dataset.del, s = e.target.dataset.send, box = e.target.closest(".mi"), dt = e.target.dataset.dt;
+      if (dt != null) { const m = CV.meas[+dt]; m.ab = !m.ab; vList(); return }
       if (d != null) { CV.meas.splice(+d, 1); CV.sel = -1; vList(); vDraw(); return }
       if (s != null) { sendArea(mArea(CV.meas[+s])); return }
       if (box && e.target.tagName !== "INPUT" && !e.target.closest(".ck")) { const m = CV.meas[+box.dataset.i]; CV.sel = +box.dataset.i; if (!m.fz && CV.mode === "pdf" && m.page && m.page !== CV.page) goPage(m.page); vList(); vDraw() }
