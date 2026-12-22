@@ -915,30 +915,31 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    // Al cambiar de archivo, las mediciones del anterior se conservan con su valor fijo (su escala ya no se puede cambiar)
    function freezeMeas() { compFin(); CV.meas.forEach(m => { if (!m.fz && (m.fid || 0) === CV.fid) { m.fzA = m.k === "area" ? mArea(m) : 0; if (m.parts) m.parts.forEach(q => q.fa = pA(q.pts, q.ea) * fOf(m) ** 2); m.fzP = mLen(m, true); m.fzL = mLen(m, false); m.fname = m.fname || CV.fname || "Plano"; m.fz = true } }); CV.sel = -1 }
    function addMeas(k, pts, ea) {
-      // Dentro de una operación: cada área que se cierra se suma o resta según la operación encendida (queda encendida hasta cambiarla o apagarla). Con la operación apagada, la operación termina y el área queda aparte.
-      if (k === "area" && CV.comp) { if (CV.comp.op) { CV.comp.parts.push({ op: CV.comp.op, pts, ea }); compUI(); vDraw(); return } compFin() }
+      // Dentro de una operación: el área que se cierra entra con la operación pendiente (la última + o − pulsada).
+      if (k === "area" && CV.comp) { CV.comp.parts.push({ op: CV.comp.op, pts, ea }); compUI(); vDraw(); return }
       const n = CV.meas.filter(m => m.k === k).length + 1; CV.meas.push({ id: ++mid, fid: CV.fid, fname: CV.fname, k, pts, ea, page: CV.mode === "pdf" ? CV.page : 0, sum: false, name: k === "area" ? `Área ${n}` : `Distancia ${n}` }); CV.sel = CV.meas.length - 1; CV.ult = k === "area" ? CV.meas[CV.sel] : null; vList(); vDraw() }
    // Sumar y restar áreas: cada área que se mide pasa a ser una parte; Terminar la envía como una sola medición
    CV.comp = null;
    function compUI() {
       const on = CV.loaded && (CV.tool === "area" || CV.tool === "pick"), c = CV.comp; $("vOps").hidden = !on && !c; $("vCan").classList.toggle("ops", !$("vOps").hidden);
-      $("vOps").querySelectorAll("[data-op]").forEach(b => b.classList.toggle("on", !!c && !!c.op && +b.dataset.op === c.op)); $("vComp").hidden = !c;
-      if (CV.tool === "area" && CV.loaded) $("vHint").textContent = c ? (TOQUE ? "Toca cada vértice. Cierra en el primer punto." : "Área: toca cada vértice. Para cerrar esta parte, toca el primer punto o haz doble clic.") : (TOQUE && HINT_T.area) || HINT.area;
+      $("vComp").hidden = !c;
+      if (CV.tool === "area" && CV.loaded) $("vHint").textContent = c ? (TOQUE ? "Toca cada vértice. Pulsa + o − para cerrar y seguir." : "Área: marca cada vértice. Sumar o Restar cierra el área y prepara la siguiente; Terminar da el total.") : (TOQUE && HINT_T.area) || HINT.area;
       if (c) { const F = curF() ** 2, v = c.parts.map(q => pA(q.pts, q.ea) * F), t = v.reduce((a, x, i) => a + c.parts[i].op * x, 0);
-         const k0 = v.length > 4 ? v.length - 3 : 0, ex = (k0 ? "…" : "") + v.map((x, i) => (i ? (c.parts[i].op < 0 ? " − " : " + ") : (c.parts[i].op < 0 ? "−" : "")) + fmt(x)).slice(k0).join(""), sig = c.op ? (c.op < 0 ? " − …" : " + …") : "";
-         $("vCompT").innerHTML = !c.parts.length ? (c.op < 0 ? "Mide el área que se resta" : "Mide el área que se suma") : c.parts.length === 1 && sig ? `${ex}${sig}` : c.parts.length > 1 || c.parts[0].op < 0 ? `${ex} = <b>${fmt(t)} m²</b>` : `<b>${fmt(t)} m²</b>`;
-         $("vCompOk").disabled = !c.parts.length && !(c.op && CV.cur.length >= 3); $("vCompUndo").hidden = !CV.cur.length; if (CV.cur.length) $("vAct").hidden = true }
+         const k0 = v.length > 4 ? v.length - 3 : 0, ex = (k0 ? "…" : "") + v.map((x, i) => (i ? (c.parts[i].op < 0 ? " − " : " + ") : (c.parts[i].op < 0 ? "−" : "")) + fmt(x)).slice(k0).join("");
+         $("vCompT").innerHTML = !c.parts.length ? (c.op < 0 ? "Mide el área que se resta" : "Mide el área que se suma") : `<span class="ex">${ex} ${c.op < 0 ? "−" : "+"} …</span><b>${fmt(t)} m²</b>`;
+         $("vCompOk").disabled = !c.parts.length && CV.cur.length < 3; $("vCompUndo").hidden = !CV.cur.length; if (CV.cur.length) $("vAct").hidden = true }
       requestAnimationFrame(() => { $("vAct").style.bottom = c ? ($("vComp").offsetHeight + 18) + "px" : "" })
    }
-   // Elegir Sumar o Restar: la operación se aplica a todas las áreas siguientes hasta cambiarla. Si se acaba de medir un área (o hay una a medio dibujar), esa pasa a ser la primera parte.
+   // Sumar y Restar funcionan como las teclas + y − de una calculadora: cierran el área en curso (que entra con la operación anterior) y dejan lista la operación para la siguiente.
+   // Si no hay operación abierta y se acaba de medir un área (su tarjeta es la última), esa pasa a ser la primera parte.
    function compOp(op) {
-      if (!CV.loaded) return; if (CV.tool !== "area" && CV.tool !== "pick") setTool("area"); const pg = CV.mode === "pdf" ? CV.page : 0;
-      if (!CV.comp) {
-         const c = CV.comp = { op, parts: [], page: pg };
-         if (CV.tool === "area" && CV.cur.length >= 3) { c.parts.push({ op: 1, pts: CV.cur.slice() }); CV.cur = [] }
-         else { const m = CV.meas[CV.meas.length - 1]; if (m && m === CV.ult && !m.fz && !m.parts && (m.fid || 0) === CV.fid && (m.page || 0) === pg) { CV.meas.pop(); c.orig = m; c.parts.push({ op: 1, pts: m.pts, ea: m.ea }); CV.sel = -1; vList() } }
-      } else CV.comp.op = CV.comp.op === op && CV.comp.parts.length ? 0 : op; // tocar la operación encendida la apaga
-      CV.ult = null; compUI(); vDraw()
+      if (!CV.loaded) return; if (CV.tool !== "area" && CV.tool !== "pick") setTool("area"); const pg = CV.mode === "pdf" ? CV.page : 0, enCurso = CV.tool === "area" && CV.cur.length >= 3;
+      let c = CV.comp;
+      if (!c) { c = CV.comp = { op: 1, parts: [], page: pg }; const m = CV.meas[CV.meas.length - 1]; if (!enCurso && m && m === CV.ult && !m.fz && !m.parts && (m.fid || 0) === CV.fid && (m.page || 0) === pg) { CV.meas.pop(); c.orig = m; c.parts.push({ op: 1, pts: m.pts, ea: m.ea }); CV.sel = -1; vList() } }
+      if (enCurso) { c.parts.push({ op: c.op, pts: CV.cur.slice() }); CV.cur = [] }
+      c.op = op; CV.ult = null;
+      const b = $("vOps").querySelector(`[data-op="${op}"]`); b.classList.add("on"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("on"), 220);
+      compUI(); vDraw()
    }
    function compFin() {
       const c = CV.comp; if (!c) return; CV.comp = null;

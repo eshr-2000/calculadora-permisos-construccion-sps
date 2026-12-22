@@ -2648,3 +2648,7 @@ html, body { overflow-x: clip }
 .mi .pt div { display: flex; justify-content: space-between; gap: 8px }
 .mi .pt .m { color: var(--brick) }
 @media (max-width: 600px) { .vcomp button { flex: 1; padding: 8px 6px; white-space: nowrap } .vcomp .pcx { display: none } }
+.vcomp .ec { display: flex; align-items: baseline; gap: 10px }
+.vcomp .ec .ex { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.vcomp .ec b { flex: none; margin-left: auto }
+.vops button { transition: background .15s, color .15s }
