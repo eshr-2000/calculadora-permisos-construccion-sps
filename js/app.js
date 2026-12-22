@@ -156,6 +156,9 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    };
    const excFine = base => base <= 250000 ? 1875 : 3750;
    const uso = () => { const ct = $("cat").value; if (!ct) return null; if (ct === "res") { const h = $("hab").value; if (!h) return null; return { code: h === "VIS" ? "H1" : h, vis: h === "VIS", name: $("hab").selectedOptions[0].text } } const av = $("act").value; if (av === "") return null; const a = ACT[+av]; return { code: a[0], name: a[1].split(":")[0] } };
+   const BLD = new Set(["viv", "edif", "estn", "sot", "bod", "bodm", "gas"]);
+   const bArea = () => lines.filter(l => BLD.has(l.c)).reduce((a, l) => a + (l.q || 0), 0);
+   const antCuota = a => a <= 0 ? 0 : a <= 1500 ? 1500 : a <= 3000 ? 2000 : 2500;
    function calc() {
       $("total").classList.remove("muted"); $("reqBtn").disabled = false; $("reqBtn").title = ""; const tipo = tE(); $("tipoHint").textContent = TH[$("tipo").value]; $("regBox").hidden = !isReg(); rCount();
       const lim = ["renovacion", "anteproyecto", "modificacion"].includes(tipo);
@@ -198,7 +201,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       else if (tipo === "anteproyecto") {
          const a = parseFloat($("antArea").value) || m2;
          if (u.code === "H1") add("Revisión de anteproyecto <small>no aplica a vivienda unifamiliar (cuadro 8)</small>", 0);
-         else add(`Revisión de anteproyecto <small>${a.toLocaleString("en-US")} m²</small>`, a <= 0 ? 0 : a <= 1500 ? 1500 : a <= 3000 ? 2000 : 2500)
+         else add(`Revisión de anteproyecto <small>${a.toLocaleString("en-US")} m²</small>`, antCuota(a))
       }
       else {
          const fx = fixed.reduce((t, x) => t + x[1], 0);
@@ -219,6 +222,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          else if (useD) { tasa = (decl - exc) * .01; add(`Tasa de permiso <small>1% de ${L(decl - exc)}${fx ? " (presupuesto declarado)" : ""}</small>`, tasa); if (exc) add(`Tasa por área excedente <small>2% de ${L(exc)}</small>`, exc * .02); tVial = Math.max(0, tasa - fx); tTot = tDecl }
          else { tasa = (tab - exc) * .01; if (tab - exc > 0 || !fx) add(`Tasa de permiso <small>1% de ${L(tab - exc)}</small>`, tasa); if (exc) add(`Tasa por área excedente <small>2% de ${L(exc)}</small>`, exc * .02); fixed.forEach(x => add(x[0].replace(" <small>", " <small>cargo fijo · "), x[1])); tVial = tasa; tTot = tPlan }
          if (["nueva", "ampliacion", "cambio"].includes(tipo) && !(tipo === "ampliacion" && u.code === "H1") && tVial > 0) add(`Revisión vial <small>25% de la tasa${fx ? " (no aplica a cargos fijos)" : ""}</small>`, tVial * .25);
+         // Revisión de anteproyecto (cuadro 8): se suma en obra nueva y en ampliación o remodelación de más de 100 m², salvo vivienda unifamiliar; no en regularización
+         { const ba = bArea(); if (!isReg() && u.code !== "H1" && ba > 0 && (tipo === "nueva" || (["ampliacion", "remodelacion"].includes(tipo) && ba > 100))) add(`Revisión de anteproyecto <small>${ba.toLocaleString("en-US")} m² construidos</small>`, antCuota(ba)) }
          if (isReg()) add(`Multa: regularización <small>${fx || visF ? "4 veces el valor del permiso" : "4% del monto a cobrar"}</small>`, vp * 4);
          ML.forEach(l => { const m = MUM[l.c], v = mVal(l, base, tTot, vp); add(`Multa: ${m[1].charAt(0).toLowerCase() + m[1].slice(1)} <small>${l.c === "exc" ? `monto a cobrar ${base <= 250000 ? "hasta" : "mayor a"} L 250,000` : (fx || visF) && m[3] === "pb" ? `${m[4] * 100} veces el valor del permiso` : m[2] === "aplica" ? m[6].replace(/ \(.*\)$/, "") : `${l.q} ${m[2]} × ${L(m[4])}`}</small>`, v) });
          $("mSum").textContent = L(ML.reduce((t, l) => t + mVal(l, base, tTot, vp), 0) + (isReg() ? vp * 4 : 0));
@@ -234,8 +239,6 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    }
    let rChk = {}; try { rChk = JSON.parse(localStorage.getItem("estPermisoReq")) || {} } catch (e) { }
    let rOver = null;
-   const BLD = new Set(["viv", "edif", "estn", "sot", "bod", "bodm", "gas"]);
-   const bArea = () => lines.filter(l => BLD.has(l.c)).reduce((a, l) => a + (l.q || 0), 0);
    function rCol() {
       const t = tE(), big = rOver != null ? rOver : bArea() > 100;
       if (t === "nueva") return (uso() || {}).vis ? 1 : big ? 0 : 1; if (["ampliacion", "remodelacion", "cambio"].includes(t)) return big ? 3 : 2;
