@@ -920,17 +920,19 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    function compUI() {
       const on = CV.loaded && (CV.tool === "area" || CV.tool === "pick"), c = CV.comp; $("vOps").hidden = !on && !c; $("vCan").classList.toggle("ops", !$("vOps").hidden);
       $("vOps").querySelectorAll("[data-op]").forEach(b => b.classList.toggle("on", !!c && +b.dataset.op === c.op)); $("vComp").hidden = !c;
+      if (CV.tool === "area" && CV.loaded) $("vHint").textContent = c ? (TOQUE ? "Toca cada vértice. Cierra en el primer punto." : "Área: toca cada vértice. Para cerrar esta parte, toca el primer punto o haz doble clic.") : (TOQUE && HINT_T.area) || HINT.area;
       if (c) { const F = curF() ** 2, v = c.parts.map(q => pA(q.pts, q.ea) * F), t = v.reduce((a, x, i) => a + c.parts[i].op * x, 0);
          $("vCompT").innerHTML = c.parts.length ? (c.parts.length > 1 || c.parts[0].op < 0 ? v.map((x, i) => (i ? (c.parts[i].op < 0 ? " − " : " + ") : (c.parts[i].op < 0 ? "−" : "")) + fmt(x)).join("") + " = " : "") + `<b>${fmt(t)} m²</b>` : (c.op < 0 ? "Mide el área que se resta" : "Mide el área que se suma");
-         $("vCompOk").disabled = !c.parts.length }
+         $("vCompOk").disabled = !c.parts.length && CV.cur.length < 3; $("vCompUndo").hidden = !CV.cur.length; if (CV.cur.length) $("vAct").hidden = true }
       requestAnimationFrame(() => { $("vAct").style.bottom = c ? ($("vComp").offsetHeight + 18) + "px" : "" })
    }
    function compOp(op) { if (!CV.loaded) return; if (CV.tool !== "area" && CV.tool !== "pick") setTool("area"); if (!CV.comp) CV.comp = { op, parts: [], page: CV.mode === "pdf" ? CV.page : 0 }; else CV.comp.op = op; compUI(); vDraw() }
    function compFin() { const c = CV.comp; if (!c) return; CV.comp = null; if (c.parts.length) { const n = CV.meas.filter(m => m.k === "area").length + 1; CV.meas.push({ id: ++mid, fid: CV.fid, fname: CV.fname, k: "area", parts: c.parts, pts: c.parts[0].pts, page: c.page ?? (CV.mode === "pdf" ? CV.page : 0), sum: false, name: `Área ${n}` }); CV.sel = CV.meas.length - 1; vList() } compUI(); vDraw() }
+   $("vCompUndo").addEventListener("click", () => { CV.cur.pop(); compUI(); vDraw() });
    const compNo = () => { CV.comp = null; compUI(); vDraw() };
    $("vOps").addEventListener("click", e => { const b = e.target.closest("[data-op]"); if (b) compOp(+b.dataset.op) });
    $("vCompOk").addEventListener("click", () => { if (CV.cur.length >= 3) finishArea(); compFin() }); $("vCompNo").addEventListener("click", () => { CV.cur = []; $("vAct").hidden = true; compNo() });
-   function finishArea() { if (CV.cur.length >= 3) addMeas("area", CV.cur.slice()); CV.cur = []; $("vAct").hidden = true; vDraw() }
+   function finishArea() { if (CV.cur.length >= 3) addMeas("area", CV.cur.slice()); CV.cur = []; $("vAct").hidden = true; compUI(); vDraw() }
    function vClick(sx, sy) {
       if (!CV.loaded) return; const t = CV.tool;
       if (t === "pick") { const c = pickAt(sx, sy); if (c) addMeas("area", c.pts.map(p => [p[0], p[1]]), c.area); return }
@@ -941,7 +943,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const t = CV.tool; if (ptrT !== "mouse") CV.mk = p.snap ? p : null;
       if (t === "dist") { CV.cur.push(p); if (CV.cur.length === 2) { addMeas("dist", CV.cur.slice()); CV.cur = [] } vDraw(); return }
       if (t === "cal") { if (CV.cur.length >= 2) CV.cur = []; CV.cur.push([p[0], p[1]]); if (CV.cur.length === 2) { $("vCal").hidden = false; $("vCalIn").value = ""; setTimeout(() => $("vCalIn").focus(), 30) } vDraw(); return }
-      if (t === "area") { if (CV.cur.length > 2) { const f = CV.cur[0]; if (p[0] === f[0] && p[1] === f[1]) { finishArea(); return } } CV.cur.push([p[0], p[1]]); $("vAct").hidden = false; vDraw() }
+      if (t === "area") { if (CV.cur.length > 2) { const f = CV.cur[0]; if (p[0] === f[0] && p[1] === f[1]) { finishArea(); return } } CV.cur.push([p[0], p[1]]); $("vAct").hidden = !!CV.comp; compUI(); vDraw() }
    }
    $("vDone").addEventListener("click", finishArea);
    const calApply = () => {
@@ -955,8 +957,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("vCancel").addEventListener("click", () => { CV.cur = []; $("vAct").hidden = true; vDraw() });
    addEventListener("keydown", e => {
       if ($("pgVisor").hidden || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-      if (e.key === "Escape") { if (!CV.cur.length && CV.comp) compNo(); CV.cur = []; $("vAct").hidden = true; $("vLayerPanel").hidden = true; vDraw() } else if (e.key === "Enter" && CV.tool === "area" && CV.cur.length) finishArea(); else if (e.key === "Enter" && CV.comp) compFin();
-      else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A" || e.key === "r" || e.key === "R") && CV.loaded) compOp(/a/i.test(e.key) ? 1 : -1); else if (e.key === "Backspace" && CV.cur.length) { e.preventDefault(); CV.cur.pop(); if (!CV.cur.length) $("vAct").hidden = true; vDraw() }
+      if (e.key === "Escape") { if (!CV.cur.length && CV.comp) compNo(); CV.cur = []; $("vAct").hidden = true; $("vLayerPanel").hidden = true; compUI(); vDraw() } else if (e.key === "Enter" && CV.tool === "area" && CV.cur.length) finishArea(); else if (e.key === "Enter" && CV.comp) compFin();
+      else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "a" || e.key === "A" || e.key === "r" || e.key === "R") && CV.loaded) compOp(/a/i.test(e.key) ? 1 : -1); else if (e.key === "Backspace" && CV.cur.length) { e.preventDefault(); CV.cur.pop(); if (!CV.cur.length) $("vAct").hidden = true; compUI(); vDraw() }
    });
 
    // --- Puntero: arrastrar mueve, tocar mide, pellizcar o rueda acerca ---

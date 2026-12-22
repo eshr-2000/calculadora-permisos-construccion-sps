@@ -2647,3 +2647,4 @@ html, body { overflow-x: clip }
 .mi .pt { margin: 6px 0 2px; border-left: 2px solid var(--line); padding-left: 8px; font-size: 12.5px; font-variant-numeric: tabular-nums }
 .mi .pt div { display: flex; justify-content: space-between; gap: 8px }
 .mi .pt .m { color: var(--brick) }
+@media (max-width: 600px) { .vcomp button { flex: 1; padding: 8px 6px; white-space: nowrap } .vcomp .pcx { display: none } }
