@@ -296,7 +296,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("tipo").value = "nueva"; $("regTipo").value = "nueva"; $("cat").value = ""; $("hab").value = ""; $("act").value = ""; zonaV = "";
       ["decl", "antArea", "permAnt"].forEach(id => $(id).value = ""); $("nvis").value = "1"; $("tarde").checked = false; rOver = null;
       lines = [{ c: "", q: 0 }]; mlines = []; rChk = {}; try { localStorage.removeItem("estPermisoReq") } catch (e) { }
-      tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); proyReset(); window.scrollTo({ top: 0, behavior: "smooth" })
+      tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); proyReset(); vBorrar(); window.scrollTo({ top: 0, behavior: "smooth" })
    });
    // ===== Copiar el recibo como imagen =====
    function recImg() {
@@ -362,11 +362,12 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    drawM(); drawLines();
 
    // ===== Páginas =====
+   let vAlAbrir = null; // el visor lo usa para recuperar el último plano la primera vez que se abre
    const showPage = p => {
       const v = p === "visor", d = p === "documentos", pr = p === "proyecto";
       $("pgVisor").hidden = !v; $("pgDocs").hidden = !d; $("pgProyecto").hidden = !pr; document.querySelector(".wrap").hidden = v || d || pr;
       document.body.classList.toggle("onVisor", v); document.body.classList.toggle("onDocs", d); document.body.classList.toggle("onProy", pr);
-      document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.p === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }); $("tmBtn").classList.toggle("on", !!$("tmList").querySelector(`[data-p="${p}"]`)); tmCerrar(); if (v) vResize()
+      document.querySelectorAll(".tabs a").forEach(a => { if (a.dataset.p === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current") }); $("tmBtn").classList.toggle("on", !!$("tmList").querySelector(`[data-p="${p}"]`)); tmCerrar(); if (v) { vResize(); if (vAlAbrir) vAlAbrir() }
    };
    const route = () => { const h = location.hash.slice(1); showPage(["visor", "documentos", "calculadora", "proyecto"].includes(h) ? h : "proyecto"); if (["calculadora", "proyecto"].includes(h)) scrollTo(0, 0) };
    // Menú "Más" de las pestañas (solo en teléfono)
@@ -559,6 +560,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
 
    // ===== Visor de planos =====
    const CV = { mode: "cad", pdf: null, page: 1, pages: 0, ps: {}, bmp: null, pw: 0, ph: 0, calF: null, L: new Map(), blocks: new Map(), texts: [], closed: [], grid: new Map(), cell: 1, ox: 0, oy: 0, s: 1, tx: 0, ty: 0, tool: "pan", cur: [], meas: [], sel: -1, hov: null, pickHov: null, f: 1, deg: false, loaded: false, ins: 0, n: 0 };
+   let vGT = 0, vListo = false; // guardado de mediciones (ver vGuardar)
    const cvs = $("cv"), ctx = cvs.getContext("2d");
    const ACI = { 1: "#ff3b30", 2: "#ffd60a", 3: "#30d158", 4: "#64d2ff", 5: "#3b82f6", 6: "#ff4fd8", 7: "#e9ecef", 8: "#8e8e93", 9: "#c7c7cc", 250: "#4a4a4a", 251: "#5f5f5f", 252: "#7a7a7a", 253: "#969696", 254: "#bdbdbd", 255: "#e0e0e0" };
    const aci = i => { i = Math.abs(+i || 7); return ACI[i] || `hsl(${(i * 137) % 360} 65% 62%)` };
@@ -1020,7 +1022,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const multi = new Set(CV.meas.map(m => m.fid || 0)).size > 1;
       const pg = m => (multi || m.fz ? ` · ${esc(m.fname || "Plano")}` : "") + (m.page ? ` · pág. ${m.page}` : "");
       $("vClrAll").hidden = !CV.meas.length;
-      $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}${m.fz ? " otro" : ""}" data-i="${i}"><span class="mh" aria-label="Arrastrar para ordenar" title="Arrastrar para ordenar"></span><button type="button" class="mx" data-del="${i}" aria-label="Quitar medición" title="Quitar">×</button><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
+      vGuardar(); $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}${m.fz ? " otro" : ""}" data-i="${i}"><span class="mh" aria-label="Arrastrar para ordenar" title="Arrastrar para ordenar"></span><button type="button" class="mx" data-del="${i}" aria-label="Quitar medición" title="Quitar">×</button><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
 <div class="s">${m.parts ? `Área compuesta · ${m.parts.length} ${m.parts.length === 1 ? "parte" : "partes"}` : m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m)}</div>${m.parts ? `<div class="pt">${m.parts.map((q, j) => `<div${q.op < 0 ? ' class="m"' : ""}><span>${q.op < 0 ? "−" : "+"} Parte ${j + 1}</span><span>${fmt(m.fz ? q.fa : pA(q.pts, q.ea) * fOf(m) ** 2)}</span></div>`).join("")}</div>` : ""}${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}${m.k === "area" ? `<div class="b"><button type="button" data-send="${i}">Enviar a líneas de obra</button></div>` : ""}</div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
    }
    // Arrastrar la marca ⋮⋮ de una tarjeta cambia el orden de las mediciones
@@ -1035,8 +1037,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       L.addEventListener("pointerup", fin); L.addEventListener("pointercancel", fin)
    }
    $("vClrAll").addEventListener("click", () => { const b = $("vClrAll"); if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "¿Quitar todas?"; setTimeout(() => { b.dataset.ok = ""; b.textContent = "Quitar todas" }, 3000); return } b.dataset.ok = ""; b.textContent = "Quitar todas"; CV.meas = []; CV.sel = -1; vList(); vDraw() });
-   $("vList").addEventListener("input", e => { const i = e.target.dataset.n; if (i != null) { CV.meas[+i].name = e.target.value; vDraw() } });
-   $("vList").addEventListener("change", e => { const i = e.target.dataset.sum; if (i != null) { CV.meas[+i].sum = e.target.checked; vSum() } });
+   $("vList").addEventListener("input", e => { const i = e.target.dataset.n; if (i != null) { CV.meas[+i].name = e.target.value; vDraw(); vGuardar() } });
+   $("vList").addEventListener("change", e => { const i = e.target.dataset.sum; if (i != null) { CV.meas[+i].sum = e.target.checked; vSum(); vGuardar() } });
    $("vList").addEventListener("click", e => {
       const d = e.target.dataset.del, s = e.target.dataset.send, box = e.target.closest(".mi");
       if (d != null) { CV.meas.splice(+d, 1); CV.sel = -1; vList(); vDraw(); return }
@@ -1066,15 +1068,17 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    }
 
    // --- Cargar archivo ---
-   $("cadFile").addEventListener("change", async e => {
-      const file = e.target.files[0]; e.target.value = ""; if (!file) return; const ext = file.name.split(".").pop().toLowerCase();
+   $("cadFile").addEventListener("change", e => { const file = e.target.files[0]; e.target.value = ""; if (file) abrir(file, file.name) });
+   // r: estado guardado al recuperar el último plano tras recargar la página
+   async function abrir(file, name, r) {
+      const ext = name.split(".").pop().toLowerCase(); let ok = false;
       $("vLoad").hidden = false; carga($("vLoad"), ext === "dwg" ? "Abriendo DWG…" : ext === "pdf" ? "Abriendo PDF…" : "Abriendo plano…"); await new Promise(r => setTimeout(r, 30));
       try {
          let M; const buf = await file.arrayBuffer();
          if (ext === "pdf") {
             let P; try { P = await loadPdfjs() } catch (err) { const e2 = new Error("No se pudo cargar el lector de PDF. Revisa tu conexión e inténtalo de nuevo."); e2.det = err.message; throw e2 }
-            const doc = await P.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, isEvalSupported: false }).promise; freezeMeas(); CV.fid = ++fileNo; CV.pdf = doc; CV.pages = doc.numPages; CV.ps = {}; CV.calP = {}; CV.sel = -1; CV.cur = []; CV.L = new Map(); CV.texts = []; CV.closed = []; snapReset(); CV.fname = file.name;
-            await renderPage(1); CV.loaded = true; setMode("pdf"); $("vEmpty").hidden = true; vResize(); vFit(); setTool("pan"); vList(); infoTxt(); return
+            const doc = await P.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, isEvalSupported: false }).promise; if (r) CV.fid = r.fid; else { freezeMeas(); CV.fid = ++fileNo } CV.pdf = doc; CV.pages = doc.numPages; CV.ps = r && r.ps || {}; CV.calP = r && r.calP || {}; CV.sel = -1; CV.cur = []; CV.L = new Map(); CV.texts = []; CV.closed = []; snapReset(); CV.fname = name;
+            await renderPage(r ? Math.min(Math.max(1, r.page || 1), doc.numPages) : 1); CV.loaded = true; setMode("pdf"); $("vEmpty").hidden = true; vResize(); vFit(); setTool("pan"); vList(); infoTxt(); ok = true; if (!r) vGuardarPlano(file, name); return
          }
          if (ext === "dxf") { let txt = new TextDecoder("utf-8").decode(buf); if (txt.includes("\uFFFD")) txt = new TextDecoder("windows-1252").decode(buf); M = parseDXF(txt) }
          else if (ext === "dwg") {
@@ -1085,14 +1089,43 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
             try { L.lib.dwg_free(ptr0) } catch (x) { } M = fromLibre(db); if (!M.ents.length) { const e2 = new Error("El DWG se abrió pero no se encontraron elementos en el espacio modelo."); e2.det = `v${L.V}: entidades ${(db.entities || []).length}, claves ${Object.keys(db).join(",")}`; throw e2 }
          }
          else throw new Error("Formato no admitido. Usa un archivo .dwg, .dxf o .pdf.");
-         freezeMeas(); CV.fid = ++fileNo; CV.pdf = null; CV.bmp = null; CV.pages = 0; build(M); CV.sel = -1; CV.cur = []; CV.calF = null; CV.fname = file.name; setMode("cad");
-         const u = UNITS[M.ins]; CV.uAuto = u || null; if (u) { $("vUnits").value = String(u); CV.f = u } else { $("vUnits").value = "1"; CV.f = 1 } uCb.refresh();
+         if (r) CV.fid = r.fid; else { freezeMeas(); CV.fid = ++fileNo } CV.pdf = null; CV.bmp = null; CV.pages = 0; build(M); CV.sel = -1; CV.cur = []; CV.calF = null; CV.fname = name; setMode("cad");
+         const u = UNITS[M.ins]; CV.uAuto = u || null; if (u) { $("vUnits").value = String(u); CV.f = u } else { $("vUnits").value = "1"; CV.f = 1 }
+         if (r && r.f > 0) { CV.calF = r.calF || null; CV.f = r.f; $("vUnits").value = r.u === "cal" && !CV.calF ? String(CV.f) : r.u } uCb.refresh();
          $("vEmpty").hidden = true; vResize(); vFit(); setTool("pan"); vList();
-         infoTxt()
+         infoTxt(); ok = true; if (!r) vGuardarPlano(file, name)
       }
-      catch (err) { console.error(err); $("vFileInfo").textContent = err.message || "No se pudo abrir el archivo."; $("vEmpty").hidden = false; $("vEmpty").innerHTML = `<b>No se pudo abrir el plano</b><span>${esc(err.message || "Error desconocido")}</span>${err.det ? `<small style="opacity:.7;font:12px ui-monospace,monospace;max-width:90%;word-break:break-word">Detalle técnico: ${esc(err.det)}</small>` : ""}` }
+      catch (err) { if (r) return false; console.error(err); $("vFileInfo").textContent = err.message || "No se pudo abrir el archivo."; $("vEmpty").hidden = false; $("vEmpty").innerHTML = `<b>No se pudo abrir el plano</b><span>${esc(err.message || "Error desconocido")}</span>${err.det ? `<small style="opacity:.7;font:12px ui-monospace,monospace;max-width:90%;word-break:break-word">Detalle técnico: ${esc(err.det)}</small>` : ""}` }
       finally { $("vLoad").hidden = true }
-   });
+      return ok
+   }
+   // --- Guardar el plano y las mediciones en el dispositivo, para recuperarlos al recargar ---
+   const VKEY = "tramitaVisor", vEmptyH = $("vEmpty").innerHTML;
+   const idb = (modo, fn) => new Promise((ok, no) => { try { const q = indexedDB.open("tramita", 1); q.onupgradeneeded = () => q.result.createObjectStore("planos"); q.onerror = () => no(q.error);
+      q.onsuccess = () => { const db = q.result, tx = db.transaction("planos", modo), rq = fn(tx.objectStore("planos")); tx.oncomplete = () => { db.close(); ok(rq && rq.result) }; tx.onerror = tx.onabort = () => { db.close(); no(tx.error) } } } catch (e) { no(e) } });
+   function vGuardarPlano(file, name) { idb("readwrite", s => s.put({ name, file }, "ultimo")).catch(e => console.warn("No se guardó el plano", e)) }
+   function vGuardar() {
+      if (!vListo) return; clearTimeout(vGT); vGT = setTimeout(() => {
+         try {
+            const meas = CV.meas.map(m => { const o = { ...m }; if (!m.fz) { o._a = m.k === "area" ? mArea(m) : 0; o._p = mLen(m, true); o._l = mLen(m, false); if (m.parts) o.parts = m.parts.map(q => ({ ...q, _fa: pA(q.pts, q.ea) * fOf(m) ** 2 })) } return o });
+            localStorage.setItem(VKEY, JSON.stringify({ meas, mid, fileNo, fid: CV.fid, fname: CV.fname, hay: !!CV.loaded, f: CV.f, calF: CV.calF, u: $("vUnits").value, ps: CV.ps, calP: CV.calP, page: CV.page }))
+         } catch (e) { console.warn("No se guardaron las mediciones", e) }
+      }, 300)
+   }
+   // Si el plano no se puede volver a abrir, sus mediciones quedan con su valor fijo, como las de un archivo anterior
+   function vFijar(st) { CV.meas.forEach(m => { if (!m.fz && (m.fid || 0) === st.fid) { m.fz = true; m.fzA = m._a || 0; m.fzP = m._p || 0; m.fzL = m._l || 0; m.fname = m.fname || st.fname || "Plano"; if (m.parts) m.parts.forEach(q => q.fa = q._fa || 0) } }); CV.fid = ++fileNo }
+   async function vRecuperar() {
+      vAlAbrir = null; let st = null; try { st = JSON.parse(localStorage.getItem(VKEY)) } catch (e) { }
+      if (!st || !Array.isArray(st.meas)) { vListo = true; return }
+      CV.meas = st.meas; mid = st.mid || CV.meas.length; fileNo = st.fileNo || 0; CV.fid = st.fid || 0; CV.fname = st.fname; vList();
+      let rec = false; if (st.hay) { try { const g = await idb("readonly", s => s.get("ultimo")); if (g && g.file) { $("vLoad").hidden = false; carga($("vLoad"), "Abriendo plano…"); rec = await abrir(g.file, g.name, st) } } catch (e) { console.warn(e) } }
+      if (!rec) { vFijar(st); vList(); vDraw() } vListo = true; vGuardar()
+   }
+   function vBorrar() {
+      clearTimeout(vGT); try { localStorage.removeItem(VKEY) } catch (e) { } idb("readwrite", s => s.delete("ultimo")).catch(() => { });
+      CV.meas = []; CV.comp = null; CV.cur = []; CV.sel = -1; CV.loaded = false; CV.pdf = null; CV.bmp = null; CV.fname = ""; $("vEmpty").innerHTML = vEmptyH; $("vEmpty").hidden = false; $("vFileInfo").textContent = ""; setTool("pan"); vList(); vDraw()
+   }
+   vAlAbrir = vRecuperar; if (!$("pgVisor").hidden) vRecuperar();
    // ===== Teclado tipo calculadora (solo en pantallas táctiles) =====
    // Casillas de cantidad de las líneas de obra y medida real al calibrar en el visor.
    {
