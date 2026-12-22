@@ -468,7 +468,56 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       pMsg("Abriendo documento…");
       if (PV.task) { PV.viewer.setDocument(null); PV.link.setDocument(null); const t = PV.task; PV.task = null; PV.doc = null; try { await t.destroy() } catch (e) { } }
       PV.task = PV.lib.getDocument({ url: PV.url, cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/cmaps/", cMapPacked: true }); PV.doc = await PV.task.promise;
+      try { await prellenar(PV.doc, PV.url) } catch (e) { console.error(e) }
       PV.viewer.setDocument(PV.doc); PV.link.setDocument(PV.doc, null)
+   }
+   // ===== Llenar los formularios con los datos del proyecto y de la calculadora =====
+   // Solo se escriben las casillas con dato; lo demás queda vacío para llenarlo a mano.
+   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+   const parte = (t, n) => { t = (t || "").trim(); if (t.length <= n) return [t, ""]; const i = t.lastIndexOf(" ", n); const k = i > n * 0.6 ? i : n; return [t.slice(0, k).trim(), t.slice(k).trim()] };
+   const n2 = v => v ? (Math.round(v * 100) / 100).toLocaleString("en-US") : "";
+   function datosForm(url) {
+      const F = PJ.f || {}, g = k => (F[k] || "").trim(), hoy = new Date(), fecha = { dia: String(hoy.getDate()), mes: MESES[hoy.getMonth()], anio: String(hoy.getFullYear()) };
+      const tel = g("tel_celular") || g("tel_casa") || g("tel_oficina"), arch = url.split("/").pop();
+      if (arch === "F-01.pdf") {
+         const d = {
+            nombre: g("nombre"), razon_social: g("razon"), rtn: g("rtn"), identidad: g("identidad"), nacionalidad: g("nacionalidad"), direccion_notificaciones: g("dir_notif"), correo: g("correo"),
+            tel_casa: g("tel_casa"), tel_oficina: g("tel_oficina"), tel_celular: g("tel_celular"), area_terreno: g("area_terreno"), clave_catastral: g("clave"), descripcion: g("descripcion"), materiales: g("materiales"), tiempo_meses: g("tiempo"),
+            solicitante_propietario: PJ.cal === "Propietario", solicitante_representante: PJ.cal === "Representante legal"
+         };
+         [d.direccion_proyecto_1, d.direccion_proyecto_2] = parte(g("dir_proyecto"), 70);
+         ["losa", "lamina", "block", "prefabricado", "otros"].forEach(m => d["mat_" + m] = (PJ.mat || []).includes(m));
+         ["diseno", "estructural", "electrico", "ejecucion", "vial"].forEach(r => ["nombre", "direccion", "telefono", "profesion", "colegiado"].forEach(c => d[r + "_" + c] = g(r + "_" + c)));
+         // Tipo de solicitud (Art. 13): obra nueva menor o mayor de 100 m² según el área construida
+         const t = tE(), sum = cs => lines.filter(l => cs.includes(l.c)).reduce((a, l) => a + (l.q || 0), 0), ARQ = ["viv", "edif", "estn", "sot", "bod", "bodm", "gas"], area = sum(ARQ);
+         if (zonaV || lines.length) {
+            d.obra_nueva_menor = t === "nueva" && area > 0 && area <= 100; d.obra_nueva_mayor = t === "nueva" && area > 100;
+            d.ampliacion_remodelacion = ["ampliacion", "remodelacion", "cambio"].includes(t); d.obra_especial = t === "especial"; d.obras_complementarias = t === "complementaria";
+            d.modificacion = t === "modificacion"; d.renovacion = t === "renovacion"; d.anteproyecto = t === "anteproyecto"; d.demolicion = t === "demolicion";
+         }
+         // Uso
+         const h = $("cat").value === "res" ? $("hab").value : "", a = $("cat").value === "nores" && $("act").value !== "" ? ACT[+$("act").value][0] : "";
+         Object.assign(d, { res_unifamiliar: h === "H1", res_bifamiliar: h === "H5", res_multifamiliar: h === "H2", res_serie: h === "H3", res_agrupacion: h === "H4", res_vis: h === "VIS",
+            nores_comercial: /^C\d/.test(a), nores_servicios: /^S\d/.test(a), nores_almacenamiento: a === "LOG", nores_industria: /^I\d/.test(a), nores_turistico: a === "TUR", nores_equipamiento: ["EDU", "SAN", "CUL", "INST", "FUN", "VER", "TRANS", "DEP"].includes(a) });
+         // Obras complementarias y áreas, tomadas de las líneas de obra
+         const cer = sum(["cer", "cerm"]), tec = sum(["cubl", "cubc", "cubll"]), dem = sum(["dem"]), mur = sum(["muro"]), cis = sum(["cis"]), pav = sum(["pav"]);
+         Object.assign(d, { c_cerco: cer > 0, cerco_area: n2(cer), c_techo: tec > 0, techo_area: n2(tec), c_demolicion: dem > 0, demolicion_area: n2(dem), c_muro: mur > 0, muro_volumen: n2(mur), c_cisterna: cis > 0, cisterna_volumen: n2(cis), fundicion_area: n2(pav) });
+         const sot = sum(["sot"]), niv = area - sot, ex = lines.filter(l => l.c === "viv" && l.t).reduce((x, l) => x + l.t, 0);
+         Object.assign(d, { t_sotanos_nuevo_m2: n2(sot), t_sotanos_total_m2: n2(sot), t_niveles_exist_m2: n2(ex), t_niveles_nuevo_m2: n2(niv), t_niveles_total_m2: n2(niv + ex), t_total_exist_m2: n2(ex), t_total_nuevo_m2: n2(area), t_total_total_m2: n2(area + ex) });
+         const decl = parseFloat(($("decl").value || "").replace(/,/g, "")) || 0, tab = lines.filter(l => C8M[l.c] && l.q > 0 && !C8M[l.c][4]).reduce((x, l) => x + l.q * rate(l), 0);
+         const sinL = v => L(v).slice(2); d.costo = decl > 0 ? sinL(decl) : tab > 0 ? sinL(tab) : ""; // el formulario ya trae "L."
+         return d;
+      }
+      if (arch === "Declaracion-Jurada-Responsabilidad-Profesionales.pdf") return { propietario: g("nombre"), clave_catastral: g("clave"), ...fecha };
+      if (arch === "Declaracion-Jurada-Guia-Ambiental.pdf") return { propietario_nombre: g("nombre"), propietario_identidad: g("identidad"), catastro: g("clave"), propietario_telefono: tel, constructor_nombre: g("ejecucion_nombre"), constructor_telefono: g("ejecucion_telefono"), constructor_profesion: g("ejecucion_profesion"), constructor_colegiacion: g("ejecucion_colegiado"), ...fecha };
+      if (arch === "Declaracion-Jurada-Promesa-Venta.pdf") return { clave_catastral: g("clave"), ...fecha };
+      if (arch === "Autorizacion-Vecinos.pdf") { const [o1, r] = parte(g("descripcion"), 90), [o2, o3] = parte(r, 90); return { autorizado_nombre: g("nombre"), autorizado_identidad: g("identidad"), obra_1: o1, obra_2: o2, obra_3: o3, obra_clave_catastral: g("clave"), ...fecha } }
+      return null;
+   }
+   async function prellenar(doc, url) {
+      const d = datosForm(url); if (!d) return; const fo = await doc.getFieldObjects(); if (!fo) return; let n = 0;
+      for (const [k, v] of Object.entries(d)) { if (v === "" || v === false || v == null || !fo[k]) continue; fo[k].forEach(o => doc.annotationStorage.setValue(o.id, { value: v })); n++ }
+      PV.prell = n;
    }
    async function pdfAbrir(url, t) {
       PV.url = url; PV.t = t; $("pdfT").textContent = t; $("pdfOv").hidden = false; document.body.classList.add("noScroll");
