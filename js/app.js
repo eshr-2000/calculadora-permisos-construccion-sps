@@ -1033,16 +1033,21 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       q = Math.round(q * 100) / 100; const k = lines.findIndex(l => !l.c && !l.q); if (k >= 0) { lines[k].q = q; lines[k].e = String(q) } else lines.push({ c: "", q, e: String(q) });
       location.hash = "#calculadora"; drawLines(); const i = k >= 0 ? k : lines.length - 1; setTimeout(() => { const el = $("lcb" + i); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); const inp = el.querySelector("input"); inp && inp.focus() } }, 60)
    }
+   // "Sumar varias": modo para elegir tarjetas de área (de cualquier página o plano) y enviar su suma
+   CV.selV = false;
    function vSum() {
-      const sel = CV.meas.filter(m => m.k === "area" && m.sum); $("vSum").hidden = !sel.length; if (!sel.length) return; const t = sel.reduce((a, m) => a + mArea(m), 0);
-      $("vSum").innerHTML = `<div class="s">Suma de ${sel.length} área${sel.length > 1 ? "s" : ""}</div><div class="v">${fmt(t)} m²</div><div class="b"><button type="button" data-sumsend="1">Enviar suma a líneas de obra</button><button type="button" class="x" data-sumclr="1">Quitar selección</button></div>`
+      const box = $("vSum"); box.hidden = !CV.selV; if (!CV.selV) return; const sel = CV.meas.filter(m => m.k === "area" && m.sum), t = sel.reduce((a, m) => a + mArea(m), 0);
+      box.innerHTML = sel.length ? `<div class="s">${sel.length} ${sel.length === 1 ? "área" : "áreas"}</div><div class="v">${fmt(t)} m²</div><div class="b"><button type="button" data-sumsend="1">Enviar a líneas de obra</button></div>` : '<div class="s">Toca las áreas que quieres sumar.</div>'
    }
+   function selModo(v) { CV.selV = v; CV.meas.forEach(m => m.sum = false); vList() }
+   $("vSel").addEventListener("click", () => selModo(!CV.selV));
    function vList() {
       const multi = new Set(CV.meas.map(m => m.fid || 0)).size > 1;
       const pg = m => (multi || m.fz ? ` · ${esc(m.fname || "Plano")}` : "") + (m.page ? ` · pág. ${m.page}` : "");
-      $("vClrAll").hidden = !CV.meas.length;
-      vGuardar(); $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}${m.fz ? " otro" : ""}" data-i="${i}"><span class="mh" aria-label="Arrastrar para ordenar" title="Arrastrar para ordenar"></span><button type="button" class="mx" data-del="${i}" aria-label="Quitar medición" title="Quitar">×</button><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
-${m.parts ? (pg(m) ? `<div class="s">${pg(m).replace(/^ · /, "")}</div>` : "") : `<div class="s">${m.k === "area" ? `Perímetro ${fmt(mLen(m, true))} m` : "Distancia"}${pg(m)}</div>`}${m.parts ? `<button type="button" class="dt" data-dt="${i}" aria-expanded="${!!m.ab}">${m.ab ? "− detalles" : "+ detalles"}</button><div class="pt"${m.ab ? "" : " hidden"}>${m.parts.map((q, j) => `<div${q.op < 0 ? ' class="m"' : ""}><span>${q.op < 0 ? "−" : "+"} Parte ${j + 1}</span><span>${fmt(m.fz ? q.fa : pA(q.pts, q.ea) * fOf(m) ** 2)}</span></div>`).join("")}</div>` : ""}${m.k === "area" ? `<label class="ck"><input type="checkbox" data-sum="${i}"${m.sum ? " checked" : ""}> Sumar</label>` : ""}${m.k === "area" ? `<div class="b"><button type="button" data-send="${i}">Enviar a líneas de obra</button></div>` : ""}</div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
+      const nA = CV.meas.filter(m => m.k === "area").length; if (CV.selV && nA < 2) { CV.selV = false; CV.meas.forEach(m => m.sum = false) }
+      $("vClrAll").hidden = !CV.meas.length || CV.selV; $("vSel").hidden = nA < 2; $("vSel").textContent = CV.selV ? "Listo" : "Sumar varias"; $("vSel").classList.toggle("on", CV.selV); $("vList").classList.toggle("selv", CV.selV);
+      vGuardar(); $("vList").innerHTML = CV.meas.length ? CV.meas.map((m, i) => `<div class="mi${i === CV.sel ? " sel" : ""}${m.fz ? " otro" : ""}${CV.selV ? (m.k === "area" ? " pk" + (m.sum ? " on" : "") : " na") : ""}" data-i="${i}"${CV.selV && m.k === "area" ? ` role="checkbox" aria-checked="${!!m.sum}"` : ""}>${CV.selV && m.k === "area" ? '<span class="mk" aria-hidden="true"></span>' : ""}<span class="mh" aria-label="Arrastrar para ordenar" title="Arrastrar para ordenar"></span><button type="button" class="mx" data-del="${i}" aria-label="Quitar medición" title="Quitar">×</button><input value="${esc(m.name)}" aria-label="Nombre de la medición" data-n="${i}"><div class="v">${valTxt(m)}</div>
+${m.parts ? (pg(m) ? `<div class="s">${pg(m).replace(/^ · /, "")}</div>` : "") : (m.k === "area" ? `<div class="s">Perímetro ${fmt(mLen(m, true))} m${pg(m)}</div>` : pg(m) ? `<div class="s">${pg(m).replace(/^ · /, "")}</div>` : "")}${m.parts ? `<button type="button" class="dt" data-dt="${i}" aria-expanded="${!!m.ab}">${m.ab ? "− detalles" : "+ detalles"}</button><div class="pt"${m.ab ? "" : " hidden"}>${m.parts.map((q, j) => `<div${q.op < 0 ? ' class="m"' : ""}><span>${q.op < 0 ? "−" : "+"} Parte ${j + 1}</span><span>${fmt(m.fz ? q.fa : pA(q.pts, q.ea) * fOf(m) ** 2)}</span></div>`).join("")}</div>` : ""}${m.k === "area" ? `<div class="b"><button type="button" data-send="${i}">Enviar a líneas de obra</button></div>` : ""}</div>`).join("") : '<p class="hint" style="margin:0">Aún no hay mediciones.</p>'; vSum()
    }
    // Arrastrar la marca ⋮⋮ de una tarjeta cambia el orden de las mediciones
    { let dg = null; const L = $("vList");
@@ -1063,9 +1068,10 @@ ${m.parts ? (pg(m) ? `<div class="s">${pg(m).replace(/^ · /, "")}</div>` : "") 
       if (dt != null) { const m = CV.meas[+dt]; m.ab = !m.ab; vList(); return }
       if (d != null) { CV.meas.splice(+d, 1); CV.sel = -1; vList(); vDraw(); return }
       if (s != null) { sendArea(mArea(CV.meas[+s])); return }
-      if (box && e.target.tagName !== "INPUT" && !e.target.closest(".ck")) { const m = CV.meas[+box.dataset.i]; CV.sel = +box.dataset.i; if (!m.fz && CV.mode === "pdf" && m.page && m.page !== CV.page) goPage(m.page); vList(); vDraw() }
+      if (CV.selV) { if (box && box.classList.contains("pk") && e.target.tagName !== "INPUT" && !e.target.closest(".mh")) { const m = CV.meas[+box.dataset.i]; m.sum = !m.sum; vList() } return }
+      if (box && e.target.tagName !== "INPUT") { const m = CV.meas[+box.dataset.i]; CV.sel = +box.dataset.i; if (!m.fz && CV.mode === "pdf" && m.page && m.page !== CV.page) goPage(m.page); vList(); vDraw() }
    });
-   $("vSum").addEventListener("click", e => { if (e.target.dataset.sumsend) { sendArea(CV.meas.filter(m => m.k === "area" && m.sum).reduce((a, m) => a + mArea(m), 0)) } else if (e.target.dataset.sumclr) { CV.meas.forEach(m => m.sum = false); vList() } });
+   $("vSum").addEventListener("click", e => { if (e.target.dataset.sumsend) { const t = CV.meas.filter(m => m.k === "area" && m.sum).reduce((a, m) => a + mArea(m), 0); selModo(false); sendArea(t) } });
 
    // --- PDF ---
    let PDFJS = null;

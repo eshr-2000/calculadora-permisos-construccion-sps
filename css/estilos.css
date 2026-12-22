@@ -2655,3 +2655,20 @@ html, body { overflow-x: clip }
 .mi .dt { display: block; border: 0; background: none; padding: 2px 0; margin-top: 2px; font: inherit; font-size: 12px; font-weight: 700; color: var(--brick); cursor: pointer }
 .mi .dt:hover { text-decoration: underline }
 .mi .pt[hidden] { display: none }
+
+/* Sumar varias (1.17.7) */
+.vshb { display: flex; gap: 6px; align-items: center }
+#vSel { font: inherit; font-size: 13px; font-weight: 700; color: var(--brick); background: none; border: 1.5px solid var(--brick); border-radius: 4px; padding: 4px 10px; cursor: pointer }
+#vSel.on { background: var(--brick); color: #fff }
+#vList.selv .mi .mx, #vList.selv .mi .b, #vList.selv .mi .mh { display: none }
+#vList.selv .mi { padding-left: 10px }
+#vList.selv .mi.pk { cursor: pointer; padding-right: 40px }
+#vList.selv .mi.pk.on { border-color: var(--brick); background: color-mix(in srgb, var(--brick) 8%, transparent) }
+#vList.selv .mi.na { opacity: .4 }
+#vList.selv .mi input { pointer-events: none }
+.mi .mk { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--mute); box-sizing: border-box }
+.mi.on .mk { border-color: var(--brick); background: var(--brick) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat }
+#vList.selv .mi.sel:not(.on) { border-color: var(--line) }
+.vsh { flex-wrap: wrap; row-gap: 6px }
+.vsh h3 { flex: 1 0 auto }
+.vshb button { white-space: nowrap }
