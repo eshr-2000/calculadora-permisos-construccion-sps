@@ -930,7 +930,6 @@ const C8 = [
 const FAC = { remodelacion: 0.5, cambio: 0.5, modificacion: 0.5 };
 const TH = {
     nueva: "Construcción en un terreno sin edificar.",
-    regularizacion: "Obra ya construida sin permiso o distinta a lo aprobado. Incluye multa del 4%.",
     ampliacion: "Agregar área a una construcción existente.",
     remodelacion: "Cambios en una construcción existente. Se cobra la mitad.",
     cambio: "Dar otro uso a una construcción existente. Se cobra la mitad.",
@@ -945,7 +944,7 @@ const TH = {
 const MU = [
     [
         "reg",
-        "Cierre de obra o regularización",
+        "Cierre de obra",
         "aplica",
         "pb",
         0.04,

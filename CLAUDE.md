@@ -26,7 +26,7 @@ No hay build ni dependencias locales. Las librerías externas se cargan desde CD
   - **Primer número (2.0):** cambios grandes, como el lanzamiento con servidor o la versión Pro.
 - **Probar antes de commit:** abre `index.html` con Live Preview y revisa el caso modificado y el ejemplo de referencia (abajo).
 - **Textos:** español, frases cortas, en lenguaje del usuario final (no jerga técnica). Sin emojis. No repetir en un aviso lo que ya se ve en pantalla. **Antes de poner un texto, revisa que no sea redundante** con lo que ya dice otro texto, un botón o el propio dato (ej.: la tarjeta de área compuesta no dice "Área compuesta · N partes": eso ya se ve con "+ detalles"). Los comentarios de privacidad (los datos quedan en el dispositivo, no se suben a un servidor) no van en la interfaz: van en los términos de uso.
-- **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible. Las listas cortas (Uso, Tipo de vivienda, ¿Qué se regulariza?, Unidades del dibujo, Escala) van **sin búsqueda** (parámetro `nk` de `combo()`: se dibujan con un botón `.cbv` en lugar de una casilla de texto; una casilla de solo lectura seguía abriendo el teclado en algunos teléfonos), para que el teléfono no abra el teclado. Las largas (tipo de solicitud, zonificación, actividad, líneas de obra, multas) conservan la búsqueda.
+- **Listas:** todas las listas desplegables usan el componente `combo()` (lista propia con búsqueda), nunca un `<select>` visible. Las listas cortas (Uso, Tipo de vivienda, Unidades del dibujo, Escala) van **sin búsqueda** (parámetro `nk` de `combo()`: se dibujan con un botón `.cbv` en lugar de una casilla de texto; una casilla de solo lectura seguía abriendo el teclado en algunos teléfonos), para que el teléfono no abra el teclado. Las largas (tipo de solicitud, zonificación, actividad, líneas de obra, multas) conservan la búsqueda.
 - **Casillas de cantidad:** aceptan operaciones (+ − × ÷ y paréntesis) con `calcExpr()`; al salir o con Enter quedan solo con el resultado. El **resultado** no puede pasar de 9,999,999 (`QMAX`): si se pasa, la casilla muestra "Máximo 9,999,999", la línea vale 0 y no se redondea al salir (vale para teclado propio, teclado del teléfono y computadora; también al abrir un cálculo guardado). Además no se deja escribir de más: `excede()` rechaza la tecla si un número escrito o el resultado pasaría de 9,999,999 (teclado propio en `put`, teclado del teléfono y computadora con `beforeinput`); la casilla y la barra se sacuden (clase `lim`) y la barra muestra "Máximo 9,999,999" un momento. Por eso una operación cuyo resultado intermedio pasa del máximo (ej. 5000×2000÷4) no se puede escribir; hay que ordenarla (5000÷4×2000). El presupuesto declarado y el permiso anterior admiten hasta 11 cifras enteras (L 99,999,999,999.99).
 - **Teclado tipo calculadora** (solo pantallas táctiles, `pointer: coarse`): las casillas de cantidad de las líneas de obra y la medida real al calibrar usan `inputmode="none"` y abren un teclado propio (`#kp`), parecido al de Excel. Filas: ( ) ÷ 7 8 9 borrar-un-carácter / ‹ › × 4 5 6 Borrar (todo) / tecla en blanco (sin función, para no dejar hueco) ⇥ − 1 2 3 Listo (✓, rojo Tramita, dos filas) / = (ancha) + 0 (ancha) . — ‹ › mueven el cursor, = resuelve sin cerrar, ⇥ pasa a la siguiente casilla de cantidad. Las teclas actúan al tocar (`pointerdown`), con el toque largo del sistema bloqueado (`touchstart` con `preventDefault`), para que mantener presionado no cierre el teclado (y si algo le quita el foco a la casilla mientras se toca una tecla, se le devuelve); mantener presionado borrar, ‹ o › repite la acción (a los 400 ms, cada 70 ms). No hay tecla para cambiar al teclado del teléfono (no se podía volver a la calculadora sin salir de la casilla). Arriba: barrita para ajustar la altura arrastrando (filas de 40 px como mínimo; el teclado nunca pasa del 50% de la pantalla; se guarda en `localStorage` "tramitaKpAlto"; al soltar, la página se mueve para que la casilla siga visible) y la operación con "= resultado". Colores con `light-dark()`: claro (beige, números en blanco) en modo claro y oscuro en modo oscuro. En computadora no aparece.
 - **Cambios de reglas de cobro:** actualiza también este archivo.
@@ -55,7 +55,6 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 |---|---|
 | Sin multas | L 13,875 |
 | Con multa por cierre de obra (4%) | L 58,275 |
-| Regularización de obra nueva | L 58,275 |
 
 ## Reglas de cálculo
 
@@ -69,8 +68,8 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ### Cuadro 8 (costo base)
 - Edificio de uno o más niveles, cualquier uso: L 11,000/m². Nivel de estacionamiento L 8,500/m², sótano L 9,500/m².
 - Vivienda unifamiliar (H1): un solo costo según el rango del área total: hasta 50 m² L 6,000; 50.01–100 L 7,500; 100.01–300 L 8,000; más de 300 L 9,500. **En H2–H5 la vivienda usa L 11,000/m².**
-- **Ampliación de vivienda unifamiliar (H1)** (también regularización de una ampliación): el rango se elige con el **área total = existente + ampliación**, y el costo se cobra solo sobre los m² de la ampliación. La línea "Vivienda" muestra dos casillas lado a lado, "Ampliación (m²)" y "Existente (m²)", y debajo del subtotal la vivienda total. Ej.: 150 m² existentes + 40 m² → rango 100.01–300 (L 8,000) × 40 m² = L 320,000; permiso L 3,200 (sin revisión vial).
-- Vivienda de interés social (CONVIVIENDA), obra nueva: L 1.00 por vivienda (cuota fija, sin el 1% y sin revisión vial). Ese es el valor del permiso: la regularización cobra 4 veces ese valor (L 4.00 por vivienda, total L 5.00).
+- **Ampliación de vivienda unifamiliar (H1)**: el rango se elige con el **área total = existente + ampliación**, y el costo se cobra solo sobre los m² de la ampliación. La línea "Vivienda" muestra dos casillas lado a lado, "Ampliación (m²)" y "Existente (m²)", y debajo del subtotal la vivienda total. Ej.: 150 m² existentes + 40 m² → rango 100.01–300 (L 8,000) × 40 m² = L 320,000; permiso L 3,200 (sin revisión vial).
+- Vivienda de interés social (CONVIVIENDA), obra nueva: L 1.00 por vivienda (cuota fija, sin el 1% y sin revisión vial). Ese es el valor del permiso: la multa por cierre de obra cobra 4 veces ese valor (L 4.00 por vivienda, total L 5.00).
 - Bodega o industria L 8,500 (con mezzanine L 9,000); gasolinera (canopy) L 8,500.
 - Cerco hasta 3 m L 750/m²; mayor a 3 m L 1,500/m². Muro de contención L 2,000/m³.
 - Techo de lámina L 1,200/m²; concreto o lámina a losa L 2,500/m²; lámina a lámina L 500/m².
@@ -84,19 +83,16 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - **Remodelación de vivienda unifamiliar (H1): exenta** de permiso (art. 286, remodelación interna sin cambio de uso). Total L 0; requisitos bloqueados; el ícono "i" muestra el texto de las obras exentas del art. 286.
 - **Renovación:** 25% del valor del permiso aprobado anteriormente; si el permiso está vencido, multa adicional del 10% de ese valor. VIS: L 1.00.
 - **Anteproyecto:** cuota fija según área total (Plan 2027): hasta 1,500 m² L 1,800; 1,501–3,000 m² L 2,500; más de 3,000 m² L 4,000 (en 2026 eran L 1,500 / 2,000 / 2,500). No aplica a vivienda unifamiliar (cuadro 8; tampoco a VIS): se muestra en L 0 con ese aviso.
-- **Anteproyecto dentro del permiso (1.16.1):** en usos que no son vivienda unifamiliar, la revisión de anteproyecto se suma al total en **obra nueva** y en **ampliación o remodelación de más de 100 m²**. El área es la suma de m² construidos de las líneas de obra (vivienda, edificio, estacionamiento, sótano, bodega, gasolinera). Sin reducción del 50%, sin revisión vial y fuera del valor del permiso (no entra en multas). No se suma en regularización.
+- **Anteproyecto dentro del permiso (1.16.1):** en usos que no son vivienda unifamiliar, la revisión de anteproyecto se suma al total en **obra nueva** y en **ampliación o remodelación de más de 100 m²**. El área es la suma de m² construidos de las líneas de obra (vivienda, edificio, estacionamiento, sótano, bodega, gasolinera). Sin reducción del 50%, sin revisión vial y fuera del valor del permiso (no entra en multas).
 
 ### Revisión vial (art. 232)
 - 25% de la tasa de permiso (la parte del 1%).
 - Aplica a obra nueva (incluida vivienda unifamiliar), ampliación y cambio de uso.
 - No aplica a demolición, ampliación o remodelación de vivienda unifamiliar, obra complementaria, obra especial ni modificación de proyecto. Tampoco sobre cargos fijos (vallas, torres) ni sobre la cuota fija de vivienda de interés social (el art. 232 no la menciona).
 
-### Regularización
-- Tipo de solicitud propio, con subtipo "¿Qué se regulariza?" (obra nueva, ampliación, remodelación, cambio de uso, complementaria, especial, demolición). No aplica a modificación, renovación ni anteproyecto.
-- Se cobra: tasa según el subtipo + revisión vial si aplica + **multa del 4% del monto a cobrar** (equivale a 4 veces el valor del permiso), una sola vez.
-- Base: cuadro 8 del Plan 2027 ("4 veces el valor del permiso por regularización"). El art. 231 (proceso de regularización) quedó **eliminado** en el Plan 2027, por eso la app ya no lo cita.
-- La compatibilidad de uso se verifica igual que en cualquier trámite, también en vivienda unifamiliar (H1). La excepción para H1 venía del art. 231 de 2026 y se quitó en 1.18.1.
-- Requisitos: los del F-01 según el subtipo (misma columna que la obra equivalente).
+### Regularización (quitada en 1.19)
+- Ya no es tipo de solicitud: el Plan 2027 eliminó el art. 231 (proceso de regularización) y el dueño decidió quitarla. Una obra hecha sin permiso se calcula con su tipo (obra nueva, ampliación…) y la multa **Cierre de obra** (4%).
+- Un cálculo guardado con tipo Regularización se convierte solo al abrir: toma lo que se regularizaba (`regTipo`) como tipo y agrega la multa Cierre de obra. El total no cambia.
 
 ### Área excedente de vivienda
 - Línea "Vivienda: área excedente": m² excedentes × costo de vivienda según el área total de la vivienda (H1) o L 11,000 (H2–H5), con tasa del **2%**, sin reducción del 50%.
@@ -105,11 +101,11 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ### Vallas y torres (cargos fijos)
 - Base para valla o rótulo unipolar L 20,000 (art. 227); torre o antena L 60,000 (art. 228).
 - **Valor del permiso** = el mayor entre (1% de las demás obras + cargos fijos) y (1% del presupuesto declarado).
-- Sin revisión vial sobre cargos fijos. Regularización = 4 veces el valor del permiso (ej. valla: 4 × 20,000 = 80,000).
+- Sin revisión vial sobre cargos fijos. Multa por cierre de obra = 4 veces el valor del permiso (ej. valla: 4 × 20,000 = 80,000).
 
 ### Multas (sección 3 de la calculadora, líneas que se agregan)
 - **Obra iniciada sin permiso: quitada en 1.18.** El Plan 2027 eliminó el inciso H del cuadro 12 (200% del valor de la licencia). Un cálculo guardado con esa multa la ignora al abrir.
-- Cierre de obra o regularización: 4% (oculta si el tipo ya es Regularización).
+- Cierre de obra: 4% del monto a cobrar (L 40 por millar, art. 283), equivalente a 4 veces el valor del permiso. Es la misma multa que el cuadro 8 llama "4 veces el valor del permiso por regularización".
 - No detener la obra tras el primer paro: L 2,500. No acatar la segunda orden de paro: L 10,000.
 - Material en la vía pública: L 1,000 por paro, máximo 2.
 - No respetar retiros u otra disposición: L 5,000. Incumplir COS o CUS: L 6,000.

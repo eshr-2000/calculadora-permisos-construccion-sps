@@ -53,7 +53,7 @@
    const tCb = combo($("tipoCb"), () => [...$("tipo").options].map(o => ({ v: o.value, t: o.text, s: TH[o.value] })), () => $("tipo").value, v => { rOver = null; $("tipo").value = v; $("tipo").dispatchEvent(new Event("input")) }, "Escribe o elige, ej.: remodelación");
    let zonaV = "";
    const selCombo = (host, id, ph, sub, nk) => combo($(host), () => [...$(id).options].filter(o => o.value).map(o => ({ v: o.value, t: o.text, s: sub ? sub(o.value) : "" })), () => $(id).value, v => { $(id).value = v; $(id).dispatchEvent(new Event("input")) }, ph, "", nk);
-   const cCb = selCombo("catCb", "cat", "Selecciona…", null, true), hCb = selCombo("habCb", "hab", "Selecciona…", null, true), gCb = selCombo("regCb", "regTipo", "Selecciona…", v => TH[v], true);
+   const cCb = selCombo("catCb", "cat", "Selecciona…", null, true), hCb = selCombo("habCb", "hab", "Selecciona…", null, true);
    const zCb = combo($("zonaCb"), Object.keys(CMP).map(z => ({ v: z, t: z })), () => zonaV, v => { zonaV = v; calc() }, "Selecciona…");
    $("zList").innerHTML = ZG.map(([g, n]) => `<h4>${n}</h4><table class="zl"><tbody>${Object.keys(CMP).filter(z => z.split("-")[0] === g).map(z => `<tr data-z="${z}" tabindex="0"><td>${z}</td><td>${esc(ZD[zKey(z)] || "")}</td></tr>`).join("")}</tbody></table>`).join("");
    const ovClose = () => { $("zOv").hidden = true; $("zHelp").focus() };
@@ -65,9 +65,8 @@
    const aCb = combo($("actCb"), ACT.map((a, i) => ({ v: String(i), t: a[1].split(":")[0], s: (a[1].split(":")[1] || "").trim() })), () => $("act").value, v => { $("act").value = v; $("act").dispatchEvent(new Event("input")) }, "Ej.: farmacia, taller, C2");
    const vivRate = q => q <= 50 ? 6000 : q <= 100 ? 7500 : q <= 300 ? 8000 : 9500;
    const isUni = () => $("cat").value === "res" && ["H1", "VIS"].includes($("hab").value);
-   const isReg = () => $("tipo").value === "regularizacion";
-   const tE = () => isReg() ? $("regTipo").value : $("tipo").value;
-   const tTxt = () => isReg() ? $("regTipo").selectedOptions[0].text : $("tipo").selectedOptions[0].text;
+   const tE = () => $("tipo").value;
+   const tTxt = () => $("tipo").selectedOptions[0].text;
    const fac = () => FAC[tE()] || 1;
    const rate = l => { const c = C8M[l.c]; if (!c) return 0; if (l.c === "vexc") return isUni() ? vivRate(l.t || l.q || 0) : 11000; let r = l.c === "viv" ? (isUni() ? vivRate((l.q || 0) + (vAmp() ? l.t || 0 : 0)) : 11000) : c[3]; return c[4] ? r : r * fac() };
    const pct = () => fac() < 1 ? ` (${fac() * 100}%)` : "";
@@ -137,7 +136,7 @@
    $("tarde").addEventListener("change", calc);
    const MUM = Object.fromEntries(MU.map(m => [m[0], m]));
    let mlines = [];
-   const mItems = () => MU.filter(m => !(isReg() && m[0] === "reg")).map(m => ({ v: m[0], t: m[1], s: m[6] }));
+   const mItems = () => MU.map(m => ({ v: m[0], t: m[1], s: m[6] }));
    function drawM() {
       $("mlines").innerHTML = mlines.length ? mlines.map((l, i) => {
          const m = MUM[l.c]; const qty = m && m[2] !== "aplica"; return `<div class="ln" data-i="${i}"><div class="c1${qty ? "" : " w"}"><label>Descripción de la multa</label><div class="cb" id="mcb${i}"></div></div>
@@ -160,15 +159,15 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const bArea = () => lines.filter(l => BLD.has(l.c)).reduce((a, l) => a + (l.q || 0), 0);
    const antCuota = a => a <= 0 ? 0 : a <= 1500 ? 1800 : a <= 3000 ? 2500 : 4000; // cuadro 8, Plan de Arbitrios 2027
    function calc() {
-      $("total").classList.remove("muted"); $("reqBtn").disabled = false; $("reqBtn").title = ""; const tipo = tE(); $("tipoHint").textContent = TH[$("tipo").value]; $("regBox").hidden = !isReg(); rCount();
+      $("total").classList.remove("muted"); $("reqBtn").disabled = false; $("reqBtn").title = ""; const tipo = tE(); $("tipoHint").textContent = TH[$("tipo").value]; rCount();
       const lim = ["renovacion", "anteproyecto", "modificacion"].includes(tipo);
-      const noM = ["renovacion", "anteproyecto"].includes(tipo); $("secMul").hidden = noM; const ML = noM ? [] : mlines.filter(l => MUM[l.c] && !(isReg() && l.c === "reg")); const sit = isReg() || ML.some(l => l.c === "reg") ? "reg" : ML.length ? "mul" : "normal";
+      const noM = ["renovacion", "anteproyecto"].includes(tipo); $("secMul").hidden = noM; const ML = noM ? [] : mlines.filter(l => MUM[l.c]); const sit = ML.some(l => l.c === "reg") ? "reg" : ML.length ? "mul" : "normal";
       $("resBox").hidden = $("cat").value !== "res"; $("nresBox").hidden = $("cat").value !== "nores";
       const u = uso(); $("visBox").hidden = !(u && u.vis); $("antBox").hidden = tipo !== "anteproyecto"; const ren = tipo === "renovacion"; $("renBox").hidden = !ren; $("secLines").hidden = ren; $("secDecl").hidden = ren; $("declBox").hidden = tipo === "anteproyecto";
       $("lines").hidden = false; $("addLn").parentElement.hidden = false; $("redHint").hidden = false;
       if (!zonaV || !u) {
          $("compat").innerHTML = '<p class="hint" style="margin:12px 0 0">Elige zona y uso para saber si la obra es viable.</p>'; $("idxSum").textContent = "Elige zonificación y uso"; $("idxBody").innerHTML = "";
-         $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = isReg() ? "Regularización · " + tTxt() : tTxt(); $("recBody").innerHTML = '<div class="nv">Elige zona y uso en Proyecto para calcular.</div>'; window._txt = ""; save(); return
+         $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = tTxt(); $("recBody").innerHTML = '<div class="nv">Elige zona y uso en Proyecto para calcular.</div>'; window._txt = ""; save(); return
       }
       const zona = zonaV, s = CMP[zona][COLS.indexOf(u.code)];
       const st = s === "-" ? "E" : s;
@@ -177,7 +176,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       idxDraw(zona, u.code);
       const exe = tipo === "remodelacion" && u.code === "H1"; $("reqBtn").disabled = exe; $("reqBtn").title = exe ? "Obra exenta: no requiere permiso (art. 286)" : ""; $("lines").hidden = exe; $("addLn").parentElement.hidden = exe; $("redHint").hidden = exe; if (exe) { $("secDecl").hidden = true; $("secMul").hidden = true }
       if (exe) {
-         $("total").textContent = $("miniT").textContent = "L 0.00"; $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = (isReg() ? "Regularización · " : "") + tTxt() + " · Vivienda unifamiliar";
+         $("total").textContent = $("miniT").textContent = "L 0.00"; $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = tTxt() + " · Vivienda unifamiliar";
          $("recBody").innerHTML = '<div class="nv"><b>No requiere permiso.</b><br>La remodelación interna de vivienda unifamiliar está exenta (art. 286). Solo debe cumplir el manejo de desechos.<button type="button" class="ib" id="aInfo" aria-label="Ver el texto del artículo 286">i</button></div>';
          window._txt = ["Calculadora de Permisos de Construcción · San Pedro Sula - Plan de Arbitrios 2027", $("stat").textContent, `Zona ${zona} · ${u.name}`, "Obra exenta de permiso de construcción (art. 286): remodelación interna de vivienda unifamiliar sin cambio de uso.", "TOTAL: L 0.00"].join("\n"); save(); return
       }
@@ -221,15 +220,14 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          else if (useD) { tasa = (decl - exc) * .01; add(`Tasa de permiso <small>1% de ${L(decl - exc)}${fx ? " (presupuesto declarado)" : ""}</small>`, tasa); if (exc) add(`Tasa por área excedente <small>2% de ${L(exc)}</small>`, exc * .02); tVial = Math.max(0, tasa - fx); tTot = tDecl }
          else { tasa = (tab - exc) * .01; if (tab - exc > 0 || !fx) add(`Tasa de permiso <small>1% de ${L(tab - exc)}</small>`, tasa); if (exc) add(`Tasa por área excedente <small>2% de ${L(exc)}</small>`, exc * .02); fixed.forEach(x => add(x[0].replace(" <small>", " <small>cargo fijo · "), x[1])); tVial = tasa; tTot = tPlan }
          if (["nueva", "ampliacion", "cambio"].includes(tipo) && !(tipo === "ampliacion" && u.code === "H1") && tVial > 0) add(`Revisión vial <small>25% de la tasa${fx ? " (no aplica a cargos fijos)" : ""}</small>`, tVial * .25);
-         // Revisión de anteproyecto (cuadro 8): se suma en obra nueva y en ampliación o remodelación de más de 100 m², salvo vivienda unifamiliar; no en regularización
-         { const ba = bArea(); if (!isReg() && u.code !== "H1" && ba > 0 && (tipo === "nueva" || (["ampliacion", "remodelacion"].includes(tipo) && ba > 100))) add(`Revisión de anteproyecto <small>${ba.toLocaleString("en-US")} m² construidos</small>`, antCuota(ba)) }
-         if (isReg()) add(`Multa: regularización <small>${fx || visF ? "4 veces el valor del permiso" : "4% del monto a cobrar"}</small>`, vp * 4);
+         // Revisión de anteproyecto (cuadro 8): se suma en obra nueva y en ampliación o remodelación de más de 100 m², salvo vivienda unifamiliar
+         { const ba = bArea(); if (u.code !== "H1" && ba > 0 && (tipo === "nueva" || (["ampliacion", "remodelacion"].includes(tipo) && ba > 100))) add(`Revisión de anteproyecto <small>${ba.toLocaleString("en-US")} m² construidos</small>`, antCuota(ba)) }
          ML.forEach(l => { const m = MUM[l.c], v = mVal(l, base, tTot, vp); add(`Multa: ${m[1].charAt(0).toLowerCase() + m[1].slice(1)} <small>${l.c === "exc" ? `monto a cobrar ${base <= 250000 ? "hasta" : "mayor a"} L 250,000` : (fx || visF) && m[3] === "pb" ? `${m[4] * 100} veces el valor del permiso` : m[2] === "aplica" ? m[6].replace(/ \(.*\)$/, "") : `${l.q} ${m[2]} × ${L(m[4])}`}</small>`, v) });
-         $("mSum").textContent = L(ML.reduce((t, l) => t + mVal(l, base, tTot, vp), 0) + (isReg() ? vp * 4 : 0));
+         $("mSum").textContent = L(ML.reduce((t, l) => t + mVal(l, base, tTot, vp), 0));
          mlines.forEach((l, i) => { const e = $("ms" + i); if (e) e.innerHTML = MUM[l.c] ? `${L(mVal(l, base, tTot, vp))}<small>${esc(MUM[l.c][6].replace(/ \(.*\)$/, ""))}</small>` : `L 0.00<small>Elige una multa</small>` })
       }
       $("total").textContent = $("miniT").textContent = L(total);
-      $("stat").textContent = isReg() ? `Regularización · ${tTxt()}${ML.length ? " · Con multas" : ""}` : `${tTxt()}${noM ? "" : " · " + { normal: "Sin multas", mul: "Con multas", reg: "Regularización" }[sit]}`;
+      $("stat").textContent = `${tTxt()}${noM ? "" : " · " + { normal: "Sin multas", mul: "Con multas", reg: "Cierre de obra" }[sit]}`;
       const tr = ([t, v, c]) => v === null ? `<tr><td colspan="2">${t}</td></tr>` : `<tr class="${c || ""}"><td>${t}</td><td>${L(v)}</td></tr>`;
       $("recBody").innerHTML = `<table class="dz"><tbody>${info.length ? `<tr class="sec"><td colspan="2">${ren ? "Datos" : "Valor de la obra"}</td></tr>${info.map(tr).join("")}` : ""}${cmp}<tr class="sec"><td colspan="2">A pagar</td></tr>${pay.map(tr).join("")}<tr class="t"><td>Total</td><td>${L(total)}</td></tr></tbody></table>`;
       const strip = t => t.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -270,7 +268,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const txt = [`Requisitos F-01 · ${RCOL[rCol()]}`, ...rItems().flatMap(([g, its]) => ["", g.toUpperCase(), ...its.map(i => `${rChk[i.n] ? "☑" : "☐"} ${i.t}${i.a ? " (si aplica)" : ""}`)])].join("\n");
       try { await navigator.clipboard.writeText(txt); $("rMsg").textContent = "Lista copiada." } catch (e) { $("rMsg").textContent = "No se pudo copiar." }
    });
-   function save() { try { localStorage.setItem("estPermisoSPS2", JSON.stringify({ lines, tipo: $("tipo").value, regTipo: $("regTipo").value, mlines, zona: zonaV, cat: $("cat").value, hab: $("hab").value, act: $("act").value, decl: $("decl").value, nvis: $("nvis").value, antArea: $("antArea").value, permAnt: $("permAnt").value, tarde: $("tarde").checked })) } catch (e) { } }
+   function save() { try { localStorage.setItem("estPermisoSPS2", JSON.stringify({ lines, tipo: $("tipo").value, mlines, zona: zonaV, cat: $("cat").value, hab: $("hab").value, act: $("act").value, decl: $("decl").value, nvis: $("nvis").value, antArea: $("antArea").value, permAnt: $("permAnt").value, tarde: $("tarde").checked })) } catch (e) { } }
    function idxDraw(z, code) {
       let r = IDX.filter(x => x[0] === z && (x[1] === code || x[1].includes(code) || x[1] === "No aplica")), nota = "";
       // Usos no residenciales en zonas económicas: se usan los índices de la zona
@@ -283,7 +281,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("idxBody").innerHTML = r.length ? r.map(x => `${r.length > 1 || x[12] ? `<p style="margin:4px 0 6px;font-size:14px"><b>${esc(x[1])}</b>${x[12] ? ` <small style="color:var(--mute)">(${esc(x[12])})</small>` : ""}</p>` : ""}<div class="ixg">${[x[2] + " m", x[3].toLocaleString("en-US") + " m²", `${x[4]} / ${x[5]} / ${x[6]} m`, x[7] + "%", x[8], x[9], x[10].toLocaleString("en-US") + " m²", x[11] ?? "No aplica"].map((v, i) => `<div><span>${lab2[i]}</span><b>${v}</b></div>`).join("")}</div>`).join("") : '<p class="hint" style="margin:0">El cuadro no tiene índices para este caso. Los define la Comisión Técnica de Urbanismo.</p>';
       if (nota) $("idxBody").insertAdjacentHTML("afterbegin", `<p class="hint" style="margin:0 0 8px">${esc(nota)}</p>`)
    }
-   ["tipo", "cat", "hab", "act", "regTipo"].forEach(id => $(id).addEventListener("input", drawLines));
+   ["tipo", "cat", "hab", "act"].forEach(id => $(id).addEventListener("input", drawLines));
    ["nvis", "antArea"].forEach(id => $(id).addEventListener("input", calc));
    $("recBody").addEventListener("click", e => { if (e.target.id === "aInfo") { $("aOv").hidden = false; $("aClose").focus() } });
    const aClose = () => { $("aOv").hidden = true; const b = $("aInfo"); b && b.focus() };
@@ -292,10 +290,10 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("reset").addEventListener("click", () => {
       const b = $("reset"), t = $("resetT"); if (!rsT) { t.textContent = "¿Borrar todo? Toca de nuevo"; b.classList.add("warn"); rsT = setTimeout(() => { rsT = 0; t.textContent = "Nuevo proyecto"; b.classList.remove("warn") }, 3000); return }
       clearTimeout(rsT); rsT = 0; t.textContent = "Nuevo proyecto"; b.classList.remove("warn");
-      $("tipo").value = "nueva"; $("regTipo").value = "nueva"; $("cat").value = ""; $("hab").value = ""; $("act").value = ""; zonaV = "";
+      $("tipo").value = "nueva"; $("cat").value = ""; $("hab").value = ""; $("act").value = ""; zonaV = "";
       ["decl", "antArea", "permAnt"].forEach(id => $(id).value = ""); $("nvis").value = "1"; $("tarde").checked = false; rOver = null;
       lines = [{ c: "", q: 0 }]; mlines = []; rChk = {}; try { localStorage.removeItem("estPermisoReq") } catch (e) { }
-      tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); drawM(); drawLines(); proyReset(); vBorrar(); window.scrollTo({ top: 0, behavior: "smooth" })
+      tCb.refresh(); zCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); drawM(); drawLines(); proyReset(); vBorrar(); window.scrollTo({ top: 0, behavior: "smooth" })
    });
    // ===== Copiar el recibo como imagen =====
    function recImg() {
@@ -356,7 +354,9 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("ok"); b.title = base; b.setAttribute("aria-label", base) }, 2000)
    });
    let sv = null; try { sv = JSON.parse(localStorage.getItem("estPermisoSPS2")) } catch (e) { }
-   if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: qOk(+l.q) ? +l.q : 0, t: qOk(+l.t) ? +l.t : 0, e: l.e, te: l.te }));["tipo", "regTipo", "cat", "hab", "act", "decl", "nvis", "antArea", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); gCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
+   // Regularización dejó de ser tipo de solicitud (1.19): un cálculo guardado pasa a lo que se regularizaba, con la multa del 4% por cierre de obra
+   if (sv && sv.tipo === "regularizacion") { sv.tipo = sv.regTipo || "nueva"; sv.mlines = Array.isArray(sv.mlines) ? sv.mlines : []; if (!sv.mlines.some(l => l.c === "reg")) sv.mlines.unshift({ c: "reg", q: 1 }) }
+   if (sv && Array.isArray(sv.lines) && sv.lines.length) { lines = sv.lines.map(l => ({ c: C8M[l.c] ? l.c : "", q: qOk(+l.q) ? +l.q : 0, t: qOk(+l.t) ? +l.t : 0, e: l.e, te: l.te }));["tipo", "cat", "hab", "act", "decl", "nvis", "antArea", "permAnt"].forEach(k => { if (sv[k] != null) $(k).value = sv[k] }); $("tarde").checked = !!sv.tarde; tCb.refresh(); aCb.refresh(); cCb.refresh(); hCb.refresh(); if (sv.zona) sv.zona = String(sv.zona).replace("-ECON-", "-ECO-"); if (CMP[sv.zona]) zonaV = sv.zona; zCb.refresh(); if (Array.isArray(sv.mlines)) mlines = sv.mlines.filter(l => MUM[l.c]).map(l => ({ c: l.c, q: +l.q || 1 })) }
    else lines = [{ c: "", q: 0 }];
    drawM(); drawLines();
 
@@ -416,7 +416,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       $("pGo").hidden = !(l === "si" && e);
       // Resumen en la calculadora
       const u = uso();
-      $("pSumT").textContent = l && u ? [isReg() ? "Regularización de " + tTxt().toLowerCase() : tTxt(), zonaV, u.name].join(" · ") + (l === "no" ? " · No viable" : "") : "Falta elegir la zonificación y el uso";
+      $("pSumT").textContent = l && u ? [tTxt(), zonaV, u.name].join(" · ") + (l === "no" ? " · No viable" : "") : "Falta elegir la zonificación y el uso";
       $("pSum").classList.toggle("nv", l === "no");
       $("pCompletar").hidden = e === "full" && Object.values(PJ.f).some(v => v);
    }
