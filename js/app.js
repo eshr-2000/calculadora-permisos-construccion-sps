@@ -158,7 +158,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    const uso = () => { const ct = $("cat").value; if (!ct) return null; if (ct === "res") { const h = $("hab").value; if (!h) return null; return { code: h === "VIS" ? "H1" : h, vis: h === "VIS", name: $("hab").selectedOptions[0].text } } const av = $("act").value; if (av === "") return null; const a = ACT[+av]; return { code: a[0], name: a[1].split(":")[0] } };
    const BLD = new Set(["viv", "edif", "estn", "sot", "bod", "bodm", "gas"]);
    const bArea = () => lines.filter(l => BLD.has(l.c)).reduce((a, l) => a + (l.q || 0), 0);
-   const antCuota = a => a <= 0 ? 0 : a <= 1500 ? 1500 : a <= 3000 ? 2000 : 2500;
+   const antCuota = a => a <= 0 ? 0 : a <= 1500 ? 1800 : a <= 3000 ? 2500 : 4000; // cuadro 8, Plan de Arbitrios 2027
    function calc() {
       $("total").classList.remove("muted"); $("reqBtn").disabled = false; $("reqBtn").title = ""; const tipo = tE(); $("tipoHint").textContent = TH[$("tipo").value]; $("regBox").hidden = !isReg(); rCount();
       const lim = ["renovacion", "anteproyecto", "modificacion"].includes(tipo);
@@ -180,7 +180,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       if (exe) {
          $("total").textContent = $("miniT").textContent = "L 0.00"; $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = (isReg() ? "Regularización · " : "") + tTxt() + " · Vivienda unifamiliar";
          $("recBody").innerHTML = '<div class="nv"><b>No requiere permiso.</b><br>La remodelación interna de vivienda unifamiliar está exenta (art. 286). Solo debe cumplir el manejo de desechos.<button type="button" class="ib" id="aInfo" aria-label="Ver el texto del artículo 286">i</button></div>';
-         window._txt = ["Calculadora de Permisos de Construcción · San Pedro Sula - Plan de Arbitrios 2026", $("stat").textContent, `Zona ${zona} · ${u.name}`, "Obra exenta de permiso de construcción (art. 286): remodelación interna de vivienda unifamiliar sin cambio de uso.", "TOTAL: L 0.00"].join("\n"); save(); return
+         window._txt = ["Calculadora de Permisos de Construcción · San Pedro Sula - Plan de Arbitrios 2027", $("stat").textContent, `Zona ${zona} · ${u.name}`, "Obra exenta de permiso de construcción (art. 286): remodelación interna de vivienda unifamiliar sin cambio de uso.", "TOTAL: L 0.00"].join("\n"); save(); return
       }
       let tab = 0, m2 = 0, exc = 0; const rows = [], fixed = [];
       lines.filter(l => C8M[l.c] && l.q > 0).forEach(l => {
@@ -234,7 +234,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       const tr = ([t, v, c]) => v === null ? `<tr><td colspan="2">${t}</td></tr>` : `<tr class="${c || ""}"><td>${t}</td><td>${L(v)}</td></tr>`;
       $("recBody").innerHTML = `<table class="dz"><tbody>${info.length ? `<tr class="sec"><td colspan="2">${ren ? "Datos" : "Valor de la obra"}</td></tr>${info.map(tr).join("")}` : ""}${cmp}<tr class="sec"><td colspan="2">A pagar</td></tr>${pay.map(tr).join("")}<tr class="t"><td>Total</td><td>${L(total)}</td></tr></tbody></table>`;
       const strip = t => t.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-      window._txt = ["Calculadora de Permisos de Construcción · San Pedro Sula - Plan de Arbitrios 2026", $("stat").textContent, `Zona ${zona} · ${u.name}`, ...info.filter(o => o[1] !== null).map(o => `${strip(o[0])}: ${L(o[1])}`), ...cmpTxt, ...pay.map(o => `${strip(o[0])}: ${L(o[1])}`), `TOTAL: ${L(total)}`].join("\n");
+      window._txt = ["Calculadora de Permisos de Construcción · San Pedro Sula - Plan de Arbitrios 2027", $("stat").textContent, `Zona ${zona} · ${u.name}`, ...info.filter(o => o[1] !== null).map(o => `${strip(o[0])}: ${L(o[1])}`), ...cmpTxt, ...pay.map(o => `${strip(o[0])}: ${L(o[1])}`), `TOTAL: ${L(total)}`].join("\n");
       save()
    }
    let rChk = {}; try { rChk = JSON.parse(localStorage.getItem("estPermisoReq")) || {} } catch (e) { }
@@ -244,15 +244,15 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       if (t === "nueva") return (uso() || {}).vis ? 1 : big ? 0 : 1; if (["ampliacion", "remodelacion", "cambio"].includes(t)) return big ? 3 : 2;
       return { especial: 4, demolicion: 5, complementaria: 6, renovacion: 7, anteproyecto: 8, modificacion: 9 }[t]
    }
-   function rItems() { if (isReg()) { const h1 = (uso() || {}).code === "H1"; return REQ_REG.map(([g, its]) => [g, its.filter(i => !(h1 && i[3])).map(i => ({ n: i[0], t: i[1], a: i[2] === "a" }))]) } const c = rCol(); return REQ.map(([g, its]) => [g, its.filter(i => i[2][c] !== "-").map(i => ({ n: i[0], t: i[1], a: i[2][c] === "a" }))]).filter(g => g[1].length) }
+   function rItems() { const c = rCol(); return REQ.map(([g, its]) => [g, its.filter(i => i[2][c] !== "-").map(i => ({ n: i[0], t: i[1], a: i[2][c] === "a" }))]).filter(g => g[1].length) }
    function rDraw() {
-      const c = rCol(), t = $("tipo").value, sz = ["nueva", "ampliacion", "remodelacion", "cambio"].includes(t) && !(uso() || {}).vis;
-      $("rSub").textContent = isReg() ? `Regularización de ${tTxt().toLowerCase()} · art. 231 del Plan de Arbitrios.` : `Columna del F-01: ${RCOL[c]}.`;
-      $("rArea").hidden = !sz || isReg(); if (sz) { const big = c === 0 || c === 3; $("rArea").innerHTML = `<label><input type="radio" name="ra" value="0"${big ? "" : " checked"}> Menor de 100 m²</label><label><input type="radio" name="ra" value="1"${big ? " checked" : ""}> Mayor de 100 m²</label>` }
+      const c = rCol(), t = tE(), sz = ["nueva", "ampliacion", "remodelacion", "cambio"].includes(t) && !(uso() || {}).vis;
+      $("rSub").textContent = `Columna del F-01: ${RCOL[c]}.`;
+      $("rArea").hidden = !sz; if (sz) { const big = c === 0 || c === 3; $("rArea").innerHTML = `<label><input type="radio" name="ra" value="0"${big ? "" : " checked"}> Menor de 100 m²</label><label><input type="radio" name="ra" value="1"${big ? " checked" : ""}> Mayor de 100 m²</label>` }
       const g = rItems(); $("rList").innerHTML = g.map(([n, its]) => {
          const ob = its.filter(i => !i.a), ap = its.filter(i => i.a); const li = i => `<li><label><input type="checkbox" data-n="${i.n}"${rChk[i.n] ? " checked" : ""}><span>${esc(i.t)}</span></label></li>`;
          return `<h4>${esc(n)}</h4>${ob.length ? `<ul class="rq">${ob.map(li).join("")}</ul>` : ""}${ap.length ? `<p class="hint" style="margin:8px 0 0">Solo si aplica:</p><ul class="rq">${ap.map(li).join("")}</ul>` : ""}`
-      }).join("") + `<h4>Notas</h4>${(isReg() ? RNOTE_REG : RNOTE).map(x => `<p class="hint" style="margin:4px 0">${x}</p>`).join("")}`;
+      }).join("") + `<h4>Notas</h4>${RNOTE.map(x => `<p class="hint" style="margin:4px 0">${x}</p>`).join("")}`;
       rCount()
    }
    function rCount() {
@@ -268,7 +268,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
    $("rOv").addEventListener("change", e => { const n = e.target.dataset.n; if (n) { rChk[n] = e.target.checked; try { localStorage.setItem("estPermisoReq", JSON.stringify(rChk)) } catch (x) { } rCount() } else if (e.target.name === "ra") { rOver = e.target.value === "1"; rDraw() } });
    $("rClear").addEventListener("click", () => { rChk = {}; try { localStorage.removeItem("estPermisoReq") } catch (x) { } rDraw(); $("rMsg").textContent = "" });
    $("rCopy").addEventListener("click", async () => {
-      const txt = [isReg() ? `Requisitos de regularización (art. 231) · ${tTxt()}` : `Requisitos F-01 · ${RCOL[rCol()]}`, ...rItems().flatMap(([g, its]) => ["", g.toUpperCase(), ...its.map(i => `${rChk[i.n] ? "☑" : "☐"} ${i.t}${i.a ? " (si aplica)" : ""}`)])].join("\n");
+      const txt = [`Requisitos F-01 · ${RCOL[rCol()]}`, ...rItems().flatMap(([g, its]) => ["", g.toUpperCase(), ...its.map(i => `${rChk[i.n] ? "☑" : "☐"} ${i.t}${i.a ? " (si aplica)" : ""}`)])].join("\n");
       try { await navigator.clipboard.writeText(txt); $("rMsg").textContent = "Lista copiada." } catch (e) { $("rMsg").textContent = "No se pudo copiar." }
    });
    function save() { try { localStorage.setItem("estPermisoSPS2", JSON.stringify({ lines, tipo: $("tipo").value, regTipo: $("regTipo").value, mlines, zona: zonaV, cat: $("cat").value, hab: $("hab").value, act: $("act").value, decl: $("decl").value, nvis: $("nvis").value, antArea: $("antArea").value, permAnt: $("permAnt").value, tarde: $("tarde").checked })) } catch (e) { } }
@@ -307,7 +307,7 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
       x.fillStyle = "#fff"; x.fillRect(0, 0, W, 3000);
       // Encabezado
       x.fillStyle = RED; x.fillRect(0, 0, W, 86); x.fillStyle = "#fff"; font(700, 13); x.fillText("TRAMITA", P, 28);
-      font(700, 21); x.fillText("Estimación del permiso de construcción", P, 54); font(400, 13); x.fillText("San Pedro Sula · Plan de Arbitrios 2026", P, 74);
+      font(700, 21); x.fillText("Estimación del permiso de construcción", P, 54); font(400, 13); x.fillText("San Pedro Sula · Plan de Arbitrios 2027", P, 74);
       let y = 114; x.fillStyle = INK; font(700, 15);
       wrap($("stat").textContent || "", W - 2 * P).forEach(l => { x.fillText(l, P, y); y += 20 });
       const sumT = ($("pSumT") ? $("pSumT").textContent : "").split(" · ").slice(1).join(" · "); x.fillStyle = MUTE; font(400, 13);

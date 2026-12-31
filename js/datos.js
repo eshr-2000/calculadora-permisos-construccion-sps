@@ -1,4 +1,4 @@
-// Calculadora de Permisos de Construcción · tablas del Plan de Arbitrios 2026 y de la Ordenanza de Zonificación.
+// Calculadora de Permisos de Construcción · tablas del Plan de Arbitrios 2027 y de la Ordenanza de Zonificación.
 // Solo datos, sin lógica. Se carga antes de app.js, que las usa.
 const COLS =
     "H1 H2 H3 H4 H5 C1 C2 C3 S1 S2 S3 LOG I1 I2 I3 TUR EDU SAN CUL INST FUN VER TRANS DEP".split(
@@ -944,15 +944,6 @@ const TH = {
 // Multas: id, descripción, unidad, tipo (pb=% presupuesto, pt=% tasa, f=monto por unidad, exc=según presupuesto), valor, máximo
 const MU = [
     [
-        "sin",
-        "Obra iniciada sin permiso",
-        "aplica",
-        "pb",
-        0.02,
-        1,
-        "2% del monto a cobrar (cuadro 12, H)",
-    ],
-    [
         "reg",
         "Cierre de obra o regularización",
         "aplica",
@@ -1246,88 +1237,6 @@ const RNOTE = [
     "La Dirección de Edificaciones y Permisos de Construcción puede pedir requisitos adicionales cuando el caso lo amerite.",
     "El alineamiento vial se pide si las características del inmueble lo requieren.",
     "Si hay corte de árboles, se necesita la aprobación correspondiente.",
-];
-const REQ_REG = [
-    [
-        "Documentos", [
-            [
-                101,
-                "Formulario F-01 lleno y firmado por el propietario o representante legal y los profesionales a cargo de la obra.",
-                "x",
-            ],
-            [
-                102,
-                "Persona natural: copia del documento de identidad del propietario",
-                "x",
-            ],
-            [
-                103,
-                "Comerciante individual: copia de la escritura de comerciante individual y del documento de identidad",
-                "a",
-            ],
-            [
-                104,
-                "Persona jurídica: escritura de la sociedad, poder de representación, RTN de la sociedad y DNI del representante legal",
-                "a",
-            ],
-            [
-                105,
-                "Copia de la escritura de propiedad, contrato privado con promesa de venta o contrato de arrendamiento autenticado",
-                "x",
-            ],
-            [106, "Planos de localización, constructivos y de conjunto", "x"],
-            [
-                107,
-                "Fotografías panorámicas actuales de la obra, mostrando sus 4 fachadas",
-                "x",
-            ],
-            [
-                108,
-                "Copia del documento de identidad del encargado del trámite (si no es el propietario)",
-                "a",
-            ],
-        ],
-    ],
-    [
-        "Condiciones que debe cumplir la obra", [
-            [
-                111,
-                "Uso permitido o restringido según la tabla de compatibilidad de la zona",
-                "x",
-                1,
-            ],
-            [112, "La construcción no está en un área non aedificandi", "x"],
-            [
-                113,
-                "Cumple la demanda de estacionamientos dentro del límite de propiedad (reglamento de mitigación de impacto vial)",
-                "x",
-                1,
-            ],
-            [
-                114,
-                "Cumple el COS y el CUS de la zona (puede aplicar reciprocidad)",
-                "x",
-            ],
-            [115, "La construcción no está en vía pública ni en derecho de vía", "x"],
-            [116, "Alineamiento municipal", "a"],
-            [
-                117,
-                "Contrato de arrendamiento de estacionamientos inscrito en el Instituto de la Propiedad, por al menos 5 años (obras previas al Plan de Arbitrios 2026; primeros 6 meses del 2026)",
-                "a",
-                1,
-            ],
-            [
-                118,
-                "Si no cumple el COS en vivienda unifamiliar: solución de captación de aguas lluvias en los planos hidráulicos y estudio validado por un profesional (primeros 6 meses del 2026)",
-                "a",
-            ],
-        ],
-    ],
-];
-const RNOTE_REG = [
-    "Las tasas y multas se calculan con los m² verificados en campo.",
-    "La resolución de regularización no equivale a un permiso de construcción: la obra queda registrada en condición irregular.",
-    "La Dirección puede dejar sin efecto la regularización a su criterio.",
 ];
 // Pestaña "Documentos y enlaces".
 // tipo: "pdf" | "doc" | "xls" | "dwg" | "web" | "img" (solo cambia la etiqueta).

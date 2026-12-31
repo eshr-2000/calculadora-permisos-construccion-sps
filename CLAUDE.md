@@ -1,6 +1,6 @@
 # Calculadora de Permisos de Construcción
 
-App web (PWA) que estima el valor de un permiso de construcción en **San Pedro Sula, Honduras**, según el Plan de Arbitrios 2026 y la Ordenanza de Zonificación y Urbanización. Marca: **Tramita**. Interfaz y textos en **español**.
+App web (PWA) que estima el valor de un permiso de construcción en **San Pedro Sula, Honduras**, según el **Plan de Arbitrios 2027** (Gaceta Municipal del 31 dic. 2026; desde la versión 1.18) y la Ordenanza de Zonificación y Urbanización. Marca: **Tramita**. Interfaz y textos en **español**.
 
 ## Estructura
 
@@ -54,7 +54,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 | Caso | Total |
 |---|---|
 | Sin multas | L 13,875 |
-| Con multa por obra iniciada sin permiso | L 36,075 |
+| Con multa por cierre de obra (4%) | L 58,275 |
 | Regularización de obra nueva | L 58,275 |
 
 ## Reglas de cálculo
@@ -70,7 +70,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Edificio de uno o más niveles, cualquier uso: L 11,000/m². Nivel de estacionamiento L 8,500/m², sótano L 9,500/m².
 - Vivienda unifamiliar (H1): un solo costo según el rango del área total: hasta 50 m² L 6,000; 50.01–100 L 7,500; 100.01–300 L 8,000; más de 300 L 9,500. **En H2–H5 la vivienda usa L 11,000/m².**
 - **Ampliación de vivienda unifamiliar (H1)** (también regularización de una ampliación): el rango se elige con el **área total = existente + ampliación**, y el costo se cobra solo sobre los m² de la ampliación. La línea "Vivienda" muestra dos casillas lado a lado, "Ampliación (m²)" y "Existente (m²)", y debajo del subtotal la vivienda total. Ej.: 150 m² existentes + 40 m² → rango 100.01–300 (L 8,000) × 40 m² = L 320,000; permiso L 3,200 (sin revisión vial).
-- Vivienda de interés social (CONVIVIENDA), obra nueva: L 1.00 por vivienda (cuota fija, sin el 1% y sin revisión vial). Ese es el valor del permiso: la regularización cobra 4 veces ese valor (L 4.00 por vivienda, total L 5.00) y la obra sin permiso 2 veces.
+- Vivienda de interés social (CONVIVIENDA), obra nueva: L 1.00 por vivienda (cuota fija, sin el 1% y sin revisión vial). Ese es el valor del permiso: la regularización cobra 4 veces ese valor (L 4.00 por vivienda, total L 5.00).
 - Bodega o industria L 8,500 (con mezzanine L 9,000); gasolinera (canopy) L 8,500.
 - Cerco hasta 3 m L 750/m²; mayor a 3 m L 1,500/m². Muro de contención L 2,000/m³.
 - Techo de lámina L 1,200/m²; concreto o lámina a losa L 2,500/m²; lámina a lámina L 500/m².
@@ -83,7 +83,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Remodelación, cambio de uso y modificación de proyecto: las líneas de obra se valoran al **50%**. El presupuesto declarado **no** se reduce.
 - **Remodelación de vivienda unifamiliar (H1): exenta** de permiso (art. 286, remodelación interna sin cambio de uso). Total L 0; requisitos bloqueados; el ícono "i" muestra el texto de las obras exentas del art. 286.
 - **Renovación:** 25% del valor del permiso aprobado anteriormente; si el permiso está vencido, multa adicional del 10% de ese valor. VIS: L 1.00.
-- **Anteproyecto:** cuota fija según área total: hasta 1,500 m² L 1,500; 1,501–3,000 m² L 2,000; más de 3,000 m² L 2,500. No aplica a vivienda unifamiliar (cuadro 8; tampoco a VIS): se muestra en L 0 con ese aviso.
+- **Anteproyecto:** cuota fija según área total (Plan 2027): hasta 1,500 m² L 1,800; 1,501–3,000 m² L 2,500; más de 3,000 m² L 4,000 (en 2026 eran L 1,500 / 2,000 / 2,500). No aplica a vivienda unifamiliar (cuadro 8; tampoco a VIS): se muestra en L 0 con ese aviso.
 - **Anteproyecto dentro del permiso (1.16.1):** en usos que no son vivienda unifamiliar, la revisión de anteproyecto se suma al total en **obra nueva** y en **ampliación o remodelación de más de 100 m²**. El área es la suma de m² construidos de las líneas de obra (vivienda, edificio, estacionamiento, sótano, bodega, gasolinera). Sin reducción del 50%, sin revisión vial y fuera del valor del permiso (no entra en multas). No se suma en regularización.
 
 ### Revisión vial (art. 232)
@@ -94,8 +94,9 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ### Regularización
 - Tipo de solicitud propio, con subtipo "¿Qué se regulariza?" (obra nueva, ampliación, remodelación, cambio de uso, complementaria, especial, demolición). No aplica a modificación, renovación ni anteproyecto.
 - Se cobra: tasa según el subtipo + revisión vial si aplica + **multa del 4% del monto a cobrar** (equivale a 4 veces el valor del permiso), una sola vez.
-- Vivienda unifamiliar (H1) no requiere verificar compatibilidad de uso (art. 231).
-- Requisitos: los del art. 231 (documentos y condiciones), no los del F-01.
+- Base: cuadro 8 del Plan 2027 ("4 veces el valor del permiso por regularización"). El art. 231 (proceso de regularización) quedó **eliminado** en el Plan 2027, por eso la app ya no lo cita.
+- Vivienda unifamiliar (H1) sigue sin verificar compatibilidad de uso (criterio que venía del art. 231 de 2026; pendiente de confirmar).
+- Requisitos: los del F-01 según el subtipo (misma columna que la obra equivalente).
 
 ### Área excedente de vivienda
 - Línea "Vivienda: área excedente": m² excedentes × costo de vivienda según el área total de la vivienda (H1) o L 11,000 (H2–H5), con tasa del **2%**, sin reducción del 50%.
@@ -104,10 +105,10 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 ### Vallas y torres (cargos fijos)
 - Base para valla o rótulo unipolar L 20,000 (art. 227); torre o antena L 60,000 (art. 228).
 - **Valor del permiso** = el mayor entre (1% de las demás obras + cargos fijos) y (1% del presupuesto declarado).
-- Sin revisión vial sobre cargos fijos. Regularización = 4 veces el valor del permiso (ej. valla: 4 × 20,000 = 80,000). Obra sin permiso = 2 veces.
+- Sin revisión vial sobre cargos fijos. Regularización = 4 veces el valor del permiso (ej. valla: 4 × 20,000 = 80,000).
 
 ### Multas (sección 3 de la calculadora, líneas que se agregan)
-- Obra iniciada sin permiso: 2% del monto a cobrar (200% del valor del permiso, cuadro 12 H).
+- **Obra iniciada sin permiso: quitada en 1.18.** El Plan 2027 eliminó el inciso H del cuadro 12 (200% del valor de la licencia). Un cálculo guardado con esa multa la ignora al abrir.
 - Cierre de obra o regularización: 4% (oculta si el tipo ya es Regularización).
 - No detener la obra tras el primer paro: L 2,500. No acatar la segunda orden de paro: L 10,000.
 - Material en la vía pública: L 1,000 por paro, máximo 2.
@@ -115,6 +116,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Cerco en área de utilidad pública: L 750/ml. Edificación en área de utilidad pública: L 2,000/m².
 - Negar ingreso a inspección (segunda vez): L 5,000. No colocar rótulo del permiso: 5% de la tasa. Bodegaje de decomisos: L 100/día.
 - No incluidas a propósito: recargos del 2%, multas de urbanizaciones y lotificaciones.
+- Plan 2027, art. 283: el primer paro se llama "notificación de advertencia"; los montos no cambiaron. Cuadro 12 cambió de letras (rótulo 5% = D; no renovar 10% = G).
 
 ### Zonificación y uso
 - La compatibilidad (tabla de usos por zona) es un filtro: uso prohibido = obra no viable, no se calcula. Uso con restricción = se calcula con aviso. Zonas RE1/RE2 = reglamento de zonas especiales.
