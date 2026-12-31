@@ -171,9 +171,8 @@ ${qty ? "<div>" : ""}${qty ? `<label for="mq${i}">Cantidad (${m[2]})</label><inp
          $("lSum").textContent = $("mSum").textContent = "L 0.00"; $("total").textContent = $("miniT").textContent = "L 0.00"; $("total").classList.add("muted"); $("recLbl").textContent = "Total estimado a pagar"; $("stat").textContent = isReg() ? "Regularización · " + tTxt() : tTxt(); $("recBody").innerHTML = '<div class="nv">Elige zona y uso en Proyecto para calcular.</div>'; window._txt = ""; save(); return
       }
       const zona = zonaV, s = CMP[zona][COLS.indexOf(u.code)];
-      const h1reg = sit === "reg" && u.code === "H1";
-      const st = h1reg ? "P" : s === "-" ? "E" : s;
-      const msg = { P: h1reg ? "Regularización de vivienda: no se revisa el uso." : "Permitido en esta zona.", C: "Permitido con restricción: lo decide la Dirección de Urbanismo.", E: "Zona especial: se revisa con su propio reglamento.", X: "No permitido en esta zona. La obra no es viable." }[st];
+      const st = s === "-" ? "E" : s;
+      const msg = { P: "Permitido en esta zona.", C: "Permitido con restricción: lo decide la Dirección de Urbanismo.", E: "Zona especial: se revisa con su propio reglamento.", X: "No permitido en esta zona. La obra no es viable." }[st];
       $("compat").innerHTML = `<div class="badge ${st}">${msg}</div>`;
       idxDraw(zona, u.code);
       const exe = tipo === "remodelacion" && u.code === "H1"; $("reqBtn").disabled = exe; $("reqBtn").title = exe ? "Obra exenta: no requiere permiso (art. 286)" : ""; $("lines").hidden = exe; $("addLn").parentElement.hidden = exe; $("redHint").hidden = exe; if (exe) { $("secDecl").hidden = true; $("secMul").hidden = true }

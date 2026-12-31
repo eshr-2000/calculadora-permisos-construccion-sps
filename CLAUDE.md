@@ -8,7 +8,7 @@ App web (PWA) que estima el valor de un permiso de construcción en **San Pedro 
 |---|---|
 | `index.html` | Estructura de la página (HTML). Carga los tres archivos de abajo. |
 | `css/estilos.css` | Todos los estilos. |
-| `js/datos.js` | Tablas sin lógica: compatibilidad de usos (`COLS`, `CMP`), índices urbanísticos (`IDX`), actividades (`ACT`), zonas (`ZD`, `ZG`), cuadro 8 (`C8`), reducciones (`FAC`), multas (`MU`), requisitos (`REQ`, `REQ_REG`) y la lista de la pestaña Documentos (`DOCS`). Se carga antes de `app.js`. |
+| `js/datos.js` | Tablas sin lógica: compatibilidad de usos (`COLS`, `CMP`), índices urbanísticos (`IDX`), actividades (`ACT`), zonas (`ZD`, `ZG`), cuadro 8 (`C8`), reducciones (`FAC`), multas (`MU`), requisitos (`REQ`) y la lista de la pestaña Documentos (`DOCS`). Se carga antes de `app.js`. |
 | `js/app.js` | Lógica: cálculo, requisitos, guardado y visor de planos. Todo dentro de un bloque `{ }` para no crear variables globales. |
 | `docs/` | Archivos que se descargan desde la pestaña Documentos. No se guardan para uso sin conexión. Ver `docs/LEEME.md`. |
 | `terminos.html` | Términos de uso y privacidad (enlazado desde el pie). Usa `css/estilos.css`. |
@@ -95,7 +95,7 @@ Obra nueva, ZUA-RES-R3, residencial H1. Vivienda 120 m², cerco hasta 3 m de 40 
 - Tipo de solicitud propio, con subtipo "¿Qué se regulariza?" (obra nueva, ampliación, remodelación, cambio de uso, complementaria, especial, demolición). No aplica a modificación, renovación ni anteproyecto.
 - Se cobra: tasa según el subtipo + revisión vial si aplica + **multa del 4% del monto a cobrar** (equivale a 4 veces el valor del permiso), una sola vez.
 - Base: cuadro 8 del Plan 2027 ("4 veces el valor del permiso por regularización"). El art. 231 (proceso de regularización) quedó **eliminado** en el Plan 2027, por eso la app ya no lo cita.
-- Vivienda unifamiliar (H1) sigue sin verificar compatibilidad de uso (criterio que venía del art. 231 de 2026; pendiente de confirmar).
+- La compatibilidad de uso se verifica igual que en cualquier trámite, también en vivienda unifamiliar (H1). La excepción para H1 venía del art. 231 de 2026 y se quitó en 1.18.1.
 - Requisitos: los del F-01 según el subtipo (misma columna que la obra equivalente).
 
 ### Área excedente de vivienda
