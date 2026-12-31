@@ -1262,7 +1262,7 @@ const DOCS = [
         { t: "Autorización de vecinos", d: "Si la obra no respeta los retiros y queda pegada al límite del vecino. La firma el vecino y se autentica ante notario.", tipo: "pdf", url: "docs/Autorizacion-Vecinos.pdf", editable: true, fecha: "" },
     ]],
     ["Normativa", [
-        { t: "Plan de Arbitrios 2027", d: "Tasas, costos del cuadro 8 y multas. 35 MB.", tipo: "pdf", url: "docs/Plan-de-Arbitrios-2027.pdf", fecha: "Año 2027" },
+        { t: "Plan de Arbitrios 2027", d: "Tasas, costos del cuadro 8 y multas. Con texto que se puede buscar. 37 MB.", tipo: "pdf", url: "docs/Plan-de-Arbitrios-2027.pdf", fecha: "Año 2027" },
         { t: "Plan de Arbitrios 2026", d: "Tasas, costos del cuadro 8 y multas. 22 MB.", tipo: "pdf", url: "docs/Plan-de-Arbitrios-2026.pdf", fecha: "Año 2026" },
         { t: "Ordenanza de Zonificación y Urbanización", d: "Zonas, usos e índices, con mapas. 67 MB: mejor con wifi.", tipo: "pdf", url: "docs/Ordenanza-de-Zonificacion.pdf", fecha: "La Gaceta, 28 de diciembre de 2019" },
         { t: "Cuadro de compatibilidad de usos", d: "Qué usos se permiten en cada zona y sus restricciones.", tipo: "pdf", url: "docs/Cuadro-Compatibilidad-Usos.pdf", fecha: "" },
